@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-19",
+  "build_id": "phase0-local-20261219",
+  "pdf_pages": 16,
+  "case_ids_descriptions_expected_behaviours_and_priorities_matched": 82,
+  "boundary_cases": 20,
+  "behavioural_cases_executed": 0,
+  "status": "PASS",
+  "scope": "Source transcription fidelity only; not acceptance behaviour verification",
+  "procedure": "pypdf extraction: normalize whitespace and match every description/expected behaviour; regex match ID/priority against text extraction.",
+  "source_sha256": {
+    "Sentinel_AI_Blueprint_v2_Codex_Reference (1).txt": "6505416ed8dfea84f908c29381e4a8401855c9fc2027e4337c5894db10284f4e",
+    "Sentinel_AI_Master_Blueprint_v2_Final.pdf": "0258e3074f2c6e4b51f9cbe960215e34639b2553d96ccda507c359ec6eb5b965"
+  }
+}

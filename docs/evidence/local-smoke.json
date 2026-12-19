@@ -1,0 +1,100 @@
+{
+  "build_id": "phase0-local-20261219",
+  "started_at": "2026-12-19T05:30:25.020Z",
+  "commands": [
+    {
+      "executable": "C:\\Users\\Sai Nikhila\\OneDrive\\Desktop\\SentinalAI\\.venv\\Scripts\\python.exe",
+      "args": [
+        "-m",
+        "uvicorn",
+        "backend.app.main:create_app",
+        "--factory",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8000",
+        "--workers",
+        "1"
+      ],
+      "cwd": "C:\\Users\\Sai Nikhila\\OneDrive\\Desktop\\SentinalAI\\"
+    },
+    {
+      "executable": "C:\\Program Files\\nodejs\\node.exe",
+      "args": [
+        "C:\\Users\\Sai Nikhila\\OneDrive\\Desktop\\SentinalAI\\frontend\\node_modules\\vite\\bin\\vite.js",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "5173",
+        "--strictPort"
+      ],
+      "cwd": "C:\\Users\\Sai Nikhila\\OneDrive\\Desktop\\SentinalAI\\frontend"
+    },
+    {
+      "executable": "C:\\Users\\Sai Nikhila\\OneDrive\\Desktop\\SentinalAI\\.venv\\Scripts\\python.exe",
+      "args": [
+        "-m",
+        "uvicorn",
+        "backend.app.main:create_app",
+        "--factory",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8000",
+        "--workers",
+        "1"
+      ],
+      "cwd": "C:\\Users\\Sai Nikhila\\OneDrive\\Desktop\\SentinalAI\\"
+    },
+    {
+      "executable": "C:\\Program Files\\nodejs\\node.exe",
+      "args": [
+        "C:\\Users\\Sai Nikhila\\OneDrive\\Desktop\\SentinalAI\\frontend\\node_modules\\vite\\bin\\vite.js",
+        "preview",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "4173",
+        "--strictPort"
+      ],
+      "cwd": "C:\\Users\\Sai Nikhila\\OneDrive\\Desktop\\SentinalAI\\frontend"
+    }
+  ],
+  "checks": [
+    "Real GET /health and actual TypeScript API client",
+    "Real unimplemented endpoint returns meaningful 404",
+    "Dev HTML responds over HTTP",
+    "Dev proxy reaches actual backend",
+    "Browser renders connected state",
+    "All four workspace buttons navigate to clearly labelled planned views",
+    "Actual backend shutdown clears stale status/version and shows disconnected",
+    "Automatic recovery after actual backend restart",
+    "Browser refresh rechecks actual process health",
+    "390px mobile layout has no horizontal overflow",
+    "Production bundle preview and proxy connect in actual browser",
+    "No uncaught browser JavaScript errors"
+  ],
+  "status": "PASS",
+  "health": {
+    "status": "ok",
+    "application": "Sentinel AI",
+    "version": "0.1.0",
+    "build_id": "phase0-local-20261219",
+    "scope": "process_and_config",
+    "checks": {
+      "http_handler": "ok",
+      "configuration": "validated"
+    },
+    "unimplemented": [
+      "ingestion",
+      "perception",
+      "persistence",
+      "temporal_reasoning",
+      "policies",
+      "alerts",
+      "llm"
+    ]
+  },
+  "browser_version": "159.0.4402.55",
+  "finished_at": "2026-12-19T05:31:11.275Z"
+}

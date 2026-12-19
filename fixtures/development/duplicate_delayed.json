@@ -1,0 +1,192 @@
+{
+  "schema_version": "1",
+  "dataset_split": "development",
+  "session": {
+    "session_id": "duplicate_delayed",
+    "source_mode": "simulation",
+    "property_timezone": "Asia/Kolkata",
+    "created_at": "2026-12-18T12:00:00+05:30",
+    "state": "created"
+  },
+  "frames": [
+    {
+      "session_id": "duplicate_delayed",
+      "frame_id": "f0000",
+      "source_mode": "simulation",
+      "source_offset_seconds": 0,
+      "event_time": "2026-12-18T12:00:00+05:30",
+      "ingested_at": "2026-12-18T12:00:01+05:30",
+      "analysis_status": "analysed",
+      "timestamp_basis": "virtual",
+      "description": "A person is visible at the gate."
+    },
+    {
+      "session_id": "duplicate_delayed",
+      "frame_id": "f0002",
+      "source_mode": "simulation",
+      "source_offset_seconds": 2,
+      "event_time": "2026-12-18T12:00:02+05:30",
+      "ingested_at": "2026-12-18T12:00:03+05:30",
+      "analysis_status": "analysed",
+      "timestamp_basis": "virtual",
+      "description": "A person is visible at the gate."
+    },
+    {
+      "session_id": "duplicate_delayed",
+      "frame_id": "f0001",
+      "source_mode": "simulation",
+      "source_offset_seconds": 1,
+      "event_time": "2026-12-18T12:00:01+05:30",
+      "ingested_at": "2026-12-18T12:00:05+05:30",
+      "analysis_status": "analysed",
+      "timestamp_basis": "virtual",
+      "description": "A person is visible at the gate."
+    },
+    {
+      "session_id": "duplicate_delayed",
+      "frame_id": "f0001",
+      "source_mode": "simulation",
+      "source_offset_seconds": 1,
+      "event_time": "2026-12-18T12:00:01+05:30",
+      "ingested_at": "2026-12-18T12:00:07+05:30",
+      "analysis_status": "analysed",
+      "timestamp_basis": "virtual",
+      "description": "A person is visible at the gate."
+    },
+    {
+      "session_id": "duplicate_delayed",
+      "frame_id": "f0004",
+      "source_mode": "simulation",
+      "source_offset_seconds": 4,
+      "event_time": "2026-12-18T12:00:04+05:30",
+      "ingested_at": "2026-12-18T12:00:09+05:30",
+      "analysis_status": "analysed",
+      "timestamp_basis": "virtual",
+      "description": "A person is visible at the gate."
+    }
+  ],
+  "telemetry": [
+    {
+      "session_id": "duplicate_delayed",
+      "telemetry_id": "t0000",
+      "event_time": "2026-12-18T12:00:00+05:30",
+      "ingested_at": "2026-12-18T12:00:00+05:30",
+      "latitude": 18.52,
+      "longitude": 73.85,
+      "altitude_agl_m": 15,
+      "simulated": true,
+      "freshness": "fresh"
+    },
+    {
+      "session_id": "duplicate_delayed",
+      "telemetry_id": "t0002",
+      "event_time": "2026-12-18T12:00:02+05:30",
+      "ingested_at": "2026-12-18T12:00:02+05:30",
+      "latitude": 18.52,
+      "longitude": 73.85,
+      "altitude_agl_m": 15,
+      "simulated": true,
+      "freshness": "fresh"
+    },
+    {
+      "session_id": "duplicate_delayed",
+      "telemetry_id": "t0001",
+      "event_time": "2026-12-18T12:00:01+05:30",
+      "ingested_at": "2026-12-18T12:00:01+05:30",
+      "latitude": 18.52,
+      "longitude": 73.85,
+      "altitude_agl_m": 15,
+      "simulated": true,
+      "freshness": "fresh"
+    },
+    {
+      "session_id": "duplicate_delayed",
+      "telemetry_id": "t0001",
+      "event_time": "2026-12-18T12:00:01+05:30",
+      "ingested_at": "2026-12-18T12:00:01+05:30",
+      "latitude": 18.52,
+      "longitude": 73.85,
+      "altitude_agl_m": 15,
+      "simulated": true,
+      "freshness": "fresh"
+    },
+    {
+      "session_id": "duplicate_delayed",
+      "telemetry_id": "t0004",
+      "event_time": "2026-12-18T12:00:04+05:30",
+      "ingested_at": "2026-12-18T12:00:04+05:30",
+      "latitude": 18.52,
+      "longitude": 73.85,
+      "altitude_agl_m": 15,
+      "simulated": true,
+      "freshness": "fresh"
+    }
+  ],
+  "observations": [
+    {
+      "session_id": "duplicate_delayed",
+      "observation_id": "o0000",
+      "frame_id": "f0000",
+      "track_id": "person-1",
+      "object_class": "person",
+      "confidence": null,
+      "zone_id": "gate",
+      "zone_relation": "inside",
+      "provenance": "simulation",
+      "knowledge": "observed",
+      "description": "A person is visible at the gate."
+    },
+    {
+      "session_id": "duplicate_delayed",
+      "observation_id": "o0002",
+      "frame_id": "f0002",
+      "track_id": "person-1",
+      "object_class": "person",
+      "confidence": null,
+      "zone_id": "gate",
+      "zone_relation": "inside",
+      "provenance": "simulation",
+      "knowledge": "observed",
+      "description": "A person is visible at the gate."
+    },
+    {
+      "session_id": "duplicate_delayed",
+      "observation_id": "o0001",
+      "frame_id": "f0001",
+      "track_id": "person-1",
+      "object_class": "person",
+      "confidence": null,
+      "zone_id": "gate",
+      "zone_relation": "inside",
+      "provenance": "simulation",
+      "knowledge": "observed",
+      "description": "A person is visible at the gate."
+    },
+    {
+      "session_id": "duplicate_delayed",
+      "observation_id": "o0001",
+      "frame_id": "f0001",
+      "track_id": "person-1",
+      "object_class": "person",
+      "confidence": null,
+      "zone_id": "gate",
+      "zone_relation": "inside",
+      "provenance": "simulation",
+      "knowledge": "observed",
+      "description": "A person is visible at the gate."
+    },
+    {
+      "session_id": "duplicate_delayed",
+      "observation_id": "o0004",
+      "frame_id": "f0004",
+      "track_id": "person-1",
+      "object_class": "person",
+      "confidence": null,
+      "zone_id": "gate",
+      "zone_relation": "inside",
+      "provenance": "simulation",
+      "knowledge": "observed",
+      "description": "A person is visible at the gate."
+    }
+  ]
+}

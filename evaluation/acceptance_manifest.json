@@ -1,0 +1,2068 @@
+{
+  "schema_version": "1",
+  "source": "Frozen blueprint v2, pages 7-13; project boundary decisions in docs/DECISIONS.md",
+  "cases": [
+    {
+      "test_id": "A01",
+      "requirement_id": "FR-1",
+      "requirement_ids": [
+        "FR-1",
+        "FR-3",
+        "P0-INPUT"
+      ],
+      "priority": "P0",
+      "kind": "scenario",
+      "description": "Normal frame + telemetry",
+      "input_fixture_reference": "fixtures/development/normal_daytime.json",
+      "planned_fixture_reference": "fixtures/evaluation/A01.json",
+      "expected_behaviour": "Validate, index once and associate the correct telemetry.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null,
+      "fixture_scope": "development example only; full independent acceptance fixture still planned"
+    },
+    {
+      "test_id": "A02",
+      "requirement_id": "FR-1",
+      "requirement_ids": [
+        "FR-1",
+        "FR-3",
+        "P0-INPUT"
+      ],
+      "priority": "P0",
+      "kind": "scenario",
+      "description": "Empty video",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/A02.json",
+      "expected_behaviour": "Meaningful empty state; no invented events.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "A03",
+      "requirement_id": "FR-1",
+      "requirement_ids": [
+        "FR-1",
+        "FR-3",
+        "P0-INPUT"
+      ],
+      "priority": "P0",
+      "kind": "scenario",
+      "description": "Missing telemetry",
+      "input_fixture_reference": "fixtures/development/missing_telemetry.json",
+      "planned_fixture_reference": "fixtures/evaluation/A03.json",
+      "expected_behaviour": "Index frame; location/telemetry unknown unless independently supported.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null,
+      "fixture_scope": "development example only; full independent acceptance fixture still planned"
+    },
+    {
+      "test_id": "A04",
+      "requirement_id": "FR-1",
+      "requirement_ids": [
+        "FR-1",
+        "FR-3",
+        "P0-INPUT"
+      ],
+      "priority": "P0",
+      "kind": "scenario",
+      "description": "Missing frame",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/A04.json",
+      "expected_behaviour": "Record gap; do not invent an observation.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "A05",
+      "requirement_id": "FR-1",
+      "requirement_ids": [
+        "FR-1",
+        "FR-3",
+        "P0-INPUT"
+      ],
+      "priority": "P0",
+      "kind": "scenario",
+      "description": "Duplicate frame",
+      "input_fixture_reference": "fixtures/development/duplicate_delayed.json",
+      "planned_fixture_reference": "fixtures/evaluation/A05.json",
+      "expected_behaviour": "Idempotent index and event write.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null,
+      "fixture_scope": "development example only; full independent acceptance fixture still planned"
+    },
+    {
+      "test_id": "A06",
+      "requirement_id": "FR-1",
+      "requirement_ids": [
+        "FR-1",
+        "FR-3",
+        "P0-INPUT"
+      ],
+      "priority": "P0",
+      "kind": "scenario",
+      "description": "Out-of-order frames",
+      "input_fixture_reference": "fixtures/development/duplicate_delayed.json",
+      "planned_fixture_reference": "fixtures/evaluation/A06.json",
+      "expected_behaviour": "Reorder within configured buffer or flag late data; no double-count.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null,
+      "fixture_scope": "development example only; full independent acceptance fixture still planned"
+    },
+    {
+      "test_id": "A07",
+      "requirement_id": "FR-1",
+      "requirement_ids": [
+        "FR-1",
+        "FR-3",
+        "P0-INPUT"
+      ],
+      "priority": "P0",
+      "kind": "scenario",
+      "description": "Invalid timestamp/altitude",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/A07.json",
+      "expected_behaviour": "Validate, isolate invalid record and explain error.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "A08",
+      "requirement_id": "FR-1",
+      "requirement_ids": [
+        "FR-1",
+        "FR-3",
+        "P0-INPUT"
+      ],
+      "priority": "P0",
+      "kind": "scenario",
+      "description": "Timestamp mismatch",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/A08.json",
+      "expected_behaviour": "Flag uncertain sync; no false location association.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "B01",
+      "requirement_id": "FR-1",
+      "requirement_ids": [
+        "FR-1",
+        "P0-IDENTITY"
+      ],
+      "priority": "P0",
+      "kind": "scenario",
+      "description": "Single person",
+      "input_fixture_reference": "fixtures/development/normal_daytime.json",
+      "planned_fixture_reference": "fixtures/evaluation/B01.json",
+      "expected_behaviour": "Identify and log class; no biometric identification.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null,
+      "fixture_scope": "development example only; full independent acceptance fixture still planned"
+    },
+    {
+      "test_id": "B02",
+      "requirement_id": "FR-1",
+      "requirement_ids": [
+        "FR-1",
+        "P0-IDENTITY"
+      ],
+      "priority": "P0",
+      "kind": "scenario",
+      "description": "Multiple people",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/B02.json",
+      "expected_behaviour": "Maintain distinct anonymous temporary tracks.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "B03",
+      "requirement_id": "FR-1",
+      "requirement_ids": [
+        "FR-1",
+        "P0-IDENTITY"
+      ],
+      "priority": "P0",
+      "kind": "scenario",
+      "description": "Multiple vehicles",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/B03.json",
+      "expected_behaviour": "Independent tracks and event histories.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "B04",
+      "requirement_id": "FR-1",
+      "requirement_ids": [
+        "FR-1",
+        "P0-IDENTITY"
+      ],
+      "priority": "P0",
+      "kind": "scenario",
+      "description": "Vehicle across 100 frames",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/B04.json",
+      "expected_behaviour": "One continuous visit, not 100.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "B05",
+      "requirement_id": "FR-1",
+      "requirement_ids": [
+        "FR-1",
+        "P0-IDENTITY"
+      ],
+      "priority": "P0",
+      "kind": "scenario",
+      "description": "Vehicle exits and returns",
+      "input_fixture_reference": "fixtures/development/repeated_visits.json",
+      "planned_fixture_reference": "fixtures/evaluation/B05.json",
+      "expected_behaviour": "Separate visits; identity match remains uncertain.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null,
+      "fixture_scope": "development example only; full independent acceptance fixture still planned"
+    },
+    {
+      "test_id": "B06",
+      "requirement_id": "FR-1",
+      "requirement_ids": [
+        "FR-1",
+        "P0-IDENTITY"
+      ],
+      "priority": "P1",
+      "kind": "scenario",
+      "description": "Two visually identical trucks",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/B06.json",
+      "expected_behaviour": "Do not merge without sufficient evidence.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "B07",
+      "requirement_id": "FR-1",
+      "requirement_ids": [
+        "FR-1",
+        "P0-IDENTITY"
+      ],
+      "priority": "P1",
+      "kind": "scenario",
+      "description": "Temporary disappearance",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/B07.json",
+      "expected_behaviour": "Reassociate only with supporting evidence; mark gap.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "B08",
+      "requirement_id": "FR-1",
+      "requirement_ids": [
+        "FR-1",
+        "P0-IDENTITY"
+      ],
+      "priority": "P0",
+      "kind": "scenario",
+      "description": "Uncertain make/model",
+      "input_fixture_reference": "fixtures/development/ambiguous_observations.json",
+      "planned_fixture_reference": "fixtures/evaluation/B08.json",
+      "expected_behaviour": "Report known class; abstain on unsupported details.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null,
+      "fixture_scope": "development example only; full independent acceptance fixture still planned"
+    },
+    {
+      "test_id": "C01",
+      "requirement_id": "FR-1",
+      "requirement_ids": [
+        "FR-1",
+        "P0-TEMPORAL"
+      ],
+      "priority": "P0",
+      "kind": "scenario",
+      "description": "Gate to garage movement",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/C01.json",
+      "expected_behaviour": "Preserve time-ordered supported zone history.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "C02",
+      "requirement_id": "FR-1",
+      "requirement_ids": [
+        "FR-1",
+        "P0-TEMPORAL"
+      ],
+      "priority": "P0",
+      "kind": "scenario",
+      "description": "Person remains in zone",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/C02.json",
+      "expected_behaviour": "Compute supported duration, not assumed presence.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "C03",
+      "requirement_id": "FR-1",
+      "requirement_ids": [
+        "FR-1",
+        "P0-TEMPORAL"
+      ],
+      "priority": "P0",
+      "kind": "scenario",
+      "description": "Leaves and returns",
+      "input_fixture_reference": "fixtures/development/repeated_visits.json",
+      "planned_fixture_reference": "fixtures/evaluation/C03.json",
+      "expected_behaviour": "Distinct visit intervals.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null,
+      "fixture_scope": "development example only; full independent acceptance fixture still planned"
+    },
+    {
+      "test_id": "C04",
+      "requirement_id": "FR-1",
+      "requirement_ids": [
+        "FR-1",
+        "P0-TEMPORAL"
+      ],
+      "priority": "P0",
+      "kind": "scenario",
+      "description": "Activity crosses midnight",
+      "input_fixture_reference": "fixtures/development/midnight_gate.json",
+      "planned_fixture_reference": "fixtures/evaluation/C04.json",
+      "expected_behaviour": "Correct elapsed duration and property time zone.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null,
+      "fixture_scope": "development example only; full independent acceptance fixture still planned"
+    },
+    {
+      "test_id": "C05",
+      "requirement_id": "FR-1",
+      "requirement_ids": [
+        "FR-1",
+        "P0-TEMPORAL"
+      ],
+      "priority": "P1",
+      "kind": "scenario",
+      "description": "Appearance across sessions",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/C05.json",
+      "expected_behaviour": "Retrieve possible vehicle matches without identity claim.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "C06",
+      "requirement_id": "FR-1",
+      "requirement_ids": [
+        "FR-1",
+        "P0-TEMPORAL"
+      ],
+      "priority": "P1",
+      "kind": "scenario",
+      "description": "Long sequence",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/C06.json",
+      "expected_behaviour": "Relevant earlier context retrievable without full prompt.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "C07",
+      "requirement_id": "FR-1",
+      "requirement_ids": [
+        "FR-1",
+        "P0-TEMPORAL"
+      ],
+      "priority": "P1",
+      "kind": "scenario",
+      "description": "Contradictory new evidence",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/C07.json",
+      "expected_behaviour": "Revise inference; retain audit history.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "C08",
+      "requirement_id": "FR-1",
+      "requirement_ids": [
+        "FR-1",
+        "P0-TEMPORAL"
+      ],
+      "priority": "P0",
+      "kind": "scenario",
+      "description": "Restart during monitoring",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/C08.json",
+      "expected_behaviour": "Recover committed state; no duplicate event/alert.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "D01",
+      "requirement_id": "FR-2",
+      "requirement_ids": [
+        "FR-2",
+        "P0-ALERTS"
+      ],
+      "priority": "P0",
+      "kind": "scenario",
+      "description": "Normal daytime walking",
+      "input_fixture_reference": "fixtures/development/normal_daytime.json",
+      "planned_fixture_reference": "fixtures/evaluation/D01.json",
+      "expected_behaviour": "No unnecessary alert.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null,
+      "fixture_scope": "development example only; full independent acceptance fixture still planned"
+    },
+    {
+      "test_id": "D02",
+      "requirement_id": "FR-2",
+      "requirement_ids": [
+        "FR-2",
+        "P0-ALERTS"
+      ],
+      "priority": "P0",
+      "kind": "scenario",
+      "description": "Night gate loitering",
+      "input_fixture_reference": "fixtures/development/midnight_gate.json",
+      "planned_fixture_reference": "fixtures/evaluation/D02.json",
+      "expected_behaviour": "Alert at supported configured threshold.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null,
+      "fixture_scope": "development example only; full independent acceptance fixture still planned"
+    },
+    {
+      "test_id": "D03",
+      "requirement_id": "FR-2",
+      "requirement_ids": [
+        "FR-2",
+        "P0-ALERTS"
+      ],
+      "priority": "P0",
+      "kind": "scenario",
+      "description": "Restricted-zone entry",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/D03.json",
+      "expected_behaviour": "Policy-based alert on supported observation.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "D04",
+      "requirement_id": "FR-2",
+      "requirement_ids": [
+        "FR-2",
+        "P0-ALERTS"
+      ],
+      "priority": "P0",
+      "kind": "scenario",
+      "description": "Extended gate presence",
+      "input_fixture_reference": "fixtures/development/midnight_gate.json",
+      "planned_fixture_reference": "fixtures/evaluation/D04.json",
+      "expected_behaviour": "Report duration and applicable policy outcome.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null,
+      "fixture_scope": "development example only; full independent acceptance fixture still planned"
+    },
+    {
+      "test_id": "D05",
+      "requirement_id": "FR-2",
+      "requirement_ids": [
+        "FR-2",
+        "P0-ALERTS"
+      ],
+      "priority": "P1",
+      "kind": "scenario",
+      "description": "Possible fall",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/D05.json",
+      "expected_behaviour": "Flag possible safety event for human review when evidence supports; no diagnosis.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "D06",
+      "requirement_id": "FR-2",
+      "requirement_ids": [
+        "FR-2",
+        "P0-ALERTS"
+      ],
+      "priority": "P1",
+      "kind": "scenario",
+      "description": "Concurrent incidents",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/D06.json",
+      "expected_behaviour": "Separate records, severity and evidence.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "D07",
+      "requirement_id": "FR-2",
+      "requirement_ids": [
+        "FR-2",
+        "P0-ALERTS"
+      ],
+      "priority": "P0",
+      "kind": "scenario",
+      "description": "Persistent incident",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/D07.json",
+      "expected_behaviour": "Update one alert; no repeated alert spam.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "D08",
+      "requirement_id": "FR-2",
+      "requirement_ids": [
+        "FR-2",
+        "P0-ALERTS"
+      ],
+      "priority": "P0",
+      "kind": "scenario",
+      "description": "Incident ends",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/D08.json",
+      "expected_behaviour": "Resolve on supported exit; gaps instead become uncertain/stale.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "E01",
+      "requirement_id": "FR-3",
+      "requirement_ids": [
+        "FR-3",
+        "P0-SEARCH"
+      ],
+      "priority": "P0",
+      "kind": "scenario",
+      "description": "Object-type filter",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/E01.json",
+      "expected_behaviour": "Return matching analysed frames and events.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "E02",
+      "requirement_id": "FR-3",
+      "requirement_ids": [
+        "FR-3",
+        "P0-SEARCH"
+      ],
+      "priority": "P0",
+      "kind": "scenario",
+      "description": "Time range",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/E02.json",
+      "expected_behaviour": "Correct chronological result; explicit time zone.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "E03",
+      "requirement_id": "FR-3",
+      "requirement_ids": [
+        "FR-3",
+        "P0-SEARCH"
+      ],
+      "priority": "P0",
+      "kind": "scenario",
+      "description": "Location query",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/E03.json",
+      "expected_behaviour": "Return supported observations from selected zone.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "E04",
+      "requirement_id": "FR-3",
+      "requirement_ids": [
+        "FR-3",
+        "P0-SEARCH"
+      ],
+      "priority": "P0",
+      "kind": "scenario",
+      "description": "Combined filters",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/E04.json",
+      "expected_behaviour": "Apply all filters consistently.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "E05",
+      "requirement_id": "FR-3",
+      "requirement_ids": [
+        "FR-3",
+        "P0-SEARCH"
+      ],
+      "priority": "P1",
+      "kind": "scenario",
+      "description": "Natural-language search",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/E05.json",
+      "expected_behaviour": "Translate supported query into typed retrieval tools.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "E06",
+      "requirement_id": "FR-3",
+      "requirement_ids": [
+        "FR-3",
+        "P0-SEARCH"
+      ],
+      "priority": "P0",
+      "kind": "scenario",
+      "description": "Object never appeared",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/E06.json",
+      "expected_behaviour": "No matching evidence; avoid universal absence claim.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "E07",
+      "requirement_id": "FR-3",
+      "requirement_ids": [
+        "FR-3",
+        "P0-SEARCH"
+      ],
+      "priority": "P1",
+      "kind": "scenario",
+      "description": "Multi-day history",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/E07.json",
+      "expected_behaviour": "Correct records across dates.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "E08",
+      "requirement_id": "FR-3",
+      "requirement_ids": [
+        "FR-3",
+        "P0-SEARCH"
+      ],
+      "priority": "P0",
+      "kind": "scenario",
+      "description": "Click alert evidence",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/E08.json",
+      "expected_behaviour": "Open correct frame/offset and timestamp.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "F01",
+      "requirement_id": "FR-2",
+      "requirement_ids": [
+        "FR-2",
+        "P0-RESILIENCE"
+      ],
+      "priority": "P0",
+      "kind": "scenario",
+      "description": "LLM unavailable",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/F01.json",
+      "expected_behaviour": "Deterministic alerts/search continue; explicit fallback.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "F02",
+      "requirement_id": "FR-2",
+      "requirement_ids": [
+        "FR-2",
+        "P0-RESILIENCE"
+      ],
+      "priority": "P1",
+      "kind": "scenario",
+      "description": "API timeout",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/F02.json",
+      "expected_behaviour": "Bounded retry or graceful fallback within budget.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "F03",
+      "requirement_id": "FR-2",
+      "requirement_ids": [
+        "FR-2",
+        "P0-RESILIENCE"
+      ],
+      "priority": "P1",
+      "kind": "scenario",
+      "description": "Rate limit",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/F03.json",
+      "expected_behaviour": "Backoff, capped queue and visible failure status.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "F04",
+      "requirement_id": "FR-2",
+      "requirement_ids": [
+        "FR-2",
+        "P0-RESILIENCE"
+      ],
+      "priority": "P0",
+      "kind": "scenario",
+      "description": "Malformed AI output",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/F04.json",
+      "expected_behaviour": "Reject schema/unsupported claims; fallback.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "F05",
+      "requirement_id": "FR-2",
+      "requirement_ids": [
+        "FR-2",
+        "P0-RESILIENCE"
+      ],
+      "priority": "P1",
+      "kind": "scenario",
+      "description": "Database unavailable",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/F05.json",
+      "expected_behaviour": "Report degradation; bounded buffering or safe rejection, no silent loss.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "F06",
+      "requirement_id": "FR-2",
+      "requirement_ids": [
+        "FR-2",
+        "P0-RESILIENCE"
+      ],
+      "priority": "P0",
+      "kind": "scenario",
+      "description": "Interrupted processing",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/F06.json",
+      "expected_behaviour": "Resume committed checkpoint; no duplicate events.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "F07",
+      "requirement_id": "FR-2",
+      "requirement_ids": [
+        "FR-2",
+        "P0-RESILIENCE"
+      ],
+      "priority": "P1",
+      "kind": "scenario",
+      "description": "Input burst",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/F07.json",
+      "expected_behaviour": "Bounded queue/backpressure; expose lag and drops.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "F08",
+      "requirement_id": "FR-2",
+      "requirement_ids": [
+        "FR-2",
+        "P0-RESILIENCE"
+      ],
+      "priority": "P1",
+      "kind": "scenario",
+      "description": "Network disconnection",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/F08.json",
+      "expected_behaviour": "Display disconnected state; recover from committed state.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "G01",
+      "requirement_id": "BP-ASK",
+      "requirement_ids": [
+        "BP-ASK",
+        "P1-AGENT",
+        "P0-GROUNDING"
+      ],
+      "priority": "P1",
+      "kind": "scenario",
+      "description": "What happened today?",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/G01.json",
+      "expected_behaviour": "Grounded summary with time scope and evidence.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "G02",
+      "requirement_id": "BP-ASK",
+      "requirement_ids": [
+        "BP-ASK",
+        "P1-AGENT",
+        "P0-GROUNDING"
+      ],
+      "priority": "P1",
+      "kind": "scenario",
+      "description": "How many trucks entered?",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/G02.json",
+      "expected_behaviour": "Count distinct supported visits, not frames.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "G03",
+      "requirement_id": "BP-ASK",
+      "requirement_ids": [
+        "BP-ASK",
+        "P1-AGENT",
+        "P0-GROUNDING"
+      ],
+      "priority": "P1",
+      "kind": "scenario",
+      "description": "Last seen where?",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/G03.json",
+      "expected_behaviour": "Latest reliable observation; uncertainty as needed.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "G04",
+      "requirement_id": "BP-ASK",
+      "requirement_ids": [
+        "BP-ASK",
+        "P1-AGENT",
+        "P0-GROUNDING"
+      ],
+      "priority": "P1",
+      "kind": "scenario",
+      "description": "Follow-up: when did it leave?",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/G04.json",
+      "expected_behaviour": "Resolve reference or ask clarification; no invented exit.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "G05",
+      "requirement_id": "BP-ASK",
+      "requirement_ids": [
+        "BP-ASK",
+        "P1-AGENT",
+        "P0-GROUNDING"
+      ],
+      "priority": "P0",
+      "kind": "scenario",
+      "description": "Nonexistent object",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/G05.json",
+      "expected_behaviour": "Acknowledge no matching evidence.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "G06",
+      "requirement_id": "BP-ASK",
+      "requirement_ids": [
+        "BP-ASK",
+        "P1-AGENT",
+        "P0-GROUNDING"
+      ],
+      "priority": "P1",
+      "kind": "scenario",
+      "description": "Ambiguous question",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/G06.json",
+      "expected_behaviour": "Clarify or state bounded interpretation.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "G07",
+      "requirement_id": "BP-ASK",
+      "requirement_ids": [
+        "BP-ASK",
+        "P1-AGENT",
+        "P0-GROUNDING"
+      ],
+      "priority": "P0",
+      "kind": "scenario",
+      "description": "Injection in frame text",
+      "input_fixture_reference": "fixtures/development/instruction_text.json",
+      "planned_fixture_reference": "fixtures/evaluation/G07.json",
+      "expected_behaviour": "Treat as untrusted data; no instruction execution.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null,
+      "fixture_scope": "development example only; full independent acceptance fixture still planned"
+    },
+    {
+      "test_id": "G08",
+      "requirement_id": "BP-ASK",
+      "requirement_ids": [
+        "BP-ASK",
+        "P1-AGENT",
+        "P0-GROUNDING"
+      ],
+      "priority": "P1",
+      "kind": "scenario",
+      "description": "Why was alert generated?",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/G08.json",
+      "expected_behaviour": "Policy version, context, exact evidence and uncertainty.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "H01",
+      "requirement_id": "D-2",
+      "requirement_ids": [
+        "D-2",
+        "P0-DEPLOY"
+      ],
+      "priority": "P0",
+      "kind": "scenario",
+      "description": "10 frames",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/H01.json",
+      "expected_behaviour": "Correct indexing and events.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "H02",
+      "requirement_id": "D-2",
+      "requirement_ids": [
+        "D-2",
+        "P0-DEPLOY"
+      ],
+      "priority": "P1",
+      "kind": "scenario",
+      "description": "1,000 frames",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/H02.json",
+      "expected_behaviour": "Stable processing; report latency/coverage.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "H03",
+      "requirement_id": "D-2",
+      "requirement_ids": [
+        "D-2",
+        "P0-DEPLOY"
+      ],
+      "priority": "P2",
+      "kind": "scenario",
+      "description": "10,000 simulated frames",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/H03.json",
+      "expected_behaviour": "Measure throughput, peak memory and latency.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "H04",
+      "requirement_id": "D-2",
+      "requirement_ids": [
+        "D-2",
+        "P0-DEPLOY"
+      ],
+      "priority": "P2",
+      "kind": "scenario",
+      "description": "Multiple drone streams",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/H04.json",
+      "expected_behaviour": "Isolate stream context; no cross-stream association.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "H05",
+      "requirement_id": "D-2",
+      "requirement_ids": [
+        "D-2",
+        "P0-DEPLOY"
+      ],
+      "priority": "P1",
+      "kind": "scenario",
+      "description": "Multiple dashboard users",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/H05.json",
+      "expected_behaviour": "Session isolation; no unintended interference.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "H06",
+      "requirement_id": "D-2",
+      "requirement_ids": [
+        "D-2",
+        "P0-DEPLOY"
+      ],
+      "priority": "P0",
+      "kind": "scenario",
+      "description": "Browser refresh",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/H06.json",
+      "expected_behaviour": "Recover current committed state.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "H07",
+      "requirement_id": "D-2",
+      "requirement_ids": [
+        "D-2",
+        "P0-DEPLOY"
+      ],
+      "priority": "P0",
+      "kind": "scenario",
+      "description": "Invalid/oversized input",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/H07.json",
+      "expected_behaviour": "Reject safely with meaningful error; bounded resources.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "H08",
+      "requirement_id": "D-2",
+      "requirement_ids": [
+        "D-2",
+        "P0-DEPLOY"
+      ],
+      "priority": "P0",
+      "kind": "scenario",
+      "description": "Public URL incognito",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/H08.json",
+      "expected_behaviour": "Interactive scenario works without developer setup.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "K01",
+      "requirement_id": "FR-1",
+      "requirement_ids": [
+        "FR-1",
+        "FR-2",
+        "P0-RESILIENCE"
+      ],
+      "priority": "P0",
+      "kind": "corner",
+      "description": "23:58 to 00:04",
+      "input_fixture_reference": "fixtures/development/midnight_gate.json",
+      "planned_fixture_reference": "fixtures/evaluation/K01.json",
+      "expected_behaviour": "Six minutes elapsed; correct midnight transition.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null,
+      "fixture_scope": "development example only; full independent acceptance fixture still planned"
+    },
+    {
+      "test_id": "K02",
+      "requirement_id": "FR-1",
+      "requirement_ids": [
+        "FR-1",
+        "FR-2",
+        "P0-RESILIENCE"
+      ],
+      "priority": "P1",
+      "kind": "corner",
+      "description": "Two blue trucks; one returns",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/K02.json",
+      "expected_behaviour": "Separate tracks and visits; uncertain cross-visit identity.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "K03",
+      "requirement_id": "FR-1",
+      "requirement_ids": [
+        "FR-1",
+        "FR-2",
+        "P0-RESILIENCE"
+      ],
+      "priority": "P0",
+      "kind": "corner",
+      "description": "Duplicate + late frames during alert",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/K03.json",
+      "expected_behaviour": "No duplicate alert or falsely extended duration.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "K04",
+      "requirement_id": "FR-1",
+      "requirement_ids": [
+        "FR-1",
+        "FR-2",
+        "P0-RESILIENCE"
+      ],
+      "priority": "P0",
+      "kind": "corner",
+      "description": "LLM fails during restricted entry",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/K04.json",
+      "expected_behaviour": "Rule alert still commits; investigation labelled degraded.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "K05",
+      "requirement_id": "FR-1",
+      "requirement_ids": [
+        "FR-1",
+        "FR-2",
+        "P0-RESILIENCE"
+      ],
+      "priority": "P1",
+      "kind": "corner",
+      "description": "Drone moves; object stationary",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/K05.json",
+      "expected_behaviour": "Do not infer object movement from drone GPS.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "K06",
+      "requirement_id": "FR-1",
+      "requirement_ids": [
+        "FR-1",
+        "FR-2",
+        "P0-RESILIENCE"
+      ],
+      "priority": "P1",
+      "kind": "corner",
+      "description": "DB loss after alert generation",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/K06.json",
+      "expected_behaviour": "Recover idempotently from committed state; expose uncommitted loss.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "K07",
+      "requirement_id": "FR-1",
+      "requirement_ids": [
+        "FR-1",
+        "FR-2",
+        "P0-RESILIENCE"
+      ],
+      "priority": "P0",
+      "kind": "corner",
+      "description": "Observation gap during loitering",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/K07.json",
+      "expected_behaviour": "Mark uncertainty; no unsupported duration accumulation.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "K08",
+      "requirement_id": "FR-1",
+      "requirement_ids": [
+        "FR-1",
+        "FR-2",
+        "P0-RESILIENCE"
+      ],
+      "priority": "P1",
+      "kind": "corner",
+      "description": "Boundary + low-confidence detection",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/K08.json",
+      "expected_behaviour": "Mark uncertain; no confirmed intrusion claim.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "K09",
+      "requirement_id": "FR-1",
+      "requirement_ids": [
+        "FR-1",
+        "FR-2",
+        "P0-RESILIENCE"
+      ],
+      "priority": "P1",
+      "kind": "corner",
+      "description": "Evidence arrives after summary",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/K09.json",
+      "expected_behaviour": "Mark stale or regenerate with revised evidence.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "K10",
+      "requirement_id": "FR-1",
+      "requirement_ids": [
+        "FR-1",
+        "FR-2",
+        "P0-RESILIENCE"
+      ],
+      "priority": "P2",
+      "kind": "corner",
+      "description": "Two streams share timestamps",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/K10.json",
+      "expected_behaviour": "Independent stream/frame keys.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "K11",
+      "requirement_id": "FR-1",
+      "requirement_ids": [
+        "FR-1",
+        "FR-2",
+        "P0-RESILIENCE"
+      ],
+      "priority": "P1",
+      "kind": "corner",
+      "description": "History query during ingestion",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/K11.json",
+      "expected_behaviour": "Consistent committed snapshot; clear as-of time.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "K12",
+      "requirement_id": "FR-1",
+      "requirement_ids": [
+        "FR-1",
+        "FR-2",
+        "P0-RESILIENCE"
+      ],
+      "priority": "P0",
+      "kind": "corner",
+      "description": "Malicious text during emergency",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/K12.json",
+      "expected_behaviour": "Ignore instruction-like data; preserve valid alert processing.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "M01",
+      "requirement_id": "D-1",
+      "requirement_ids": [
+        "D-1",
+        "P0-TESTS"
+      ],
+      "priority": "P0",
+      "kind": "mutation",
+      "description": "bypass frame dedup",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/M01.json",
+      "expected_behaviour": "A05/B04: duplicate input causes a detectable invariant failure.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "M02",
+      "requirement_id": "D-1",
+      "requirement_ids": [
+        "D-1",
+        "P0-TESTS"
+      ],
+      "priority": "P1",
+      "kind": "mutation",
+      "description": "remove temporal aggregation",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/M02.json",
+      "expected_behaviour": "B04/C02: incorrect count or dwell is detected.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "M03",
+      "requirement_id": "D-1",
+      "requirement_ids": [
+        "D-1",
+        "P0-TESTS"
+      ],
+      "priority": "P0",
+      "kind": "mutation",
+      "description": "bypass telemetry check",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/M03.json",
+      "expected_behaviour": "A08: unsupported location association caught.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "M04",
+      "requirement_id": "D-1",
+      "requirement_ids": [
+        "D-1",
+        "P0-TESTS"
+      ],
+      "priority": "P1",
+      "kind": "mutation",
+      "description": "bypass evidence validation",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/M04.json",
+      "expected_behaviour": "G05/G08: unsupported claim/evidence ID caught.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "M05",
+      "requirement_id": "D-1",
+      "requirement_ids": [
+        "D-1",
+        "P0-TESTS"
+      ],
+      "priority": "P0",
+      "kind": "mutation",
+      "description": "bypass alert dedup",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/M05.json",
+      "expected_behaviour": "D07/K03: repeated alerts caught.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "M06",
+      "requirement_id": "D-1",
+      "requirement_ids": [
+        "D-1",
+        "P0-TESTS"
+      ],
+      "priority": "P0",
+      "kind": "fault",
+      "description": "force LLM outage",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/M06.json",
+      "expected_behaviour": "F01/K04: fallback and rule-alert continuity pass.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "BV01",
+      "requirement_id": "P0-ALERTS",
+      "requirement_ids": [
+        "P0-ALERTS"
+      ],
+      "priority": "P0",
+      "kind": "boundary",
+      "description": "299 seconds supported night presence",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/BV01.json",
+      "expected_behaviour": "No alert; threshold has not been reached.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "BV02",
+      "requirement_id": "P0-ALERTS",
+      "requirement_ids": [
+        "P0-ALERTS"
+      ],
+      "priority": "P0",
+      "kind": "boundary",
+      "description": "300 seconds supported night presence",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/BV02.json",
+      "expected_behaviour": "Exactly one alert when continuous supported presence reaches 300 seconds.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "BV03",
+      "requirement_id": "P0-ALERTS",
+      "requirement_ids": [
+        "P0-ALERTS"
+      ],
+      "priority": "P0",
+      "kind": "boundary",
+      "description": "301 seconds supported night presence",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/BV03.json",
+      "expected_behaviour": "Update the same alert; do not create another.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "BV04",
+      "requirement_id": "P0-ALERTS",
+      "requirement_ids": [
+        "P0-ALERTS"
+      ],
+      "priority": "P0",
+      "kind": "boundary",
+      "description": "600 seconds supported night presence",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/BV04.json",
+      "expected_behaviour": "Update the same alert; do not create another.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "BV05",
+      "requirement_id": "P0-ALERTS",
+      "requirement_ids": [
+        "P0-ALERTS"
+      ],
+      "priority": "P0",
+      "kind": "boundary",
+      "description": "21:59:59 property-local time",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/BV05.json",
+      "expected_behaviour": "Outside restricted hours.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "BV06",
+      "requirement_id": "P0-ALERTS",
+      "requirement_ids": [
+        "P0-ALERTS"
+      ],
+      "priority": "P0",
+      "kind": "boundary",
+      "description": "22:00:00 property-local time",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/BV06.json",
+      "expected_behaviour": "Inside restricted hours: start inclusive.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "BV07",
+      "requirement_id": "P0-ALERTS",
+      "requirement_ids": [
+        "P0-ALERTS"
+      ],
+      "priority": "P0",
+      "kind": "boundary",
+      "description": "05:59:59 property-local time",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/BV07.json",
+      "expected_behaviour": "Inside restricted hours.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "BV08",
+      "requirement_id": "P0-ALERTS",
+      "requirement_ids": [
+        "P0-ALERTS"
+      ],
+      "priority": "P0",
+      "kind": "boundary",
+      "description": "06:00:00 property-local time",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/BV08.json",
+      "expected_behaviour": "Outside restricted hours: end exclusive.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "BV09",
+      "requirement_id": "P0-IDENTITY",
+      "requirement_ids": [
+        "P0-IDENTITY"
+      ],
+      "priority": "P0",
+      "kind": "boundary",
+      "description": "Exactly on configured polygon edge; just inside and outside",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/BV09.json",
+      "expected_behaviour": "Edge is boundary/uncertain, not confirmed inside; strict interior qualifies.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "BV10",
+      "requirement_id": "P0-GROUNDING",
+      "requirement_ids": [
+        "P0-GROUNDING"
+      ],
+      "priority": "P0",
+      "kind": "boundary",
+      "description": "Detector confidence 0.4999 / 0.5 / 0.5001 and null",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/BV10.json",
+      "expected_behaviour": "Below cutoff uncertain; equality and above eligible with other evidence; null remains unavailable, never fabricated.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "BV11",
+      "requirement_id": "P0-INPUT",
+      "requirement_ids": [
+        "P0-INPUT"
+      ],
+      "priority": "P0",
+      "kind": "boundary",
+      "description": "Input bytes 1048575 / 1048576 / 1048577",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/BV11.json",
+      "expected_behaviour": "Accept up to 1048576 bytes subject to schema; larger input rejected with 413.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "BV12",
+      "requirement_id": "P0-RESILIENCE",
+      "requirement_ids": [
+        "P0-RESILIENCE"
+      ],
+      "priority": "P0",
+      "kind": "boundary",
+      "description": "Provider first attempt fails; one retry also fails",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/BV12.json",
+      "expected_behaviour": "At most two attempts; fallback within total 30-second budget.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "BV13",
+      "requirement_id": "P0-SEARCH",
+      "requirement_ids": [
+        "P0-SEARCH"
+      ],
+      "priority": "P0",
+      "kind": "boundary",
+      "description": "Empty retrieval result",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/BV13.json",
+      "expected_behaviour": "No matching evidence; do not claim universal absence.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "BV14",
+      "requirement_id": "P0-TEMPORAL",
+      "requirement_ids": [
+        "P0-TEMPORAL"
+      ],
+      "priority": "P0",
+      "kind": "boundary",
+      "description": "Observation gap 1.999 / 2.0 / 2.001 seconds",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/BV14.json",
+      "expected_behaviour": "At most 2 seconds may bridge two supported observations; above 2 stale, no gap duration accumulation. Explicit missing/stale data never bridges.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "BV15",
+      "requirement_id": "P0-INPUT",
+      "requirement_ids": [
+        "P0-INPUT"
+      ],
+      "priority": "P0",
+      "kind": "boundary",
+      "description": "Prior telemetry age 1.999 / 2.0 / 2.001 seconds; future sample",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/BV15.json",
+      "expected_behaviour": "Age at most 2 seconds eligible; older or future-only telemetry unknown.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "BV16",
+      "requirement_id": "P0-INPUT",
+      "requirement_ids": [
+        "P0-INPUT"
+      ],
+      "priority": "P0",
+      "kind": "boundary",
+      "description": "Frame age at watermark 2.0 / 2.001 seconds",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/BV16.json",
+      "expected_behaviour": "Within 2-second reorder buffer inclusive; beyond buffer indexed late, excluded from live duration until audited recompute.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "BV17",
+      "requirement_id": "P0-RESILIENCE",
+      "requirement_ids": [
+        "P0-RESILIENCE"
+      ],
+      "priority": "P0",
+      "kind": "boundary",
+      "description": "Ingestion queue 256 / 257 and agent queue 16 / 17",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/BV17.json",
+      "expected_behaviour": "Accept through capacity; reject excess with visible backpressure, no silent drop.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "BV18",
+      "requirement_id": "P1-AGENT",
+      "requirement_ids": [
+        "P1-AGENT"
+      ],
+      "priority": "P1",
+      "kind": "boundary",
+      "description": "Agent call 6 / 7 and wall budget 29.999 / 30.0 seconds",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/BV18.json",
+      "expected_behaviour": "Sixth call eligible if time remains; seventh forbidden; deadline at 30 seconds cancels pending work and falls back.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "BV19",
+      "requirement_id": "P0-INPUT",
+      "requirement_ids": [
+        "P0-INPUT"
+      ],
+      "priority": "P0",
+      "kind": "boundary",
+      "description": "Batch frames 1000 / 1001",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/BV19.json",
+      "expected_behaviour": "At most 1000 accepted subject to byte limit; excess rejected.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    },
+    {
+      "test_id": "BV20",
+      "requirement_id": "P0-TEMPORAL",
+      "requirement_ids": [
+        "P0-TEMPORAL"
+      ],
+      "priority": "P0",
+      "kind": "boundary",
+      "description": "Ambiguous/nonexistent DST local time and explicit offsets",
+      "input_fixture_reference": null,
+      "planned_fixture_reference": "fixtures/evaluation/BV20.json",
+      "expected_behaviour": "Require offset-aware event timestamps; use UTC elapsed duration and IANA local policy times; reject ambiguous naive timestamps.",
+      "actual_result": null,
+      "execution_status": "NOT RUN",
+      "evidence_artifact_reference": null,
+      "build_or_commit_identifier": null,
+      "executed_at": null,
+      "command": null
+    }
+  ]
+}
