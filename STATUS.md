@@ -5,6 +5,7 @@
 **Phase 2: not started; new approval required.**
 **Verification date:** 19 December 2026 (Asia/Kolkata).
 **Build:** `phase1-local-20261219`.
+**Final local gate:** 92 Python tests passed (39.84 seconds); TypeScript typecheck, 2 frontend tests, production build and Edge API/replay/browser smoke all passed. One nonfatal Starlette/httpx deprecation warning.
 
 Phase 1 replaces the stale Phase 0-only status. Exact final test counts, process exit codes, timing, browser evidence and commands are captured in [Phase 1 verification evidence](docs/evidence/phase1-verification.json); performance data is in [benchmark evidence](docs/evidence/phase1-benchmark.json). The user-authorized scope is local-only; public deployment remains blocked.
 
@@ -12,7 +13,7 @@ Phase 1 replaces the stale Phase 0-only status. Exact final test counts, process
 |---|---|---|
 | SQLite persistence | `backend/app/store.py`; WAL, foreign keys, bounded busy timeout, schema v2 migration, session-scoped keys/indexes, transaction rollback, persistence/reopen and fault-injected checkpoint tests. | Local SQLite, no encryption-at-rest/authentication; no hosted disk. |
 | Simulation and observations | `ingestion/scenarios.py`, `perception/simulation.py`; all seven allowlisted development fixtures replay through the shared pipeline. | Authored simulation annotations and conservative text grammar only; no computer vision. |
-| Replay worker | `ingestion/replay.py`; deterministic, accelerated and real-time modes; monotonic pacing, pause/resume, active-start dedup, bounded worker pool, interruption recovery. | One backend process/database lease; no distributed worker. |
+| Replay worker | `ingestion/replay.py`; deterministic, accelerated and real-time modes; monotonic pacing, pause/resume, active-start dedup, single worker, interruption recovery. | One backend process/database lease; no distributed worker. |
 | Telemetry and frame index | `api.py`, `store.py`; nearest-prior freshness-bounded immutable association, frame/telemetry fingerprint dedup, conflict rejection, gap recording, ordering buffer, combined time/object/zone filters. | No physical object GPS inference; no temporal event aggregation. |
 | Monitor UI | `frontend/src/main.tsx`; replay controls/progress, persisted frames, evidence/observation/telemetry view, errors/disconnection, refresh recovery. | Edge local smoke only; Incidents/Memory+Ask/Evaluation remain future work. |
 | Acceptance ledger | `evaluation/acceptance_manifest.json`, rendered `docs/ACCEPTANCE_TESTS.md`; complete expected behavior only is PASS; partial checks remain NOT RUN with explanation. | Temporal, alert, agent, public deployment, mutation, several corner and boundary cases remain NOT RUN. |
