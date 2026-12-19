@@ -1,0 +1,227 @@
+{
+  "schema_version": "1",
+  "dataset_split": "development",
+  "session": {
+    "session_id": "repeated_visits",
+    "source_mode": "simulation",
+    "property_timezone": "Asia/Kolkata",
+    "created_at": "2026-12-18T11:00:00+05:30",
+    "state": "created"
+  },
+  "frames": [
+    {
+      "session_id": "repeated_visits",
+      "frame_id": "f0000",
+      "source_mode": "simulation",
+      "source_offset_seconds": 0,
+      "event_time": "2026-12-18T11:00:00+05:30",
+      "ingested_at": "2026-12-18T11:00:01+05:30",
+      "analysis_status": "analysed",
+      "timestamp_basis": "virtual",
+      "description": "A generic truck is visible."
+    },
+    {
+      "session_id": "repeated_visits",
+      "frame_id": "f0002",
+      "source_mode": "simulation",
+      "source_offset_seconds": 2,
+      "event_time": "2026-12-18T11:00:02+05:30",
+      "ingested_at": "2026-12-18T11:00:03+05:30",
+      "analysis_status": "analysed",
+      "timestamp_basis": "virtual",
+      "description": "A generic truck is visible."
+    },
+    {
+      "session_id": "repeated_visits",
+      "frame_id": "f0004",
+      "source_mode": "simulation",
+      "source_offset_seconds": 4,
+      "event_time": "2026-12-18T11:00:04+05:30",
+      "ingested_at": "2026-12-18T11:00:05+05:30",
+      "analysis_status": "analysed",
+      "timestamp_basis": "virtual",
+      "description": "A generic truck is visible."
+    },
+    {
+      "session_id": "repeated_visits",
+      "frame_id": "f0060",
+      "source_mode": "simulation",
+      "source_offset_seconds": 60,
+      "event_time": "2026-12-18T11:01:00+05:30",
+      "ingested_at": "2026-12-18T11:00:07+05:30",
+      "analysis_status": "analysed",
+      "timestamp_basis": "virtual",
+      "description": "A generic truck is visible."
+    },
+    {
+      "session_id": "repeated_visits",
+      "frame_id": "f0062",
+      "source_mode": "simulation",
+      "source_offset_seconds": 62,
+      "event_time": "2026-12-18T11:01:02+05:30",
+      "ingested_at": "2026-12-18T11:00:09+05:30",
+      "analysis_status": "analysed",
+      "timestamp_basis": "virtual",
+      "description": "A generic truck is visible."
+    },
+    {
+      "session_id": "repeated_visits",
+      "frame_id": "f0064",
+      "source_mode": "simulation",
+      "source_offset_seconds": 64,
+      "event_time": "2026-12-18T11:01:04+05:30",
+      "ingested_at": "2026-12-18T11:00:11+05:30",
+      "analysis_status": "analysed",
+      "timestamp_basis": "virtual",
+      "description": "A generic truck is visible."
+    }
+  ],
+  "telemetry": [
+    {
+      "session_id": "repeated_visits",
+      "telemetry_id": "t0000",
+      "event_time": "2026-12-18T11:00:00+05:30",
+      "ingested_at": "2026-12-18T11:00:00+05:30",
+      "latitude": 18.52,
+      "longitude": 73.85,
+      "altitude_agl_m": 15,
+      "simulated": true,
+      "freshness": "fresh"
+    },
+    {
+      "session_id": "repeated_visits",
+      "telemetry_id": "t0002",
+      "event_time": "2026-12-18T11:00:02+05:30",
+      "ingested_at": "2026-12-18T11:00:02+05:30",
+      "latitude": 18.52,
+      "longitude": 73.85,
+      "altitude_agl_m": 15,
+      "simulated": true,
+      "freshness": "fresh"
+    },
+    {
+      "session_id": "repeated_visits",
+      "telemetry_id": "t0004",
+      "event_time": "2026-12-18T11:00:04+05:30",
+      "ingested_at": "2026-12-18T11:00:04+05:30",
+      "latitude": 18.52,
+      "longitude": 73.85,
+      "altitude_agl_m": 15,
+      "simulated": true,
+      "freshness": "fresh"
+    },
+    {
+      "session_id": "repeated_visits",
+      "telemetry_id": "t0060",
+      "event_time": "2026-12-18T11:01:00+05:30",
+      "ingested_at": "2026-12-18T11:01:00+05:30",
+      "latitude": 18.52,
+      "longitude": 73.85,
+      "altitude_agl_m": 15,
+      "simulated": true,
+      "freshness": "fresh"
+    },
+    {
+      "session_id": "repeated_visits",
+      "telemetry_id": "t0062",
+      "event_time": "2026-12-18T11:01:02+05:30",
+      "ingested_at": "2026-12-18T11:01:02+05:30",
+      "latitude": 18.52,
+      "longitude": 73.85,
+      "altitude_agl_m": 15,
+      "simulated": true,
+      "freshness": "fresh"
+    },
+    {
+      "session_id": "repeated_visits",
+      "telemetry_id": "t0064",
+      "event_time": "2026-12-18T11:01:04+05:30",
+      "ingested_at": "2026-12-18T11:01:04+05:30",
+      "latitude": 18.52,
+      "longitude": 73.85,
+      "altitude_agl_m": 15,
+      "simulated": true,
+      "freshness": "fresh"
+    }
+  ],
+  "observations": [
+    {
+      "session_id": "repeated_visits",
+      "observation_id": "o0000",
+      "frame_id": "f0000",
+      "track_id": "truck-1",
+      "object_class": "truck",
+      "confidence": null,
+      "zone_id": "gate",
+      "zone_relation": "inside",
+      "provenance": "simulation",
+      "knowledge": "observed",
+      "description": "A generic truck is visible."
+    },
+    {
+      "session_id": "repeated_visits",
+      "observation_id": "o0002",
+      "frame_id": "f0002",
+      "track_id": "truck-1",
+      "object_class": "truck",
+      "confidence": null,
+      "zone_id": "gate",
+      "zone_relation": "inside",
+      "provenance": "simulation",
+      "knowledge": "observed",
+      "description": "A generic truck is visible."
+    },
+    {
+      "session_id": "repeated_visits",
+      "observation_id": "o0004",
+      "frame_id": "f0004",
+      "track_id": "truck-1",
+      "object_class": "truck",
+      "confidence": null,
+      "zone_id": "gate",
+      "zone_relation": "outside",
+      "provenance": "simulation",
+      "knowledge": "observed",
+      "description": "A generic truck is visible."
+    },
+    {
+      "session_id": "repeated_visits",
+      "observation_id": "o0060",
+      "frame_id": "f0060",
+      "track_id": "truck-2",
+      "object_class": "truck",
+      "confidence": null,
+      "zone_id": "gate",
+      "zone_relation": "inside",
+      "provenance": "simulation",
+      "knowledge": "observed",
+      "description": "A generic truck is visible."
+    },
+    {
+      "session_id": "repeated_visits",
+      "observation_id": "o0062",
+      "frame_id": "f0062",
+      "track_id": "truck-2",
+      "object_class": "truck",
+      "confidence": null,
+      "zone_id": "gate",
+      "zone_relation": "inside",
+      "provenance": "simulation",
+      "knowledge": "observed",
+      "description": "A generic truck is visible."
+    },
+    {
+      "session_id": "repeated_visits",
+      "observation_id": "o0064",
+      "frame_id": "f0064",
+      "track_id": "truck-2",
+      "object_class": "truck",
+      "confidence": null,
+      "zone_id": "gate",
+      "zone_relation": "outside",
+      "provenance": "simulation",
+      "knowledge": "observed",
+      "description": "A generic truck is visible."
+    }
+  ]
+}

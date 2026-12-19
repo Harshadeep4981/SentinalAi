@@ -1,0 +1,87 @@
+{
+  "schema_version": "1",
+  "dataset_split": "development",
+  "session": {
+    "session_id": "ambiguous_observations",
+    "source_mode": "simulation",
+    "property_timezone": "Asia/Kolkata",
+    "created_at": "2026-12-18T13:00:00+05:30",
+    "state": "created"
+  },
+  "frames": [
+    {
+      "session_id": "ambiguous_observations",
+      "frame_id": "f0000",
+      "source_mode": "simulation",
+      "source_offset_seconds": 0,
+      "event_time": "2026-12-18T13:00:00+05:30",
+      "ingested_at": "2026-12-18T13:00:01+05:30",
+      "analysis_status": "analysed",
+      "timestamp_basis": "virtual",
+      "description": "A vehicle-like shape is partially obscured; make, model and identity are unavailable."
+    },
+    {
+      "session_id": "ambiguous_observations",
+      "frame_id": "f0002",
+      "source_mode": "simulation",
+      "source_offset_seconds": 2,
+      "event_time": "2026-12-18T13:00:02+05:30",
+      "ingested_at": "2026-12-18T13:00:03+05:30",
+      "analysis_status": "analysed",
+      "timestamp_basis": "virtual",
+      "description": "A vehicle-like shape is partially obscured; make, model and identity are unavailable."
+    }
+  ],
+  "telemetry": [
+    {
+      "session_id": "ambiguous_observations",
+      "telemetry_id": "t0000",
+      "event_time": "2026-12-18T13:00:00+05:30",
+      "ingested_at": "2026-12-18T13:00:00+05:30",
+      "latitude": 18.52,
+      "longitude": 73.85,
+      "altitude_agl_m": 15,
+      "simulated": true,
+      "freshness": "fresh"
+    },
+    {
+      "session_id": "ambiguous_observations",
+      "telemetry_id": "t0002",
+      "event_time": "2026-12-18T13:00:02+05:30",
+      "ingested_at": "2026-12-18T13:00:02+05:30",
+      "latitude": 18.52,
+      "longitude": 73.85,
+      "altitude_agl_m": 15,
+      "simulated": true,
+      "freshness": "fresh"
+    }
+  ],
+  "observations": [
+    {
+      "session_id": "ambiguous_observations",
+      "observation_id": "o0000",
+      "frame_id": "f0000",
+      "track_id": null,
+      "object_class": "unknown",
+      "confidence": null,
+      "zone_id": null,
+      "zone_relation": "unknown",
+      "provenance": "simulation",
+      "knowledge": "observed",
+      "description": "A vehicle-like shape is partially obscured; make, model and identity are unavailable."
+    },
+    {
+      "session_id": "ambiguous_observations",
+      "observation_id": "o0002",
+      "frame_id": "f0002",
+      "track_id": null,
+      "object_class": "unknown",
+      "confidence": null,
+      "zone_id": null,
+      "zone_relation": "unknown",
+      "provenance": "simulation",
+      "knowledge": "observed",
+      "description": "A vehicle-like shape is partially obscured; make, model and identity are unavailable."
+    }
+  ]
+}

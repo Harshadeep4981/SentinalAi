@@ -1,0 +1,88 @@
+{
+  "schema_version": "1",
+  "dataset_split": "development",
+  "session": {
+    "session_id": "missing_telemetry",
+    "source_mode": "simulation",
+    "property_timezone": "Asia/Kolkata",
+    "created_at": "2026-12-18T12:30:00+05:30",
+    "state": "created"
+  },
+  "frames": [
+    {
+      "session_id": "missing_telemetry",
+      "frame_id": "f0000",
+      "source_mode": "simulation",
+      "source_offset_seconds": 0,
+      "event_time": "2026-12-18T12:30:00+05:30",
+      "ingested_at": "2026-12-18T12:30:01+05:30",
+      "analysis_status": "analysed",
+      "timestamp_basis": "virtual",
+      "description": "A person is visible at the gate."
+    },
+    {
+      "session_id": "missing_telemetry",
+      "frame_id": "f0002",
+      "source_mode": "simulation",
+      "source_offset_seconds": 2,
+      "event_time": "2026-12-18T12:30:02+05:30",
+      "ingested_at": "2026-12-18T12:30:03+05:30",
+      "analysis_status": "analysed",
+      "timestamp_basis": "virtual",
+      "description": "A person is visible at the gate."
+    },
+    {
+      "session_id": "missing_telemetry",
+      "frame_id": "f0004",
+      "source_mode": "simulation",
+      "source_offset_seconds": 4,
+      "event_time": "2026-12-18T12:30:04+05:30",
+      "ingested_at": "2026-12-18T12:30:05+05:30",
+      "analysis_status": "analysed",
+      "timestamp_basis": "virtual",
+      "description": "A person is visible at the gate."
+    }
+  ],
+  "telemetry": [],
+  "observations": [
+    {
+      "session_id": "missing_telemetry",
+      "observation_id": "o0000",
+      "frame_id": "f0000",
+      "track_id": "person-1",
+      "object_class": "person",
+      "confidence": null,
+      "zone_id": "gate",
+      "zone_relation": "inside",
+      "provenance": "simulation",
+      "knowledge": "observed",
+      "description": "A person is visible at the gate."
+    },
+    {
+      "session_id": "missing_telemetry",
+      "observation_id": "o0002",
+      "frame_id": "f0002",
+      "track_id": "person-1",
+      "object_class": "person",
+      "confidence": null,
+      "zone_id": "gate",
+      "zone_relation": "inside",
+      "provenance": "simulation",
+      "knowledge": "observed",
+      "description": "A person is visible at the gate."
+    },
+    {
+      "session_id": "missing_telemetry",
+      "observation_id": "o0004",
+      "frame_id": "f0004",
+      "track_id": "person-1",
+      "object_class": "person",
+      "confidence": null,
+      "zone_id": "gate",
+      "zone_relation": "inside",
+      "provenance": "simulation",
+      "knowledge": "observed",
+      "description": "A person is visible at the gate."
+    }
+  ]
+}

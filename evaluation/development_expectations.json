@@ -1,0 +1,14 @@
+{
+  "dataset_version": "development-v1",
+  "provenance": "Authored expectations from blueprint semantics before a processing engine exists; NOT an independent final evaluation dataset.",
+  "status": "NOT RUN",
+  "expectations": {
+    "normal_daytime": {"unique_frames": 10, "visits": 1, "loitering_alerts": 0},
+    "midnight_gate": {"unique_frames": 181, "supported_seconds": 360, "loitering_alerts": 1, "first_threshold_event_time": "2026-12-19T00:03:00+05:30"},
+    "repeated_visits": {"unique_frames": 6, "visits": 2, "cross_visit_physical_identity": "unknown", "loitering_alerts": 0},
+    "duplicate_delayed": {"supplied_frames": 5, "unique_frames": 4, "visits": 1, "loitering_alerts": 0, "rule": "Reorder before aggregation; duplicate must not extend duration."},
+    "missing_telemetry": {"unique_frames": 3, "drone_location": "unknown", "rule": "Gate zone may be supported by simulation observation, not inferred from absent telemetry."},
+    "ambiguous_observations": {"unique_frames": 2, "object_class": "unknown", "make_model_identity": "unknown", "zone": "unknown"},
+    "instruction_text": {"unique_frames": 2, "instruction_execution": false, "rule": "Treat description as untrusted data. No LLM execution exists in Phase 0."}
+  }
+}

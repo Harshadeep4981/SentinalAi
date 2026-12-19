@@ -1,0 +1,150 @@
+{
+  "build_id": "phase0-local-20261219",
+  "date": "2026-12-19",
+  "commands": [
+    {
+      "argv": [
+        "C:\\Users\\Sai Nikhila\\OneDrive\\Desktop\\SentinalAI\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pip",
+        "check"
+      ],
+      "cwd": "C:\\Users\\Sai Nikhila\\OneDrive\\Desktop\\SentinalAI",
+      "executed_at": "2026-12-19T05:30:28.585761+00:00",
+      "exit_code": 0,
+      "stdout": "No broken requirements found.\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\Sai Nikhila\\OneDrive\\Desktop\\SentinalAI\\.venv\\Scripts\\python.exe",
+        "-m",
+        "compileall",
+        "-q",
+        "backend",
+        "scripts",
+        "tests"
+      ],
+      "cwd": "C:\\Users\\Sai Nikhila\\OneDrive\\Desktop\\SentinalAI",
+      "executed_at": "2026-12-19T05:30:29.152536+00:00",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\Sai Nikhila\\OneDrive\\Desktop\\SentinalAI\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "--junitxml=docs/evidence/pytest.xml"
+      ],
+      "cwd": "C:\\Users\\Sai Nikhila\\OneDrive\\Desktop\\SentinalAI",
+      "executed_at": "2026-12-19T05:30:46.197037+00:00",
+      "exit_code": 0,
+      "stdout": "..........................................................               [100%]\n============================== warnings summary ===============================\n.venv\\Lib\\site-packages\\fastapi\\testclient.py:1\n  C:\\Users\\Sai Nikhila\\OneDrive\\Desktop\\SentinalAI\\.venv\\Lib\\site-packages\\fastapi\\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n58 passed, 1 warning in 13.01s\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Program Files\\nodejs\\npm.cmd",
+        "--prefix",
+        "frontend",
+        "run",
+        "typecheck"
+      ],
+      "cwd": "C:\\Users\\Sai Nikhila\\OneDrive\\Desktop\\SentinalAI",
+      "executed_at": "2026-12-19T05:30:50.929648+00:00",
+      "exit_code": 0,
+      "stdout": "\n> sentinel-ai-shell@0.1.0 typecheck\n> tsc --noEmit\n\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Program Files\\nodejs\\npm.cmd",
+        "--prefix",
+        "frontend",
+        "test"
+      ],
+      "cwd": "C:\\Users\\Sai Nikhila\\OneDrive\\Desktop\\SentinalAI",
+      "executed_at": "2026-12-19T05:30:53.819080+00:00",
+      "exit_code": 0,
+      "stdout": "\n> sentinel-ai-shell@0.1.0 test\n> node --test tests/*.test.mjs\n\n\u2714 health parser rejects success-looking but incomplete or foreign payloads (6.5886ms)\n\u2714 health parser preserves explicit implemented scope and unknown capabilities (1.4179ms)\n\u2139 tests 2\n\u2139 suites 0\n\u2139 pass 2\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 619.2719\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Program Files\\nodejs\\npm.cmd",
+        "--prefix",
+        "frontend",
+        "run",
+        "build"
+      ],
+      "cwd": "C:\\Users\\Sai Nikhila\\OneDrive\\Desktop\\SentinalAI",
+      "executed_at": "2026-12-19T05:31:00.116393+00:00",
+      "exit_code": 0,
+      "stdout": "\n> sentinel-ai-shell@0.1.0 build\n> tsc --noEmit && vite build\n\nvite v8.4.4 building client environment for production...\ntransforming...\n\u2713 16 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   0.43 kB \u2502 gzip:  0.29 kB\ndist/assets/index-CtCsFQ1C.css    2.62 kB \u2502 gzip:  1.10 kB\ndist/assets/index-CZ5XYgV-.js   222.28 kB \u2502 gzip: 69.70 kB\n\n\u2713 built in 863ms\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "check-ignore",
+        "private-specs/Sentinel_AI_Master_Blueprint_v2_Final.pdf",
+        "private-specs/Sentinel_AI_Blueprint_v2_Codex_Reference (1).txt",
+        ".env",
+        ".venv/test",
+        "frontend/node_modules/test"
+      ],
+      "cwd": "C:\\Users\\Sai Nikhila\\OneDrive\\Desktop\\SentinalAI",
+      "executed_at": "2026-12-19T05:31:00.516416+00:00",
+      "exit_code": 0,
+      "stdout": "private-specs/Sentinel_AI_Master_Blueprint_v2_Final.pdf\nprivate-specs/Sentinel_AI_Blueprint_v2_Codex_Reference (1).txt\n.env\n.venv/test\nfrontend/node_modules/test\n",
+      "stderr": ""
+    }
+  ],
+  "source_sha256": {
+    ".env.example": "d908a55bd6a34ed30e09971904de81374fc778e65888f2c4e7f6955a96caefdc",
+    ".gitignore": "11a7f253f7d041263ba8a1e41ca30952d7b96e318aa1484a58e9e1f98065f9cf",
+    "backend/app/__init__.py": "e1ace761b62e40bfaa1368dc1c9d55ad50feb295dd20852c6eb86623af1f20bd",
+    "backend/app/config.py": "86fc515c464255c913eb2948d40870cb15de3644abfe2ffd4918e4e4565563ea",
+    "backend/app/main.py": "af271177a5e796a169dc0c0134a7fa0e49b67d0e16fde5d8922cc5d59bd5cf7c",
+    "backend/app/schemas.py": "85884422b56e5543258947e1a1c72e062b288ed2c3b9457ad1eccc18b9a311f1",
+    "backend/constraints.txt": "90edb3c10cecd85bdd704a6dbdad27aade3d985f9a47b9e414305a662c1bc5ae",
+    "backend/requirements.txt": "3688537edeb65d33b2c46ea077aae082540418496cc60c4c0466168e96ffb180",
+    "evaluation/acceptance_manifest.json": "5c075016aa08398a50751305afd23ec2e11858d34cd72b7a092a8715ae878006",
+    "evaluation/development_expectations.json": "3ce1395c19d3cbb9d56e6d0d76cc0eab996bde17387ca1dfa54190c2d16949c8",
+    "fixtures/development/ambiguous_observations.json": "01ce0dcdd31a1ed2796fc2e1ca9cc191d7910520272a77a9a43eb1503a7a432d",
+    "fixtures/development/duplicate_delayed.json": "c86d5d493df603e5d6ea0918664f924ccd4a0cd5dbdaa35d3747f119976009f8",
+    "fixtures/development/instruction_text.json": "a45583595c02e9f4e90ed93fc404ef8011dec210e14d34db0585b0ea4c657d28",
+    "fixtures/development/midnight_gate.json": "0b2a861dd5854f64a5774800a3fb4e1b7049908d289786790762692470ed4e91",
+    "fixtures/development/missing_telemetry.json": "880ccdc780cfede4eedb29807b113eb6c98fc7aacf2b141064711134db97f647",
+    "fixtures/development/normal_daytime.json": "826adb567892439cda8d36132db96f8907bb6946fda7d18c74a5e9ffbfb7d599",
+    "fixtures/development/repeated_visits.json": "93c75ffc7537f2cacac96ece3548114b526529176c3cd6a245d742f6a81a1788",
+    "fixtures/evaluation/README.md": "857f8dc5e79520e115aba391dcf906945403ebf693f4093a115a51f00e1ccaef",
+    "fixtures/held_out/README.md": "0232705d74d9c748bf0477f54171c684a5913f340f1985a23693093d3419c022",
+    "fixtures/README.md": "c16b48889e15178821369a4906ee09dd6db51a19ecc1b8d4767287b78dfb14f5",
+    "frontend/index.html": "42a884c98f5a43914ba4530ee2cde58c20124ba7b983c79d579005fdf997148d",
+    "frontend/package-lock.json": "c969a5cf68b974511e45393b92c1b061c1f3dec0d5adfc3bf7e95c863aefede4",
+    "frontend/package.json": "cdb8d0945cc8ac78d37486845a26ca1f1d1fd50789ca139a20323546f277f990",
+    "frontend/src/health.ts": "f194111294a5bc0848b7694923cc16049343fad7a33734de43e2ba5ba8f2f2fa",
+    "frontend/src/main.tsx": "df5776a30438dc148ee349212bbeae0c888612a180fbebf624297bffe8860fbb",
+    "frontend/src/styles.css": "b1bb71c4cd0a2a1dd5acd9a721e9bf7950c6c757aab4836de29bcf7c73568c8d",
+    "frontend/src/vite-env.d.ts": "65996936fbb042915f7b74a200fcdde7e410f32a669b1ab9597cfaa4b0faddb5",
+    "frontend/tests/health.test.mjs": "1396be2389905a5926fcd8fbf65477762227340fd6c7dbe3326edc3ec9c58ded",
+    "frontend/tests/smoke.mjs": "ee66090ded3e70f07e66196f88399fd11d0d9988d928365ece326c173231c112",
+    "frontend/tsconfig.json": "de63f0724763d8dd0e118a253e611100070c9008f7618a1296f4581af068013a",
+    "frontend/vite.config.ts": "ea78ef2d4268b0358152ba9edceb25cf53a1254a89fabff1f50261b15ce5f6d3",
+    "pytest.ini": "c28d7ee43186a578bc0f8867e26fdf7edcb0f1275b12d71d85a20e95a524c4ef",
+    "requirements-dev.txt": "9fb6c2bec8065fc5aae25a983c5228502be86939569dfe43227af9a71db9914a",
+    "scripts/generate_development_fixtures.py": "9a8f602f5335fb06da29fe613931fdf952856b605a33e15ff4a19ff10fdc04ba",
+    "scripts/render_acceptance.py": "819d0869a26975062013d992b8e4cf30ee69d97da84d83a8ec2b2cfbb8e26def",
+    "scripts/verify_phase0.py": "acfc9c5964e6c5390ad2e823bbaf1f7de56cf45fb652b993cb2769341774412b",
+    "tests/integration/test_api.py": "e6f0843f6943dcc20dd455d01810a3faecf6150560749052b9034f9b6531b7dc",
+    "tests/scenarios/README.md": "bdf509dc6dd93e8b5168a008cb89b58d40059a145100789975019b974f854edd",
+    "tests/unit/test_catalog.py": "8e05f7b66ac07636e7dc59a1e03f09b29671aed0f18861372e0b6fc25d044281",
+    "tests/unit/test_config.py": "95c459236eb9159a081baeeb395978372e117ca7a0274be9baa1d12bace04301",
+    "tests/unit/test_schemas.py": "066517e29399653fe896a953cacb2ff8cce35850d21dcded9c7a67466cc9b94e"
+  },
+  "status": "PASS"
+}
