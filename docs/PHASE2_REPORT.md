@@ -71,4 +71,4 @@ The rendered [acceptance ledger](ACCEPTANCE_TESTS.md) is derived from `evaluatio
 
 ## Git and handoff
 
-No remote push or hosting action occurred. Final local commit and clean/dirty status are recorded at the end of this report after the verified work is committed. The complete report is the Phase 2 stop point; Phase 3 requires new approval.
+Implementation, tests and primary report/evidence commit: `f16119e` (`Complete verified local Sentinel AI Phase 2`). This repository has a configured `origin` remote, but no fetch or push was performed. The worktree was clean immediately after that commit; this report-closure update will be committed locally as a separate documentation commit. No hosting action occurred. The complete report is the Phase 2 stop point; Phase 3 requires new approval.
