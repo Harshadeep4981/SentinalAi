@@ -2,7 +2,7 @@
 
 Sole aim: build a publicly accessible, trustworthy drone security analyst that transforms video and telemetry into evidence-grounded intelligence: PERCEIVE → REMEMBER → INVESTIGATE → VERIFY → RESPOND. Optimize correctness, reliability, explainability and reproducible assignment evidence.
 
-Before modifying code, read this file, STATUS.md, the actual repository and the complete authoritative v2 blueprint. Work on only the explicitly authorized phase. Phase 0 ends with its verification report; Phase 1 requires explicit user approval.
+Before modifying code, read this file, STATUS.md, the actual repository and the complete authoritative v2 blueprint. Work on only the explicitly authorized phase. Phase 1 was explicitly approved on 19 December 2026. Stop after its report; Phase 2 requires new approval.
 
 ## Source hierarchy
 
@@ -20,7 +20,7 @@ Python/FastAPI/Pydantic modular monolith; SQLite transactions and WAL where appr
 4. Record exact commands, actual counts/results, date, build reference, evidence artifacts, limitations and NOT RUN checks. Report verification before any next phase.
 5. Update STATUS.md, docs/PROJECT_MAP.md, docs/DECISIONS.md and docs/AI_USAGE_LOG.md. Commit only verified coherent work; no remote push or paid provisioning without explicit authorization.
 
-Implementation statuses: PLANNED; IMPLEMENTED / UNVERIFIED; VERIFIED; BLOCKED; DEFERRED; DEPLOYED / VERIFIED. Test statuses: NOT RUN; PASS; FAIL; BLOCKED; DEFERRED. Every VERIFIED claim needs a file/function, command/procedure, actual result, date, build/commit, scope and limitations. Code existence is not verification. Acceptance scenarios remain NOT RUN until their corresponding pipeline is executed.
+Implementation statuses: PLANNED; IMPLEMENTED / UNVERIFIED; PARTIALLY VERIFIED; VERIFIED; BLOCKED; DEFERRED; DEPLOYED / VERIFIED. Test statuses: NOT RUN; PASS; FAIL; BLOCKED; DEFERRED. Every VERIFIED claim needs a file/function, command/procedure, actual result, date, build/commit, scope and limitations. Code existence is not verification. Acceptance scenarios remain NOT RUN until their complete expected behaviour is executed; record partial execution in `actual_result` without upgrading status.
 
 ## Non-negotiable rules
 
@@ -31,4 +31,4 @@ Implementation statuses: PLANNED; IMPLEMENTED / UNVERIFIED; VERIFIED; BLOCKED; D
 - Index every valid source frame once, including unanalysed frames; never invent labels for skipped frames. Separate event and ingestion times. Use virtual event time in simulation. Gaps/stale observations never extend supported duration or prove an exit.
 - Fail visibly: no swallowed exceptions, silent loss or premature success. Bound input, queues, retries and agent work. Core alerts/search must survive agent failures once implemented.
 - Never print secrets or commit .env, sensitive databases, private-specs, virtual environments, caches, node_modules or model binaries. Health reports only executed checks. Localhost is not a public deployment.
-- Preserve user files; no destructive operations or unrelated project changes. Current user scope is local-only; public hosting is BLOCKED. Stop after Phase 0 report.
+- Preserve user files; no destructive operations or unrelated project changes. Current user scope is local-only; public hosting is BLOCKED. Stop after Phase 1 report. Do not implement temporal events, policies, alerts or the agent in this phase.

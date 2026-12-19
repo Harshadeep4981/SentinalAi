@@ -1,9 +1,9 @@
 # Acceptance tests
 
-Baseline: frozen blueprint v2, pages 7–13. All behavioural cases are NOT RUN.
-Phase 0 schema/configuration/shell tests do not verify these future pipeline scenarios.
+Baseline: frozen blueprint v2, pages 7?13, plus explicitly labelled project boundaries.
+A case is PASS only after its complete expected behaviour has been executed. Partial work remains NOT RUN and is described in its actual-result field.
 
-Each manifest record includes requirement IDs, priority, description, input fixture, expected behaviour, actual result, status, artifact, command, date and build. Null means unavailable, not passed. Planned fixture paths do not exist yet.
+Each manifest record includes requirement IDs, priority, description, input fixture, expected behaviour, actual result, status, artifact, command, date and build. Null means unavailable, not passed. Independent acceptance fixtures remain separate from development examples.
 
 M01–M05 are isolated mutations expected to expose failures. M06 is a fault-injection recovery check expected to pass. Restore healthy code and rerun regression after mutations; never expose defect switches in production.
 
@@ -13,14 +13,14 @@ Boundary IDs BV01–BV20 are project IDs: BV01–BV13 transcribe the blueprint b
 
 | ID | Priority | Input / description | Expected behaviour | Status |
 |---|---|---|---|---|
-| A01 | P0 | Normal frame + telemetry | Validate, index once and associate the correct telemetry. | NOT RUN |
+| A01 | P0 | Normal frame + telemetry | Validate, index once and associate the correct telemetry. | PASS |
 | A02 | P0 | Empty video | Meaningful empty state; no invented events. | NOT RUN |
-| A03 | P0 | Missing telemetry | Index frame; location/telemetry unknown unless independently supported. | NOT RUN |
-| A04 | P0 | Missing frame | Record gap; do not invent an observation. | NOT RUN |
-| A05 | P0 | Duplicate frame | Idempotent index and event write. | NOT RUN |
-| A06 | P0 | Out-of-order frames | Reorder within configured buffer or flag late data; no double-count. | NOT RUN |
+| A03 | P0 | Missing telemetry | Index frame; location/telemetry unknown unless independently supported. | PASS |
+| A04 | P0 | Missing frame | Record gap; do not invent an observation. | PASS |
+| A05 | P0 | Duplicate frame | Idempotent index and event write. | PASS |
+| A06 | P0 | Out-of-order frames | Reorder within configured buffer or flag late data; no double-count. | PASS |
 | A07 | P0 | Invalid timestamp/altitude | Validate, isolate invalid record and explain error. | NOT RUN |
-| A08 | P0 | Timestamp mismatch | Flag uncertain sync; no false location association. | NOT RUN |
+| A08 | P0 | Timestamp mismatch | Flag uncertain sync; no false location association. | PASS |
 
 ## Object identification
 
@@ -66,11 +66,11 @@ Boundary IDs BV01–BV20 are project IDs: BV01–BV13 transcribe the blueprint b
 | ID | Priority | Input / description | Expected behaviour | Status |
 |---|---|---|---|---|
 | E01 | P0 | Object-type filter | Return matching analysed frames and events. | NOT RUN |
-| E02 | P0 | Time range | Correct chronological result; explicit time zone. | NOT RUN |
-| E03 | P0 | Location query | Return supported observations from selected zone. | NOT RUN |
-| E04 | P0 | Combined filters | Apply all filters consistently. | NOT RUN |
+| E02 | P0 | Time range | Correct chronological result; explicit time zone. | PASS |
+| E03 | P0 | Location query | Return supported observations from selected zone. | PASS |
+| E04 | P0 | Combined filters | Apply all filters consistently. | PASS |
 | E05 | P1 | Natural-language search | Translate supported query into typed retrieval tools. | NOT RUN |
-| E06 | P0 | Object never appeared | No matching evidence; avoid universal absence claim. | NOT RUN |
+| E06 | P0 | Object never appeared | No matching evidence; avoid universal absence claim. | PASS |
 | E07 | P1 | Multi-day history | Correct records across dates. | NOT RUN |
 | E08 | P0 | Click alert evidence | Open correct frame/offset and timestamp. | NOT RUN |
 
@@ -83,7 +83,7 @@ Boundary IDs BV01–BV20 are project IDs: BV01–BV13 transcribe the blueprint b
 | F03 | P1 | Rate limit | Backoff, capped queue and visible failure status. | NOT RUN |
 | F04 | P0 | Malformed AI output | Reject schema/unsupported claims; fallback. | NOT RUN |
 | F05 | P1 | Database unavailable | Report degradation; bounded buffering or safe rejection, no silent loss. | NOT RUN |
-| F06 | P0 | Interrupted processing | Resume committed checkpoint; no duplicate events. | NOT RUN |
+| F06 | P0 | Interrupted processing | Resume committed checkpoint; no duplicate events. | PASS |
 | F07 | P1 | Input burst | Bounded queue/backpressure; expose lag and drops. | NOT RUN |
 | F08 | P1 | Network disconnection | Display disconnected state; recover from committed state. | NOT RUN |
 
@@ -105,12 +105,12 @@ Boundary IDs BV01–BV20 are project IDs: BV01–BV13 transcribe the blueprint b
 | ID | Priority | Input / description | Expected behaviour | Status |
 |---|---|---|---|---|
 | H01 | P0 | 10 frames | Correct indexing and events. | NOT RUN |
-| H02 | P1 | 1,000 frames | Stable processing; report latency/coverage. | NOT RUN |
+| H02 | P1 | 1,000 frames | Stable processing; report latency/coverage. | PASS |
 | H03 | P2 | 10,000 simulated frames | Measure throughput, peak memory and latency. | NOT RUN |
 | H04 | P2 | Multiple drone streams | Isolate stream context; no cross-stream association. | NOT RUN |
 | H05 | P1 | Multiple dashboard users | Session isolation; no unintended interference. | NOT RUN |
-| H06 | P0 | Browser refresh | Recover current committed state. | NOT RUN |
-| H07 | P0 | Invalid/oversized input | Reject safely with meaningful error; bounded resources. | NOT RUN |
+| H06 | P0 | Browser refresh | Recover current committed state. | PASS |
+| H07 | P0 | Invalid/oversized input | Reject safely with meaningful error; bounded resources. | PASS |
 | H08 | P0 | Public URL incognito | Interactive scenario works without developer setup. | NOT RUN |
 
 ## Combined corner cases
@@ -159,7 +159,7 @@ Boundary IDs BV01–BV20 are project IDs: BV01–BV13 transcribe the blueprint b
 | BV12 | P0 | Provider first attempt fails; one retry also fails | At most two attempts; fallback within total 30-second budget. | NOT RUN |
 | BV13 | P0 | Empty retrieval result | No matching evidence; do not claim universal absence. | NOT RUN |
 | BV14 | P0 | Observation gap 1.999 / 2.0 / 2.001 seconds | At most 2 seconds may bridge two supported observations; above 2 stale, no gap duration accumulation. Explicit missing/stale data never bridges. | NOT RUN |
-| BV15 | P0 | Prior telemetry age 1.999 / 2.0 / 2.001 seconds; future sample | Age at most 2 seconds eligible; older or future-only telemetry unknown. | NOT RUN |
+| BV15 | P0 | Prior telemetry age 1.999 / 2.0 / 2.001 seconds; future sample | Age at most 2 seconds eligible; older or future-only telemetry unknown. | PASS |
 | BV16 | P0 | Frame age at watermark 2.0 / 2.001 seconds | Within 2-second reorder buffer inclusive; beyond buffer indexed late, excluded from live duration until audited recompute. | NOT RUN |
 | BV17 | P0 | Ingestion queue 256 / 257 and agent queue 16 / 17 | Accept through capacity; reject excess with visible backpressure, no silent drop. | NOT RUN |
 | BV18 | P1 | Agent call 6 / 7 and wall budget 29.999 / 30.0 seconds | Sixth call eligible if time remains; seventh forbidden; deadline at 30 seconds cancels pending work and falls back. | NOT RUN |

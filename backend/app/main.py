@@ -1,7 +1,8 @@
-"""Only process/configuration liveness is implemented in Phase 0."""
+"""FastAPI application lifecycle, bounded storage API, replay manager and health."""
 from contextlib import asynccontextmanager
 import json
 import logging
+import sqlite3
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -11,6 +12,11 @@ from starlette.exceptions import HTTPException
 from . import __version__
 from .config import Settings
 from .schemas import HealthResponse
+from .api import router
+from .errors import DomainError
+from .store import Store
+from .ingestion.limits import BodyLimit
+from .ingestion.replay import DatabaseLease, ReplayManager
 
 logger = logging.getLogger("uvicorn.error")
 
@@ -20,18 +26,42 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
+        lease=DatabaseLease(config.database_path.resolve())
+        lease.acquire()
+        try:
+            app.state.store=Store(config)
+            app.state.store.reconcile()
+            app.state.replay=ReplayManager(app.state.store)
+        except BaseException:
+            lease.release()
+            raise
         logger.info(json.dumps({"event": "startup", "application": "Sentinel AI",
                                "version": __version__, "build_id": config.build_id,
                                "environment": config.environment, "scope": "process_and_config"}))
-        yield
-        logger.info(json.dumps({"event": "shutdown", "build_id": config.build_id}))
+        try:
+            yield
+        finally:
+            app.state.replay.shutdown()
+            lease.release()
+            logger.info(json.dumps({"event": "shutdown", "build_id": config.build_id}))
 
     app = FastAPI(title="Sentinel AI", version=__version__, lifespan=lifespan)
     app.state.settings = config
+    app.add_middleware(BodyLimit,max_bytes=config.max_input_bytes)
+    app.include_router(router)
 
     @app.get("/health", response_model=HealthResponse)
     def health():
         return HealthResponse(version=__version__, build_id=config.build_id)
+
+    @app.exception_handler(DomainError)
+    async def domain_error(request:Request,exc:DomainError):
+        return JSONResponse(status_code=exc.status,content={'error':{'code':exc.code,'message':exc.message}})
+
+    @app.exception_handler(sqlite3.Error)
+    async def database_error(request:Request,exc:sqlite3.Error):
+        logger.error(json.dumps({'event':'database_unavailable','exception_type':type(exc).__name__}))
+        return JSONResponse(status_code=503,content={'error':{'code':'database_unavailable','message':'Storage operation failed; no success acknowledged. Retry after recovery.'}})
 
     @app.exception_handler(HTTPException)
     async def http_error(request: Request, exc: HTTPException):

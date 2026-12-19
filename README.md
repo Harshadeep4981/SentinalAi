@@ -1,8 +1,8 @@
 # Sentinel AI
 
-Autonomous, evidence-grounded drone security intelligence — **Phase 0 local foundation only**.
+Autonomous, evidence-grounded drone security intelligence — **Phase 1 local implementation**.
 
-Currently implemented: validated configuration and proposed contracts, a FastAPI health endpoint, structured startup logs/error responses, a React/TypeScript shell with real backend connectivity, seven deterministic development inputs and an honest acceptance ledger. Ingestion, perception, persistent memory, security alerts and AI investigation are **not implemented**. See [STATUS.md](STATUS.md) and [Phase 0 report](docs/PHASE0_REPORT.md).
+Currently implemented: SQLite WAL persistence, bounded development simulation replay, deterministic observation extraction from authored text/annotations, frame and telemetry ingestion, timestamp synchronization, deduplication/conflict rejection, indexed retrieval, replay checkpoints and recovery, and a functional local Monitor UI. No computer-vision model, temporal visit engine, alert policy, or LLM investigation runs in this phase. See [STATUS.md](STATUS.md) and [Phase 1 report](docs/PHASE1_REPORT.md).
 
 ## Local setup (Windows PowerShell)
 
@@ -55,14 +55,14 @@ npm.cmd --prefix frontend run preview
 
 Preview: **http://127.0.0.1:4173**, with the same API proxy. Vite preview is for local verification, not a production hosting service. See the report for real HTTP/browser procedures and scope. No localhost URL is a public deployment.
 
-For recorded foundation checks and the real browser smoke test (stop local servers first so the test can own ports 8000, 5173 and 4173):
+For the final Phase 1 regression, build and real browser smoke (stop local servers first so the test can own ports 8000 and 5173):
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/verify_phase0.py
-node frontend/tests/smoke.mjs
+.\.venv\Scripts\python.exe scripts/verify_phase1.py
+.\.venv\Scripts\python.exe scripts/benchmark_ingestion.py
 ```
 
-The smoke test uses existing Microsoft Edge through pinned `playwright-core`, starts only loopback services, checks disconnect/recovery, writes evidence, and stops its own processes. It does not download a browser. Without Edge, configure a compatible browser explicitly before this check. These commands refresh evidence files.
+The smoke test uses existing Microsoft Edge through pinned `playwright-core`, starts loopback services, verifies deterministic replay, persisted frame/observation/telemetry evidence and browser refresh recovery. It does not download a browser. Without Edge, configure a compatible browser explicitly before this check. Both scripts write actual results to `docs/evidence/`.
 
 ## Project references
 
@@ -72,4 +72,4 @@ The smoke test uses existing Microsoft Edge through pinned `playwright-core`, st
 
 Render the acceptance document with `.\.venv\Scripts\python.exe scripts/render_acceptance.py`. Regenerate deterministic development inputs with `.\.venv\Scripts\python.exe scripts/generate_development_fixtures.py`. Neither command executes an intelligence pipeline. Independent evaluation and held-out datasets are still planned; labels stay outside application input. Keep private blueprints, credentials, databases, caches and model binaries out of Git.
 
-User requested local completion; public deployment is blocked until an authorized Python host is supplied. Deadline user-confirmed: **20 December 2026, 12:00 IST**; receipt email was not independently inspected. Phase 1 requires explicit approval after Phase 0 review.
+User requested local completion; public deployment is blocked until an authorized Python host is supplied. Deadline user-confirmed: **20 December 2026, 12:00 IST**; receipt email was not independently inspected. Phase 2 has not been started and requires new approval.

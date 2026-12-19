@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-19",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.1",
+  "logical_processors": 12,
+  "conditions": "Local Windows workstation; temporary SQLite database; WAL; synchronous FULL; per-frame transaction; one process; deterministic frame grammar extraction; telemetry absent.",
+  "results": [
+    {
+      "inputs": 10,
+      "persisted_frames": 10,
+      "persisted_observations": 10,
+      "elapsed_seconds": 0.103917,
+      "throughput_frames_per_second": 96.23,
+      "processing_ms_p50": 9.9196,
+      "processing_ms_p95": 13.5014,
+      "retrieval_page_size": 10,
+      "retrieval_ms_p50": 3.8656,
+      "retrieval_ms_p95": 5.0971
+    },
+    {
+      "inputs": 1000,
+      "persisted_frames": 1000,
+      "persisted_observations": 1000,
+      "elapsed_seconds": 12.158341,
+      "throughput_frames_per_second": 82.25,
+      "processing_ms_p50": 11.4832,
+      "processing_ms_p95": 19.3333,
+      "retrieval_page_size": 200,
+      "retrieval_ms_p50": 4.0592,
+      "retrieval_ms_p95": 4.6167
+    }
+  ]
+}

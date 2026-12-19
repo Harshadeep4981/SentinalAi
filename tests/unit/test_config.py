@@ -22,6 +22,7 @@ def test_defaults_and_example_are_equivalent():
     {'max_observation_gap_seconds':0}, {'telemetry_tolerance_seconds':-0.1},
     {'confidence_cutoff':1.001}, {'confidence_cutoff':float('nan')},
     {'max_input_bytes':0}, {'max_frames_per_batch':10001},
+    {'max_active_replays':2},
     {'ingestion_queue_size':0}, {'agent_queue_size':0},
     {'agent_max_tool_calls':7}, {'agent_budget_seconds':31},
     {'provider_max_retries':3}, {'provider_timeout_seconds':31},

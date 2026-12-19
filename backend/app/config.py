@@ -16,7 +16,11 @@ class Settings(BaseSettings):
         validate_default=True, allow_inf_nan=False, hide_input_in_errors=True,
     )
     environment: Literal["local", "test", "production"] = "local"
-    build_id: str = Field(default="phase0-local-20261219", pattern=r"^[A-Za-z0-9._-]{1,80}$")
+    build_id: str = Field(default="phase1-local-20261219", pattern=r"^[A-Za-z0-9._-]{1,80}$")
+    database_path: Path = ROOT / 'data' / 'sentinel.sqlite3'
+    sqlite_busy_timeout_ms: int = Field(default=2000, ge=1, le=10000)
+    max_active_replays: int = Field(default=1, ge=1, le=1)
+    max_sessions: int = Field(default=1000, ge=1, le=10000)
     property_timezone: str = "Asia/Kolkata"
     loitering_seconds: int = Field(default=300, ge=1, le=86400)
     restricted_start: time = time(22)

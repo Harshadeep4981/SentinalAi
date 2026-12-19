@@ -1,25 +1,31 @@
 # Sentinel AI status
 
-**Phase 0: PASS WITH EXTERNAL BLOCKERS.** Local foundation VERIFIED; public deployment BLOCKED. Phase 1 is not authorized and has not started.
+**Phase 0: PASS WITH EXTERNAL BLOCKERS** at baseline `acc385e`.
+**Phase 1: PASS WITH EXTERNAL BLOCKERS (local Phase 1 verified; public hosting remains blocked).**
+**Phase 2: not started; new approval required.**
+**Verification date:** 19 December 2026 (Asia/Kolkata).
+**Build:** `phase1-local-20261219`.
 
-Verification date: **19 December 2026 (Asia/Kolkata)**. Build: **`phase0-local-20261219`**, application **0.1.0**. Exact source SHA-256 fingerprints, executed argv, timestamps, outputs and exit codes: [foundation evidence](docs/evidence/foundation-verification.json). These identify tested files independently of later documentation commits. Full report: [PHASE0_REPORT.md](docs/PHASE0_REPORT.md).
+Phase 1 replaces the stale Phase 0-only status. Exact final test counts, process exit codes, timing, browser evidence and commands are captured in [Phase 1 verification evidence](docs/evidence/phase1-verification.json); performance data is in [benchmark evidence](docs/evidence/phase1-benchmark.json). The user-authorized scope is local-only; public deployment remains blocked.
 
-| Scope / implementation status | Actual verification, file and command | Actual result and limits |
+| Phase 1 area | Implementation and evidence | Current scope / limitation |
 |---|---|---|
-| Config/contracts/API — VERIFIED | `backend/app/`; `.\.venv\Scripts\python.exe scripts/verify_phase0.py`; pytest argv/output and `docs/evidence/pytest.xml` | 58 Python tests PASS, exit 0; imports/syntax and dependency check exit 0. One nonfatal Starlette/httpx deprecation warning. Foundation only, not future engines. |
-| Frontend shell — VERIFIED | `frontend/src/`; verifier runs `npm.cmd --prefix frontend run typecheck`, `test`, `build` | Typecheck/build exit 0, two client tests PASS, exit 0. Four labelled planned views and actual connectivity only. |
-| Live local HTTP/browser — VERIFIED | `frontend/tests/smoke.mjs`; `node frontend/tests/smoke.mjs`; [smoke evidence](docs/evidence/local-smoke.json) | 12 assertions PASS, exit 0; actual health, proxy, navigation, disconnect/restart, refresh, mobile layout and production preview; Edge 159.0.4402.55. No persistence/inference scenario tested. Owned servers stopped afterward. |
-| Acceptance/fixture foundation — VERIFIED | `evaluation/acceptance_manifest.json`, `fixtures/development/`, `tests/unit/test_catalog.py`, `test_schemas.py`; verifier | 64 scenario +12 corner +6 mutation/fault +20 boundary entries; seven fixtures validate. All 102 behavioural entries remain NOT RUN. All 82 blueprint expected behaviours independently matched to PDF text. |
-| Private-file protection — VERIFIED | `.gitignore`; `tests/unit/test_catalog.py`, exact git check-ignore argv in evidence | Private specs, .env, venv, databases, dependencies and model files ignored; .env.example retained. No secret values in app config/log output. |
-| Documentation/process — VERIFIED within Phase 0 | `AGENTS.md`, `docs/`, final structure/link audit in evidence | Source review, defaults, traceability, roadmap, evaluation method and actual session log exist. Final hiring report/video are not complete. |
-| Deployment — BLOCKED | User explicitly requested local completion without hosting | No public URL/account/environment; localhost is not deployed. Future D-2/H08 require authorized Python hosting and persistent disk. |
-| LLM — BLOCKED for future agent work | Environment variable names/workspace inspection | No selected provider/model or usable configuration detected; no inference connectivity tested. Future Phase 3 requires provider/model/credentials. No secret values printed. |
-| Real video — DEFERRED | Phase 0 scope and absent clip | No licensed clip, detector/tracker choice or real-video benchmark. Simulation fixtures do not measure perception accuracy. |
+| SQLite persistence | `backend/app/store.py`; WAL, foreign keys, bounded busy timeout, schema v2 migration, session-scoped keys/indexes, transaction rollback, persistence/reopen and fault-injected checkpoint tests. | Local SQLite, no encryption-at-rest/authentication; no hosted disk. |
+| Simulation and observations | `ingestion/scenarios.py`, `perception/simulation.py`; all seven allowlisted development fixtures replay through the shared pipeline. | Authored simulation annotations and conservative text grammar only; no computer vision. |
+| Replay worker | `ingestion/replay.py`; deterministic, accelerated and real-time modes; monotonic pacing, pause/resume, active-start dedup, bounded worker pool, interruption recovery. | One backend process/database lease; no distributed worker. |
+| Telemetry and frame index | `api.py`, `store.py`; nearest-prior freshness-bounded immutable association, frame/telemetry fingerprint dedup, conflict rejection, gap recording, ordering buffer, combined time/object/zone filters. | No physical object GPS inference; no temporal event aggregation. |
+| Monitor UI | `frontend/src/main.tsx`; replay controls/progress, persisted frames, evidence/observation/telemetry view, errors/disconnection, refresh recovery. | Edge local smoke only; Incidents/Memory+Ask/Evaluation remain future work. |
+| Acceptance ledger | `evaluation/acceptance_manifest.json`, rendered `docs/ACCEPTANCE_TESTS.md`; complete expected behavior only is PASS; partial checks remain NOT RUN with explanation. | Temporal, alert, agent, public deployment, mutation, several corner and boundary cases remain NOT RUN. |
+| Performance | `scripts/benchmark_ingestion.py`; 10 and 1,000 synthetic frame+observation input with persisted counts and p50/p95 latency. | Synthetic single-process run; no video, telemetry load, concurrency or peak-memory measurement. |
 
-Full v2 text and all 16 PDF pages were read; actual text filename has `(1)`. Original official assignment PDF and receipt email were unavailable. Deadline **user-confirmed: 20 December 2026, 12:00 IST (06:30 UTC)**; not independently read from email. No user action is needed to run the local shell.
+## Replay timeout finding
 
-Ingestion, persistent indexing, telemetry association, temporal aggregation, deterministic rules/alerts, search, LLM investigation, Scenario Lab execution, comparison runners and independent/held-out datasets are **PLANNED**. Pydantic contracts and fixtures are not evidence those behaviours work. Official FR-1/FR-2/FR-3 and full D-1/D-2 remain incomplete. Never promote acceptance cases based on foundation tests.
+The former 1× automated replay expected a six-minute simulated span to finish inside a short wall-clock test budget. That is expected real-time pacing, not evidence of a deadlock. 1000× only tested acceleration. Phase 1 now distinguishes realtime (1×), accelerated (configurable), and deterministic (no event-time wait) execution while keeping source event timestamps and the same ingestion/checkpoint transaction. A separate real-time integration test verifies the 18-second fixture span.
 
-Known local limitation: Node 25.5.0 is the available verified runtime; select/verify hosting runtime later. Docker unavailable. Free memory was low at inspection; heavy video needs a separate capacity check. Frontend production preview is a local test server, not hosting. Initial failed checks and exact verification commands are in the report and AI log.
+## External blockers and remaining scope
 
-Stop condition: review this Phase 0 report, then obtain explicit approval before Phase 1 ingestion, persistence or telemetry work.
+The user has no hosting account/environment and asked for local completion. Public deployment is BLOCKED; localhost is not public hosting. LLM credentials/provider/model are not required or implemented in Phase 1. The original assignment PDF and receipt email are unavailable; the full local v2 blueprint was treated as the project reference. The deadline was user-confirmed as 20 December 2026, 12:00 IST, not independently inspected from the receipt email.
+
+Temporal visits, policies, alerts, agent investigation, real-video detection, evaluation runners and held-out datasets have not been implemented. Do not mark their requirements or acceptance cases passed. See [Phase 1 report](docs/PHASE1_REPORT.md), [traceability](docs/TRACEABILITY.md), and [project map](docs/PROJECT_MAP.md).
+
+Final Phase 1 classification is PASS WITH EXTERNAL BLOCKERS: the Phase 1 local gates passed; public hosting remains unavailable and is a future deployment blocker. Blueprint acceptance cases outside Phase 1 remain NOT RUN or PARTIALLY VERIFIED in the ledger. No Phase 2 work, hosting provisioning or remote push is authorized.

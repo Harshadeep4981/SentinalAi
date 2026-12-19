@@ -1,5 +1,7 @@
 # Phase 0 report — PASS WITH EXTERNAL BLOCKERS
 
+Historical Phase 0 record. Phase 1 was subsequently approved and completed locally; current status and evidence are in [STATUS.md](../STATUS.md) and [PHASE1_REPORT.md](PHASE1_REPORT.md). The statements below describe the state as of the Phase 0 report date.
+
 19 December 2026 · Asia/Kolkata · application 0.1.0 · build `phase0-local-20261219`.
 The required local foundation is verified. No Phase 1 implementation occurred. Public hosting and future LLM configuration remain external blockers. User-confirmed deadline: **20 December 2026, 12:00 IST (06:30 UTC)**, not independently inspected in the receipt email.
 

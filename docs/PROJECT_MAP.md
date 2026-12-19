@@ -1,6 +1,6 @@
 # Actual project map
 
-Generated from Git-visible existing files on 19 December 2026. The workspace directory is `SentinalAI`; product identity is **Sentinel AI**. All files below exist. This is a local foundation, not the full blueprint architecture.
+Updated on 19 December 2026 from the current working tree. The workspace directory is `SentinalAI`; product identity is **Sentinel AI**. Phase 1 local ingestion/replay/retrieval/monitoring is implemented; future intelligence phases remain out of scope.
 
 ```text
 SentinalAI/
@@ -13,9 +13,18 @@ SentinalAI/
   backend/
     app/
       __init__.py
+      api.py
       config.py
+      errors.py
+      ingestion/
+        limits.py
+        replay.py
+        scenarios.py
       main.py
+      perception/
+        simulation.py
       schemas.py
+      store.py
     constraints.txt
     requirements.txt
   docs/
@@ -26,6 +35,7 @@ SentinalAI/
     EVALUATION.md
     IMPLEMENTATION_PLAN.md
     PHASE0_REPORT.md
+    PHASE1_REPORT.md
     PROJECT_MAP.md
     REQUIREMENTS.md
     TRACEABILITY.md
@@ -33,6 +43,9 @@ SentinalAI/
       documentation-audit.json
       environment.json
       foundation-verification.json
+      phase1-browser-smoke.json
+      phase1-benchmark.json
+      phase1-verification.json
       local-smoke.json
       pytest.xml
       shell-desktop.png
@@ -67,6 +80,7 @@ SentinalAI/
     tests/
       health.test.mjs
       smoke.mjs
+      phase1-smoke.mjs
     tsconfig.json
     vite.config.ts
   pytest.ini
@@ -75,19 +89,24 @@ SentinalAI/
     generate_development_fixtures.py
     render_acceptance.py
     verify_phase0.py
+    benchmark_ingestion.py
+    verify_phase1.py
   tests/
     integration/
       test_api.py
+      test_ingestion.py
+      test_replay_api.py
     scenarios/
       README.md
     unit/
       test_catalog.py
       test_config.py
       test_schemas.py
+      test_simulation.py
 ```
 
 Local-only ignored paths also exist: `.git/` (isolated repository), `.venv/` (dependencies), `private-specs/` (the original text/PDF, preserved), `.verification/` (one-time local tooling/service logs), `frontend/node_modules/`, `frontend/dist/` and Python/pytest caches. They are not source deliverables. No real `.env`, sensitive database or model binary was created.
 
-Responsibilities: `backend/app/config.py` validates settings; `schemas.py` defines proposed record contracts; `main.py:create_app` exposes health and errors. `frontend/src/main.tsx` renders four planned views and polls actual health via `health.ts`; Vite proxies loopback API. `tests/unit/` and `tests/integration/` verify foundations only. `frontend/tests/smoke.mjs` owns real test servers and checks existing Edge. `evaluation/acceptance_manifest.json` is the NOT RUN behavioural ledger. Expected development outputs reside only in `evaluation/development_expectations.json`. Fixture generator emits input only. `scripts/verify_phase0.py` captures actual test evidence and source fingerprints.
+Responsibilities: `backend/app/api.py` exposes session/replay/ingestion/retrieval routes; `store.py` owns SQLite schema, transactions, persistence and indexes; `ingestion/replay.py` handles the worker lifecycle and three timing modes; `ingestion/scenarios.py` loads allowlisted development inputs; `perception/simulation.py` extracts only supported simulation annotations/text. `frontend/src/main.tsx` renders the functional Monitor and labelled future views; `frontend/tests/phase1-smoke.mjs` owns local servers and verifies persisted replay through Edge. `tests/integration/` exercises actual storage/replay contracts. `scripts/benchmark_ingestion.py` records measured local throughput; `scripts/verify_phase1.py` captures the final regression/build/browser gate. The acceptance manifest records full passes and partial/unrun scope; future-phase cases remain NOT RUN.
 
-Explicitly **PLANNED, absent**: `backend/app/store.py`, `temporal.py`, `policies.py`, `ingestion/`, `perception/`, `agent/`, SQLite migrations, scenario runners, independent evaluation inputs, held-out inputs, deployment configuration, final hiring report and candidate recording. Do not cite these as implemented. Existing evaluation/held-out/scenarios README files only define boundaries.
+Explicitly **future or absent**: temporal visit/event aggregation, policy/alert engine, LLM agent/tools, real-video detector/tracker, evaluation runners and independent/held-out datasets, deployment configuration, final hiring submission and candidate recording. These do not exist in Phase 1. Public hosting is blocked by the user's local-only instruction.
