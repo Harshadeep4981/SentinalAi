@@ -5,6 +5,8 @@ from fastapi.testclient import TestClient
 
 from backend.app.config import Settings
 from backend.app.main import create_app
+from backend.app.ingestion.scenarios import bind_record,load_scenario
+from backend.app.store import Store
 
 
 def wait_state(client,sid,state,timeout=5):
@@ -113,6 +115,32 @@ def test_realtime_and_accelerated_modes_keep_source_event_times(tmp_path):
             assert result['indexed']==181 and elapsed<5
             outputs.append(client.get(f'/sessions/{sid}/frames?limit=200').json()['items'])
         assert [f['event_time'] for f in outputs[0]]==[f['event_time'] for f in outputs[1]]
+
+
+def test_replay_commit_group_failure_rolls_back_evidence_and_cursor(tmp_path,monkeypatch):
+    store=Store(Settings(_env_file=None,database_path=tmp_path/'batch-rollback.sqlite3'))
+    source=load_scenario('midnight_gate')
+    sid=store.create(source)['session_id']
+    store.transition(sid,'running',{'created'})
+    records=[bind_record(item,sid) for item in source['records'][:3]]
+    original=store._apply_ready_temporal
+    calls=0
+    def fail_second(conn,session_id):
+        nonlocal calls
+        calls+=1
+        original(conn,session_id)
+        if calls==2: raise RuntimeError('injected commit-group failure')
+    monkeypatch.setattr(store,'_apply_ready_temporal',fail_second)
+    import pytest
+    with pytest.raises(RuntimeError,match='injected commit-group failure'):
+        store.ingest_replay_batch(sid,records,0)
+    assert store.get_session(sid)['checkpoint']==0
+    assert store.frames(sid)['total']==0
+    assert store.records(sid,'receipts')['total']==0
+    monkeypatch.setattr(store,'_apply_ready_temporal',original)
+    assert len(store.ingest_replay_batch(sid,records,0))==3
+    assert store.get_session(sid)['checkpoint']==3
+    assert store.frames(sid)['total']==3
 
 
 def test_realtime_respects_event_intervals_and_duplicate_start_reuses_worker(tmp_path):

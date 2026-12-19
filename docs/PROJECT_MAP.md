@@ -1,6 +1,6 @@
 # Actual project map
 
-Updated on 19 December 2026 from the current working tree. The workspace directory is `SentinalAI`; product identity is **Sentinel AI**. Phase 1 local ingestion/replay/retrieval/monitoring is implemented; future intelligence phases remain out of scope.
+Updated on 19 December 2026 from the current working tree. The workspace directory is `SentinalAI`; product identity is **Sentinel AI**. Phase 2 is locally implemented and verified. Phase 3 and public hosting remain out of scope / blocked.
 
 ```text
 SentinalAI/
@@ -25,6 +25,7 @@ SentinalAI/
         simulation.py
       schemas.py
       store.py
+      temporal.py
     constraints.txt
     requirements.txt
   docs/
@@ -36,6 +37,7 @@ SentinalAI/
     IMPLEMENTATION_PLAN.md
     PHASE0_REPORT.md
     PHASE1_REPORT.md
+    PHASE2_REPORT.md
     PROJECT_MAP.md
     REQUIREMENTS.md
     TRACEABILITY.md
@@ -46,6 +48,10 @@ SentinalAI/
       phase1-browser-smoke.json
       phase1-benchmark.json
       phase1-verification.json
+      phase2-benchmark.json
+      phase2-browser-smoke.json
+      phase2-pytest.xml
+      phase2-verification.json
       local-smoke.json
       pytest.xml
       shell-desktop.png
@@ -81,6 +87,7 @@ SentinalAI/
       health.test.mjs
       smoke.mjs
       phase1-smoke.mjs
+      phase2-smoke.mjs
     tsconfig.json
     vite.config.ts
   pytest.ini
@@ -90,12 +97,16 @@ SentinalAI/
     render_acceptance.py
     verify_phase0.py
     benchmark_ingestion.py
+    benchmark_phase2.py
+    verify_phase2.py
     verify_phase1.py
   tests/
     integration/
       test_api.py
       test_ingestion.py
       test_replay_api.py
+      test_temporal.py
+      test_temporal_api.py
     scenarios/
       README.md
     unit/

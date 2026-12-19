@@ -23,6 +23,8 @@ class Settings(BaseSettings):
     max_sessions: int = Field(default=1000, ge=1, le=10000)
     property_timezone: str = "Asia/Kolkata"
     loitering_seconds: int = Field(default=300, ge=1, le=86400)
+    restricted_zone_id: str | None = Field(default=None, pattern=r"^[A-Za-z0-9._-]{1,96}$")
+    extended_presence_seconds: int | None = Field(default=None, ge=1, le=86400)
     restricted_start: time = time(22)
     restricted_end: time = time(6)
     max_observation_gap_seconds: float = Field(default=2, gt=0, le=60)

@@ -1,32 +1,28 @@
 # Sentinel AI status
 
-**Phase 0: PASS WITH EXTERNAL BLOCKERS** at baseline `acc385e`.
-**Phase 1: PASS WITH EXTERNAL BLOCKERS (local Phase 1 verified; public hosting remains blocked).**
-**Phase 2: not started; new approval required.**
-**Verification date:** 19 December 2026 (Asia/Kolkata).
-**Build:** `phase1-local-20261219`.
-**Final local gate:** 92 Python tests passed (39.84 seconds); TypeScript typecheck, 2 frontend tests, production build and Edge API/replay/browser smoke all passed. One nonfatal Starlette/httpx deprecation warning.
+**Phase 0:** PASS WITH EXTERNAL BLOCKERS at baseline `acc385e`.
+**Phase 1:** PASS WITH EXTERNAL BLOCKERS; historical evidence remains in `docs/PHASE1_REPORT.md`.
+**Phase 2:** VERIFIED locally on 19 December 2026. Public deployment remains BLOCKED because no authorized hosting account is available and the user requested local-only work.
+**Phase 3:** Not started; requires new approval.
+**Build reference:** `phase2-local-20261219` (local working tree; see final Git commit in `docs/PHASE2_REPORT.md`).
 
-Phase 1 replaces the stale Phase 0-only status. Exact final test counts, process exit codes, timing, browser evidence and commands are captured in [Phase 1 verification evidence](docs/evidence/phase1-verification.json); performance data is in [benchmark evidence](docs/evidence/phase1-benchmark.json). The user-authorized scope is local-only; public deployment remains blocked.
+## Phase 2 scope and evidence
 
-| Phase 1 area | Implementation and evidence | Current scope / limitation |
+Persistent temporal tracks/visits, evidence links, deterministic policy evaluation and alert lifecycle; session-scoped retrieval APIs; Incident Center, Monitor and event search; replay recovery; and local performance measurement are implemented. Simulation uses authored observations and conservative text extraction; no real video detector/tracker, polygon crossing, biometric identity, LLM, or hosted service is present.
+
+The final gate is captured in [`phase2-verification.json`](docs/evidence/phase2-verification.json): dependency check, Python compilation, **131 Python tests passed**, frontend typecheck, **2 frontend tests passed**, production build, real Edge browser/HTTP smoke, and repeatable 10/181/1,000-frame benchmark all exited 0. One Starlette/httpx test-client deprecation warning remains. Browser evidence is in [`phase2-browser-smoke.json`](docs/evidence/phase2-browser-smoke.json); benchmark measurements are in [`phase2-benchmark.json`](docs/evidence/phase2-benchmark.json).
+
+## Current implementation state
+
+| Area | Status | Evidence / boundary |
 |---|---|---|
-| SQLite persistence | `backend/app/store.py`; WAL, foreign keys, bounded busy timeout, schema v2 migration, session-scoped keys/indexes, transaction rollback, persistence/reopen and fault-injected checkpoint tests. | Local SQLite, no encryption-at-rest/authentication; no hosted disk. |
-| Simulation and observations | `ingestion/scenarios.py`, `perception/simulation.py`; all seven allowlisted development fixtures replay through the shared pipeline. | Authored simulation annotations and conservative text grammar only; no computer vision. |
-| Replay worker | `ingestion/replay.py`; deterministic, accelerated and real-time modes; monotonic pacing, pause/resume, active-start dedup, single worker, interruption recovery. | One backend process/database lease; no distributed worker. |
-| Telemetry and frame index | `api.py`, `store.py`; nearest-prior freshness-bounded immutable association, frame/telemetry fingerprint dedup, conflict rejection, gap recording, ordering buffer, combined time/object/zone filters. | No physical object GPS inference; no temporal event aggregation. |
-| Monitor UI | `frontend/src/main.tsx`; replay controls/progress, persisted frames, evidence/observation/telemetry view, errors/disconnection, refresh recovery. | Edge local smoke only; Incidents/Memory+Ask/Evaluation remain future work. |
-| Acceptance ledger | `evaluation/acceptance_manifest.json`, rendered `docs/ACCEPTANCE_TESTS.md`; complete expected behavior only is PASS; partial checks remain NOT RUN with explanation. | Temporal, alert, agent, public deployment, mutation, several corner and boundary cases remain NOT RUN. |
-| Performance | `scripts/benchmark_ingestion.py`; 10 and 1,000 synthetic frame+observation input with persisted counts and p50/p95 latency. | Synthetic single-process run; no video, telemetry load, concurrency or peak-memory measurement. |
+| SQLite schema v3, additive v2 migration, WAL, session scoped indexes and atomic writes | VERIFIED | Ingestion/temporal integration tests, migration, fault rollback, reopen and foreign-key checks; temporary local DB only. |
+| Frame, observation, telemetry and gap ingestion | VERIFIED | A01/A03/A04/A05/A06/A08 and targeted failure/boundary tests; source timestamps retained. |
+| Temporal tracks, visits, duration and uncertainty | VERIFIED | 100-observation aggregation, explicit departure, zone changes, gaps, confidence and midnight tests. Track IDs are source-hint scoped in simulation. |
+| Gate/optional policies and alert lifecycle | VERIFIED | 299/300/301/600 boundaries, day/night, midnight, dedup, gap uncertainty and explicit departure tests. Restricted-zone presence is supported; crossing/entry inference is not. |
+| Replay lifecycle/recovery | VERIFIED | Replay integration group 9/9; commit groups of 8 preserve atomic checkpoint recovery; pause, resume, restart and pacing tested. |
+| Retrieval APIs and functional Monitor/Incident Center | VERIFIED | Combined filters and evidence APIs; real Edge 159 browser smoke verified 181 frames, 181 observations, one event, one alert and 181 links; refresh and evidence navigation passed. |
+| Actual performance | VERIFIED | Fresh local WAL+FULL SQLite databases; 10, 181 and 1,000 frames, raw repeat results in benchmark JSON. tracemalloc is Python allocation peak, not total RSS. |
+| Public deployment / live video / LLM | BLOCKED / DEFERRED | No host/account, video source/model, or Phase 3 authorization. |
 
-## Replay timeout finding
-
-The former 1× automated replay expected a six-minute simulated span to finish inside a short wall-clock test budget. That is expected real-time pacing, not evidence of a deadlock. 1000× only tested acceleration. Phase 1 now distinguishes realtime (1×), accelerated (configurable), and deterministic (no event-time wait) execution while keeping source event timestamps and the same ingestion/checkpoint transaction. A separate real-time integration test verifies the 18-second fixture span.
-
-## External blockers and remaining scope
-
-The user has no hosting account/environment and asked for local completion. Public deployment is BLOCKED; localhost is not public hosting. LLM credentials/provider/model are not required or implemented in Phase 1. The original assignment PDF and receipt email are unavailable; the full local v2 blueprint was treated as the project reference. The deadline was user-confirmed as 20 December 2026, 12:00 IST, not independently inspected from the receipt email.
-
-Temporal visits, policies, alerts, agent investigation, real-video detection, evaluation runners and held-out datasets have not been implemented. Do not mark their requirements or acceptance cases passed. See [Phase 1 report](docs/PHASE1_REPORT.md), [traceability](docs/TRACEABILITY.md), and [project map](docs/PROJECT_MAP.md).
-
-Final Phase 1 classification is PASS WITH EXTERNAL BLOCKERS: the Phase 1 local gates passed; public hosting remains unavailable and is a future deployment blocker. Blueprint acceptance cases outside Phase 1 remain NOT RUN or PARTIALLY VERIFIED in the ledger. No Phase 2 work, hosting provisioning or remote push is authorized.
+Phase 2 does not include temporal event review/editor tooling, polygon boundaries, detector feasibility, a conversational agent, public hosting, or Phase 3. The acceptance manifest preserves unverified scenarios as NOT RUN and records partial observations separately.

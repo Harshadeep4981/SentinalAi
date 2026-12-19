@@ -1,0 +1,122 @@
+{
+  "build_id": "phase2-local-20261219",
+  "started_at": "2026-12-19T18:09:26.345184+00:00",
+  "commands": [
+    {
+      "argv": [
+        "C:\\Users\\Sai Nikhila\\OneDrive\\Desktop\\SentinalAI\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pip",
+        "check"
+      ],
+      "cwd": "C:\\Users\\Sai Nikhila\\OneDrive\\Desktop\\SentinalAI",
+      "started_at": "2026-12-19T18:09:26.345184+00:00",
+      "finished_at": "2026-12-19T18:09:27.254774+00:00",
+      "exit_code": 0,
+      "stdout": "No broken requirements found.\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\Sai Nikhila\\OneDrive\\Desktop\\SentinalAI\\.venv\\Scripts\\python.exe",
+        "-m",
+        "compileall",
+        "-q",
+        "backend",
+        "scripts",
+        "tests"
+      ],
+      "cwd": "C:\\Users\\Sai Nikhila\\OneDrive\\Desktop\\SentinalAI",
+      "started_at": "2026-12-19T18:09:27.255993+00:00",
+      "finished_at": "2026-12-19T18:09:27.375345+00:00",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\Sai Nikhila\\OneDrive\\Desktop\\SentinalAI\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "--junitxml=docs/evidence/phase2-pytest.xml"
+      ],
+      "cwd": "C:\\Users\\Sai Nikhila\\OneDrive\\Desktop\\SentinalAI",
+      "started_at": "2026-12-19T18:09:27.375345+00:00",
+      "finished_at": "2026-12-19T18:10:03.731438+00:00",
+      "exit_code": 0,
+      "stdout": "........................................................................ [ 54%]\n...........................................................              [100%]\n============================== warnings summary ===============================\n.venv\\Lib\\site-packages\\fastapi\\testclient.py:1\n  C:\\Users\\Sai Nikhila\\OneDrive\\Desktop\\SentinalAI\\.venv\\Lib\\site-packages\\fastapi\\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n131 passed, 1 warning in 35.65s\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Program Files\\nodejs\\npm.cmd",
+        "--prefix",
+        "frontend",
+        "run",
+        "typecheck"
+      ],
+      "cwd": "C:\\Users\\Sai Nikhila\\OneDrive\\Desktop\\SentinalAI",
+      "started_at": "2026-12-19T18:10:03.731438+00:00",
+      "finished_at": "2026-12-19T18:10:04.629410+00:00",
+      "exit_code": 0,
+      "stdout": "\n> sentinel-ai-shell@0.1.0 typecheck\n> tsc --noEmit\n\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Program Files\\nodejs\\npm.cmd",
+        "--prefix",
+        "frontend",
+        "test"
+      ],
+      "cwd": "C:\\Users\\Sai Nikhila\\OneDrive\\Desktop\\SentinalAI",
+      "started_at": "2026-12-19T18:10:04.630404+00:00",
+      "finished_at": "2026-12-19T18:10:05.614285+00:00",
+      "exit_code": 0,
+      "stdout": "\n> sentinel-ai-shell@0.1.0 test\n> node --test tests/*.test.mjs\n\n\u2714 health parser rejects success-looking but incomplete or foreign payloads (1.2563ms)\n\u2714 health parser preserves explicit implemented scope and unknown capabilities (0.9033ms)\n\u2139 tests 2\n\u2139 suites 0\n\u2139 pass 2\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 178.6863\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Program Files\\nodejs\\npm.cmd",
+        "--prefix",
+        "frontend",
+        "run",
+        "build"
+      ],
+      "cwd": "C:\\Users\\Sai Nikhila\\OneDrive\\Desktop\\SentinalAI",
+      "started_at": "2026-12-19T18:10:05.614285+00:00",
+      "finished_at": "2026-12-19T18:10:07.241415+00:00",
+      "exit_code": 0,
+      "stdout": "\n> sentinel-ai-shell@0.1.0 build\n> tsc --noEmit && vite build\n\nvite v8.4.4 building client environment for production...\ntransforming...\n\u2713 16 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   0.44 kB \u2502 gzip:  0.29 kB\ndist/assets/index-C7fTnhft.css    3.31 kB \u2502 gzip:  1.27 kB\ndist/assets/index-DjI3C03z.js   234.73 kB \u2502 gzip: 72.71 kB\n\n\u2713 built in 212ms\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Program Files\\nodejs\\node.EXE",
+        "frontend/tests/phase2-smoke.mjs"
+      ],
+      "cwd": "C:\\Users\\Sai Nikhila\\OneDrive\\Desktop\\SentinalAI",
+      "started_at": "2026-12-19T18:10:07.241415+00:00",
+      "finished_at": "2026-12-19T18:10:18.269675+00:00",
+      "exit_code": 0,
+      "stdout": "{\n  \"measured_at\": \"2026-12-19T18:10:17.771Z\",\n  \"build_id\": \"phase2-browser-smoke\",\n  \"status\": \"PASS\",\n  \"browser\": \"159.0.4402.72\",\n  \"checks\": [\n    \"real backend HTTP and frontend Vite proxy\",\n    \"deterministic midnight replay committed 181 frames and observations\",\n    \"one persisted 300-second policy alert with 181 frame evidence references\",\n    \"Incident Center displayed stored alert and policy explanation\",\n    \"frame evidence navigation opened the correct persisted frame\",\n    \"narrow viewport Incident Center rendered\",\n    \"browser refresh preserved the persisted incident\"\n  ],\n  \"session_id\": \"64916de35f40447aa6d9772f42eed46e\",\n  \"alert_id\": \"d267af1bb64b498883a72483057d735b\",\n  \"persisted_frame_count\": 181,\n  \"persisted_observation_count\": 181,\n  \"persisted_event_count\": 1,\n  \"persisted_alert_count\": 1,\n  \"evidence_total\": 181,\n  \"progress_http_sample_count\": 6,\n  \"progress_http_ms_p50\": 7.513,\n  \"progress_http_ms_p95\": 33.896,\n  \"page_errors\": []\n}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\Sai Nikhila\\OneDrive\\Desktop\\SentinalAI\\.venv\\Scripts\\python.exe",
+        "scripts/benchmark_phase2.py"
+      ],
+      "cwd": "C:\\Users\\Sai Nikhila\\OneDrive\\Desktop\\SentinalAI",
+      "started_at": "2026-12-19T18:10:18.269675+00:00",
+      "finished_at": "2026-12-19T18:10:46.004736+00:00",
+      "exit_code": 0,
+      "stdout": "{\n  \"build_id\": \"phase2-local-20261219\",\n  \"measured_at\": \"2026-12-19T18:10:45.892988+00:00\",\n  \"platform\": \"Windows-11-10.0.26300-SP0\",\n  \"python\": \"3.12.1\",\n  \"logical_processors\": 12,\n  \"conditions\": \"One local Windows process; fresh temporary SQLite DB per repetition; WAL and synchronous FULL; direct validated frame ingestion; temporal writes in the same SQLite transaction; two-second event-time reorder buffer flushed at end; simulation only. tracemalloc peak measures Python allocations, not native SQLite or whole-process RSS.\",\n  \"results\": [\n    {\n      \"workload\": \"normal_10\",\n      \"input_frames\": 10,\n      \"persisted_frames\": 10,\n      \"persisted_tracks\": 1,\n      \"persisted_visits\": 1,\n      \"persisted_alerts\": 0,\n      \"duplicate_alert_keys\": 0,\n      \"elapsed_wall_seconds\": 0.130136,\n      \"frames_per_second\": 76.84,\n      \"frame_transaction_ms_p50\": 9.909,\n      \"frame_transaction_ms_p95\": 22.7042,\n      \"alert_commit_call_ms\": null,\n      \"alert_rule_call_samples\": 0,\n      \"alert_rule_call_ms_p50\": null,\n      \"alert_rule_call_ms_p95\": null,\n      \"process_cpu_seconds\": 0.09375,\n      \"single_process_cpu_percent_one_core\": 72.04,\n      \"python_heap_peak_bytes_tracemalloc\": 83337,\n      \"sqlite_bytes_including_wal\": 204800,\n      \"foreign_key_violations\": 0,\n      \"source_track_hints_expected_distinct\": 1,\n      \"repetition\": 1\n    },\n    {\n      \"workload\": \"normal_10\",\n      \"input_frames\": 10,\n      \"persisted_frames\": 10,\n      \"persisted_tracks\": 1,\n      \"persisted_visits\": 1,\n      \"persisted_alerts\": 0,\n      \"duplicate_alert_keys\": 0,\n      \"elapsed_wall_seconds\": 0.107796,\n      \"frames_per_second\": 92.77,\n      \"frame_transaction_ms_p50\": 9.8109,\n      \"frame_transaction_ms_p95\": 10.7638,\n      \"alert_commit_call_ms\": null,\n      \"alert_rule_call_samples\": 0,\n      \"alert_rule_call_ms_p50\": null,\n      \"alert_rule_call_ms_p95\": null,\n      \"process_cpu_seconds\": 0.078125,\n      \"single_process_cpu_percent_one_core\": 72.47,\n      \"python_heap_peak_bytes_tracemalloc\": 57004,\n      \"sqlite_bytes_including_wal\": 204800,\n      \"foreign_key_violations\": 0,\n      \"source_track_hints_expected_distinct\": 1,\n      \"repetition\": 2\n    },\n    {\n      \"workload\": \"normal_10\",\n      \"input_frames\": 10,\n      \"persisted_frames\": 10,\n      \"persisted_tracks\": 1,\n      \"persisted_visits\": 1,\n      \"persisted_alerts\": 0,\n      \"duplicate_alert_keys\": 0,\n      \"elapsed_wall_seconds\": 0.104032,\n      \"frames_per_second\": 96.12,\n      \"frame_transaction_ms_p50\": 9.6275,\n      \"frame_transaction_ms_p95\": 10.5067,\n      \"alert_commit_call_ms\": null,\n      \"alert_rule_call_samples\": 0,\n      \"alert_rule_call_ms_p50\": null,\n      \"alert_rule_call_ms_p95\": null,\n      \"process_cpu_seconds\": 0.078125,\n      \"single_process_cpu_percent_one_core\": 75.1,\n      \"python_heap_peak_bytes_tracemalloc\": 57540,\n      \"sqlite_bytes_including_wal\": 204800,\n      \"foreign_key_violations\": 0,\n      \"source_track_hints_expected_distinct\": 1,\n      \"repetition\": 3\n    },\n    {\n      \"workload\": \"midnight_181\",\n      \"input_frames\": 181,\n      \"persisted_frames\": 181,\n      \"persisted_tracks\": 1,\n      \"persisted_visits\": 1,\n      \"persisted_alerts\": 1,\n      \"duplicate_alert_keys\": 0,\n      \"elapsed_wall_seconds\": 2.299319,\n      \"frames_per_second\": 78.72,\n      \"frame_transaction_ms_p50\": 11.1595,\n      \"frame_transaction_ms_p95\": 18.235,\n      \"alert_commit_call_ms\": 10.4482,\n      \"alert_rule_call_samples\": 30,\n      \"alert_rule_call_ms_p50\": 10.4691,\n      \"alert_rule_call_ms_p95\": 11.1051,\n      \"process_cpu_seconds\": 1.359375,\n      \"single_process_cpu_percent_one_core\": 59.12,\n      \"python_heap_peak_bytes_tracemalloc\": 142525,\n      \"sqlite_bytes_including_wal\": 659456,\n      \"foreign_key_violations\": 0,\n      \"source_track_hints_expected_distinct\": 1,\n      \"repetition\": 1\n    },\n    {\n      \"workload\": \"midnight_181\",\n      \"input_frames\": 181,\n      \"persisted_frames\": 181,\n      \"persisted_tracks\": 1,\n      \"persisted_visits\": 1,\n      \"persisted_alerts\": 1,\n      \"duplicate_alert_keys\": 0,\n      \"elapsed_wall_seconds\": 2.280978,\n      \"frames_per_second\": 79.35,\n      \"frame_transaction_ms_p50\": 11.0025,\n      \"frame_transaction_ms_p95\": 18.8069,\n      \"alert_commit_call_ms\": 15.8982,\n      \"alert_rule_call_samples\": 30,\n      \"alert_rule_call_ms_p50\": 13.5118,\n      \"alert_rule_call_ms_p95\": 18.6878,\n      \"process_cpu_seconds\": 0.875,\n      \"single_process_cpu_percent_one_core\": 38.36,\n      \"python_heap_peak_bytes_tracemalloc\": 118754,\n      \"sqlite_bytes_including_wal\": 659456,\n      \"foreign_key_violations\": 0,\n      \"source_track_hints_expected_distinct\": 1,\n      \"repetition\": 2\n    },\n    {\n      \"workload\": \"midnight_181\",\n      \"input_frames\": 181,\n      \"persisted_frames\": 181,\n      \"persisted_tracks\": 1,\n      \"persisted_visits\": 1,\n      \"persisted_alerts\": 1,\n      \"duplicate_alert_keys\": 0,\n      \"elapsed_wall_seconds\": 2.845744,\n      \"frames_per_second\": 63.6,\n      \"frame_transaction_ms_p50\": 14.5561,\n      \"frame_transaction_ms_p95\": 22.4214,\n      \"alert_commit_call_ms\": 15.7164,\n      \"alert_rule_call_samples\": 30,\n      \"alert_rule_call_ms_p50\": 15.0414,\n      \"alert_rule_call_ms_p95\": 18.8084,\n      \"process_cpu_seconds\": 1.203125,\n      \"single_process_cpu_percent_one_core\": 42.28,\n      \"python_heap_peak_bytes_tracemalloc\": 114881,\n      \"sqlite_bytes_including_wal\": 659456,\n      \"foreign_key_violations\": 0,\n      \"source_track_hints_expected_distinct\": 1,\n      \"repetition\": 3\n    },\n    {\n      \"workload\": \"synthetic_1000_five_tracks\",\n      \"input_frames\": 1000,\n      \"persisted_frames\": 1000,\n      \"persisted_tracks\": 5,\n      \"persisted_visits\": 5,\n      \"persisted_alerts\": 5,\n      \"duplicate_alert_keys\": 0,\n      \"elapsed_wall_seconds\": 18.974117,\n      \"frames_per_second\": 52.7,\n      \"frame_transaction_ms_p50\": 17.8869,\n      \"frame_transaction_ms_p95\": 26.0727,\n      \"alert_commit_call_ms\": 19.1613,\n      \"alert_rule_call_samples\": 698,\n      \"alert_rule_call_ms_p50\": 18.2416,\n      \"alert_rule_call_ms_p95\": 26.8399,\n      \"process_cpu_seconds\": 11.25,\n      \"single_process_cpu_percent_one_core\": 59.29,\n      \"python_heap_peak_bytes_tracemalloc\": 205040,\n      \"sqlite_bytes_including_wal\": 7102464,\n      \"foreign_key_violations\": 0,\n      \"source_track_hints_expected_distinct\": 5\n    }\n  ]\n}\n",
+      "stderr": ""
+    }
+  ],
+  "status": "PASS",
+  "finished_at": "2026-12-19T18:10:46.004736+00:00"
+}

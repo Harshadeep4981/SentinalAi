@@ -178,4 +178,30 @@ def test_database_version_one_migrates_execution_mode_without_losing_sessions(st
     assert recovered['session_id']==existing['session_id']
     assert recovered['execution_mode']=='deterministic'
     with migrated.connection() as conn:
-        assert [row[0] for row in conn.execute('SELECT version FROM schema_versions')]==[2]
+        assert [row[0] for row in conn.execute('SELECT version FROM schema_versions')]==[3]
+
+
+def test_database_version_two_migrates_temporal_tables_without_losing_phase1_evidence(tmp_path):
+    settings=Settings(_env_file=None,database_path=tmp_path/'v2.sqlite3')
+    old=Store(settings); source=load_scenario('normal_daytime'); made=old.create(source); sid=made['session_id']
+    record=bind_record(source['records'][0],sid); old.ingest(sid,record)
+    with old.connection(True) as conn:
+        conn.execute('DROP TABLE event_evidence')
+        conn.execute('DROP TABLE track_evidence')
+        conn.execute('DROP TABLE policy_event_state')
+        conn.execute('DROP TABLE alerts')
+        conn.execute('DROP TABLE temporal_events')
+        conn.execute('DROP TABLE tracks')
+        conn.execute('DROP TABLE policies')
+        conn.execute('DROP TABLE source_inputs')
+        conn.execute('ALTER TABLE frames DROP COLUMN temporal_applied')
+        conn.execute('DELETE FROM schema_versions')
+        conn.execute('INSERT INTO schema_versions VALUES(2)')
+    migrated=Store(settings)
+    assert migrated.frames(sid)['total']==1
+    assert migrated.frame(sid,record.frame.frame_id)['observations'][0]['object_class']=='person'
+    assert migrated.policies(sid)['items'][0]['policy_id']=='gate_loitering'
+    assert migrated.progress(sid)['current_input_frame_id']==source['records'][0]['frame']['frame_id']
+    with migrated.connection() as conn:
+        assert [row[0] for row in conn.execute('SELECT version FROM schema_versions')]==[3]
+        assert conn.execute('PRAGMA integrity_check').fetchone()[0]=='ok'

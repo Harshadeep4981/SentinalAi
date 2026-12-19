@@ -123,3 +123,58 @@ def gaps(session_id:str,request:Request,limit:Limit=100,offset:Offset=0):
 @router.get('/sessions/{session_id}/receipts')
 def receipts(session_id:str,request:Request,limit:Limit=100,offset:Offset=0):
     return request.app.state.store.records(session_id,'receipts',limit,offset)
+
+
+@router.get('/sessions/{session_id}/tracks')
+def tracks(session_id:str,request:Request,limit:Limit=100,offset:Offset=0,
+           object_class:Literal['person','car','truck','vehicle','unknown']|None=None,
+           zone:Annotated[str|None,Query(pattern=r'^[A-Za-z0-9._-]{1,96}$')]=None):
+    return request.app.state.store.tracks(session_id,limit,offset,object_class,zone)
+
+
+@router.get('/sessions/{session_id}/tracks/{track_id}')
+def track(session_id:str,track_id:str,request:Request): return request.app.state.store.track(session_id,track_id)
+
+
+@router.get('/sessions/{session_id}/tracks/{track_id}/evidence')
+def track_evidence(session_id:str,track_id:str,request:Request,limit:Limit=100,offset:Offset=0):
+    return request.app.state.store.track_evidence(session_id,track_id,limit,offset)
+
+
+@router.get('/sessions/{session_id}/events')
+def events(session_id:str,request:Request,limit:Limit=100,offset:Offset=0,start:AwareDatetime|None=None,end:AwareDatetime|None=None,
+           object_class:Literal['person','car','truck','vehicle','unknown']|None=None,
+           zone:Annotated[str|None,Query(pattern=r'^[A-Za-z0-9._-]{1,96}$')]=None,
+           event_type:Literal['visit','zone_entry','loitering','possible_safety_event']|None=None):
+    if start and end and start>=end: raise DomainError(422,'invalid_range','Start must precede exclusive end')
+    return request.app.state.store.events(session_id,limit,offset,start,end,object_class,zone,event_type)
+
+
+@router.get('/sessions/{session_id}/events/{event_id}')
+def event(session_id:str,event_id:str,request:Request): return request.app.state.store.event(session_id,event_id)
+
+
+@router.get('/sessions/{session_id}/events/{event_id}/evidence')
+def event_evidence(session_id:str,event_id:str,request:Request,limit:Limit=100,offset:Offset=0):
+    return request.app.state.store.event_evidence(session_id,event_id,limit,offset)
+
+
+@router.get('/sessions/{session_id}/policies')
+def policies(session_id:str,request:Request): return request.app.state.store.policies(session_id)
+
+
+@router.get('/sessions/{session_id}/alerts')
+def alerts(session_id:str,request:Request,limit:Limit=100,offset:Offset=0,
+           state:Literal['active','uncertain','stale','resolved']|None=None,
+           severity:Literal['info','warning','critical']|None=None,start:AwareDatetime|None=None,end:AwareDatetime|None=None):
+    if start and end and start>=end: raise DomainError(422,'invalid_range','Start must precede exclusive end')
+    return request.app.state.store.alerts(session_id,limit,offset,state,severity,start,end)
+
+
+@router.get('/sessions/{session_id}/alerts/{alert_id}')
+def alert(session_id:str,alert_id:str,request:Request): return request.app.state.store.alert(session_id,alert_id)
+
+
+@router.get('/sessions/{session_id}/alerts/{alert_id}/evidence')
+def alert_evidence(session_id:str,alert_id:str,request:Request,limit:Limit=100,offset:Offset=0):
+    return request.app.state.store.alert_evidence(session_id,alert_id,limit,offset)

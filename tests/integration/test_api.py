@@ -16,7 +16,7 @@ def test_health_reports_only_implemented_checks_and_logs_startup(caplog):
         assert body['version']=='0.1.0'
         assert body['scope']=='process_and_config'
         assert body['checks']=={'http_handler':'ok','configuration':'validated'}
-        assert {'llm','real_video_perception','temporal_reasoning'}.issubset(body['unimplemented'])
+        assert {'real_video_perception','llm_investigation'}==set(body['unimplemented'])
         assert 'persistence' not in body['unimplemented']
         assert '/ask' not in client.get('/openapi.json').json()['paths']
         assert '/sessions' in client.get('/openapi.json').json()['paths']

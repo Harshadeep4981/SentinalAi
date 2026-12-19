@@ -10,7 +10,7 @@ from uuid import uuid4
 from .config import Settings
 from .errors import DomainError
 from .perception.simulation import extract
-from .schemas import IngestionRecord, TelemetrySample
+from .schemas import IngestionRecord, ObjectObservation, SourceFrame, TelemetrySample
 
 
 def utc(value: datetime) -> str:
@@ -34,6 +34,9 @@ def canonical(value) -> str:
 
 SCHEMA = '''
 CREATE TABLE IF NOT EXISTS schema_versions(version INTEGER PRIMARY KEY);
+CREATE TABLE IF NOT EXISTS source_inputs(
+ session_id TEXT NOT NULL,input_index INTEGER NOT NULL,frame_id TEXT NOT NULL,description TEXT,
+ PRIMARY KEY(session_id,input_index),FOREIGN KEY(session_id) REFERENCES sessions(session_id));
 CREATE TABLE IF NOT EXISTS sessions(
  session_id TEXT PRIMARY KEY, scenario_id TEXT NOT NULL, source_mode TEXT NOT NULL CHECK(source_mode='simulation'),
  property_timezone TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
@@ -56,6 +59,7 @@ CREATE TABLE IF NOT EXISTS frames(
  payload_json TEXT NOT NULL, fingerprint TEXT NOT NULL, analysis_status TEXT NOT NULL,
  telemetry_id TEXT, telemetry_status TEXT NOT NULL, telemetry_age_seconds REAL,
  ordering_status TEXT NOT NULL, released INTEGER NOT NULL DEFAULT 0 CHECK(released IN (0,1)),
+ temporal_applied INTEGER NOT NULL DEFAULT 0 CHECK(temporal_applied IN (0,1)),
  PRIMARY KEY(session_id,frame_id), FOREIGN KEY(session_id) REFERENCES sessions(session_id),
  FOREIGN KEY(session_id,telemetry_id) REFERENCES telemetry(session_id,telemetry_id));
 CREATE INDEX IF NOT EXISTS frame_time ON frames(session_id,event_time,frame_id);
@@ -73,6 +77,43 @@ CREATE TABLE IF NOT EXISTS gaps(
  gap_id INTEGER PRIMARY KEY AUTOINCREMENT, session_id TEXT NOT NULL, start TEXT NOT NULL, end TEXT NOT NULL,
  reason TEXT NOT NULL, recorded_at TEXT NOT NULL, FOREIGN KEY(session_id) REFERENCES sessions(session_id),
  UNIQUE(session_id,start,end,reason));
+CREATE TABLE IF NOT EXISTS tracks(
+ session_id TEXT NOT NULL, track_id TEXT NOT NULL, object_class TEXT NOT NULL, association_provenance TEXT NOT NULL,
+ first_seen TEXT NOT NULL, last_seen TEXT NOT NULL, latest_zone TEXT, state TEXT NOT NULL, attributes_json TEXT NOT NULL,
+ PRIMARY KEY(session_id,track_id), FOREIGN KEY(session_id) REFERENCES sessions(session_id));
+CREATE INDEX IF NOT EXISTS track_recent ON tracks(session_id,last_seen DESC,track_id);
+CREATE TABLE IF NOT EXISTS track_evidence(
+ session_id TEXT NOT NULL,track_id TEXT NOT NULL,frame_id TEXT NOT NULL,observation_id TEXT NOT NULL,role TEXT NOT NULL,
+ PRIMARY KEY(session_id,track_id,observation_id),FOREIGN KEY(session_id,track_id) REFERENCES tracks(session_id,track_id),
+ FOREIGN KEY(session_id,frame_id) REFERENCES frames(session_id,frame_id),
+ FOREIGN KEY(session_id,observation_id) REFERENCES observations(session_id,observation_id));
+CREATE INDEX IF NOT EXISTS track_evidence_timeline ON track_evidence(session_id,track_id,frame_id,observation_id);
+CREATE TABLE IF NOT EXISTS temporal_events(
+ session_id TEXT NOT NULL,event_id TEXT NOT NULL,track_id TEXT NOT NULL,event_type TEXT NOT NULL,zone_id TEXT,
+ started_at TEXT NOT NULL,last_supported_at TEXT NOT NULL,ended_at TEXT,supported_duration_seconds REAL NOT NULL DEFAULT 0,
+ state TEXT NOT NULL,uncertainties_json TEXT NOT NULL DEFAULT '[]',PRIMARY KEY(session_id,event_id),
+ FOREIGN KEY(session_id,track_id) REFERENCES tracks(session_id,track_id));
+CREATE INDEX IF NOT EXISTS event_timeline ON temporal_events(session_id,started_at,event_id);
+CREATE INDEX IF NOT EXISTS event_track_zone ON temporal_events(session_id,track_id,zone_id,state,last_supported_at);
+CREATE TABLE IF NOT EXISTS event_evidence(
+ session_id TEXT NOT NULL,event_id TEXT NOT NULL,frame_id TEXT NOT NULL,observation_id TEXT NOT NULL,role TEXT NOT NULL,
+ PRIMARY KEY(session_id,event_id,observation_id,role),FOREIGN KEY(session_id,event_id) REFERENCES temporal_events(session_id,event_id),
+ FOREIGN KEY(session_id,frame_id) REFERENCES frames(session_id,frame_id),
+ FOREIGN KEY(session_id,observation_id) REFERENCES observations(session_id,observation_id));
+CREATE TABLE IF NOT EXISTS policies(
+ session_id TEXT NOT NULL,policy_id TEXT NOT NULL,version INTEGER NOT NULL,enabled INTEGER NOT NULL CHECK(enabled IN(0,1)),
+ definition_json TEXT NOT NULL,PRIMARY KEY(session_id,policy_id,version),FOREIGN KEY(session_id) REFERENCES sessions(session_id));
+CREATE TABLE IF NOT EXISTS policy_event_state(
+ session_id TEXT NOT NULL,event_id TEXT NOT NULL,policy_id TEXT NOT NULL,policy_version INTEGER NOT NULL,supported_seconds REAL NOT NULL DEFAULT 0,
+ PRIMARY KEY(session_id,event_id,policy_id,policy_version),FOREIGN KEY(session_id,event_id) REFERENCES temporal_events(session_id,event_id),
+ FOREIGN KEY(session_id,policy_id,policy_version) REFERENCES policies(session_id,policy_id,version));
+CREATE TABLE IF NOT EXISTS alerts(
+ session_id TEXT NOT NULL,alert_id TEXT NOT NULL,event_id TEXT NOT NULL,policy_id TEXT NOT NULL,policy_version INTEGER NOT NULL,
+ triggered_at TEXT NOT NULL,updated_at TEXT NOT NULL,severity TEXT NOT NULL,state TEXT NOT NULL,reason TEXT NOT NULL,
+ supported_duration_seconds REAL NOT NULL,resolution_reason TEXT,PRIMARY KEY(session_id,alert_id),
+ UNIQUE(session_id,event_id,policy_id,policy_version),FOREIGN KEY(session_id,event_id) REFERENCES temporal_events(session_id,event_id),
+ FOREIGN KEY(session_id,policy_id,policy_version) REFERENCES policies(session_id,policy_id,version));
+CREATE INDEX IF NOT EXISTS alert_timeline ON alerts(session_id,triggered_at DESC,alert_id);
 '''
 
 
@@ -86,13 +127,39 @@ class Store:
             existing=conn.execute("SELECT name FROM sqlite_master WHERE name='schema_versions'").fetchone()
             if existing:
                 versions=[row[0] for row in conn.execute('SELECT version FROM schema_versions')]
-                if versions not in ([1],[2]): raise RuntimeError('Unsupported database schema version')
+                if versions not in ([1],[2],[3]): raise RuntimeError('Unsupported database schema version')
             conn.executescript(SCHEMA)
             columns={row['name'] for row in conn.execute('PRAGMA table_info(sessions)')}
             if 'execution_mode' not in columns:
                 conn.execute("ALTER TABLE sessions ADD COLUMN execution_mode TEXT NOT NULL DEFAULT 'deterministic' CHECK(execution_mode IN ('realtime','accelerated','deterministic'))")
-            conn.execute('INSERT OR IGNORE INTO schema_versions VALUES(2)')
-            conn.execute('DELETE FROM schema_versions WHERE version=1')
+            frame_columns={row['name'] for row in conn.execute('PRAGMA table_info(frames)')}
+            if 'temporal_applied' not in frame_columns:
+                conn.execute('ALTER TABLE frames ADD COLUMN temporal_applied INTEGER NOT NULL DEFAULT 0 CHECK(temporal_applied IN (0,1))')
+            conn.execute('INSERT OR IGNORE INTO schema_versions VALUES(3)')
+            conn.execute('DELETE FROM schema_versions WHERE version IN (1,2)')
+            for stored in conn.execute('SELECT session_id,source_json FROM sessions WHERE NOT EXISTS (SELECT 1 FROM source_inputs WHERE source_inputs.session_id=sessions.session_id)'):
+                source=json.loads(stored['source_json'])
+                conn.executemany('INSERT INTO source_inputs VALUES(?,?,?,?)',[(stored['session_id'],i,item['frame']['frame_id'],item['frame'].get('description')) for i,item in enumerate(source['records'])])
+            for stored in conn.execute('''SELECT s.session_id,s.property_timezone,s.settings_json FROM sessions s
+                WHERE NOT EXISTS (SELECT 1 FROM policies p WHERE p.session_id=s.session_id)'''):
+                config=json.loads(stored['settings_json'])
+                policy={'policy_id':'gate_loitering','version':1,'enabled':True,'kind':'loitering','zone_ids':['main_gate','gate'],
+                    'object_classes':['person'],'threshold_seconds':config['loitering_seconds'],
+                    'restricted_start':config['restricted_start'],'restricted_end':config['restricted_end'],
+                    'property_timezone':stored['property_timezone'],'severity':'warning'}
+                conn.execute('INSERT INTO policies VALUES(?,?,?,?,?)',(stored['session_id'],policy['policy_id'],1,1,canonical(policy)))
+                if config.get('extended_presence_seconds'):
+                    policy={'policy_id':'extended_presence','version':1,'enabled':True,'kind':'extended_presence',
+                        'zone_ids':['main_gate','gate'],'object_classes':['person','car','vehicle','truck'],
+                        'threshold_seconds':config['extended_presence_seconds'],'restricted_start':config['restricted_start'],
+                        'restricted_end':config['restricted_end'],'property_timezone':stored['property_timezone'],'severity':'warning'}
+                    conn.execute('INSERT INTO policies VALUES(?,?,?,?,?)',(stored['session_id'],policy['policy_id'],1,1,canonical(policy)))
+                if config.get('restricted_zone_id'):
+                    policy={'policy_id':'restricted_zone_presence','version':1,'enabled':True,'kind':'restricted_presence',
+                        'zone_ids':[config['restricted_zone_id']],'object_classes':['person','car','vehicle','truck'],'threshold_seconds':0,
+                        'restricted_start':config['restricted_start'],'restricted_end':config['restricted_end'],
+                        'property_timezone':stored['property_timezone'],'severity':'critical'}
+                    conn.execute('INSERT INTO policies VALUES(?,?,?,?,?)',(stored['session_id'],policy['policy_id'],1,1,canonical(policy)))
 
     @contextmanager
     def connection(self, write=False):
@@ -118,9 +185,14 @@ class Store:
         return row
 
     @staticmethod
+    def require_exists(conn,sid):
+        if conn.execute('SELECT 1 FROM sessions WHERE session_id=?',(sid,)).fetchone() is None:
+            raise DomainError(404,'unknown_session','Unknown monitoring session')
+
+    @staticmethod
     def session_view(row):
         result=dict(row)
-        result.pop('source_json'); result.pop('settings_json')
+        result.pop('source_json',None); result.pop('settings_json',None)
         result['virtual_event_time']=result['watermark']
         result['progress']=result['checkpoint']/result['total_inputs'] if result['total_inputs'] else (1 if result['state']=='completed' else 0)
         return result
@@ -137,6 +209,24 @@ class Store:
                 replay_speed,execution_mode,source_hash,source_json,settings_json,total_inputs) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)''',
                 (sid,source['scenario_id'],'simulation',source['property_timezone'],stamp,stamp,'created',speed,
                  execution_mode,source['source_hash'],canonical(source),self.settings.model_dump_json(),len(source['records'])))
+            conn.executemany('INSERT INTO source_inputs VALUES(?,?,?,?)',[(sid,i,item['frame']['frame_id'],item['frame'].get('description')) for i,item in enumerate(source['records'])])
+            definitions=[{'policy_id':'gate_loitering','version':1,'enabled':True,'kind':'loitering','zone_ids':['main_gate','gate'],
+                'object_classes':['person'],'threshold_seconds':self.settings.loitering_seconds,
+                'restricted_start':self.settings.restricted_start.isoformat(),'restricted_end':self.settings.restricted_end.isoformat(),
+                'property_timezone':source['property_timezone'],'severity':'warning'}]
+            if self.settings.restricted_zone_id:
+                definitions.append({'policy_id':'restricted_zone_presence','version':1,'enabled':True,'kind':'restricted_presence',
+                    'zone_ids':[self.settings.restricted_zone_id],'object_classes':['person','car','vehicle','truck'],
+                    'threshold_seconds':0,'restricted_start':self.settings.restricted_start.isoformat(),
+                    'restricted_end':self.settings.restricted_end.isoformat(),'property_timezone':source['property_timezone'],'severity':'critical'})
+            if self.settings.extended_presence_seconds:
+                definitions.append({'policy_id':'extended_presence','version':1,'enabled':True,'kind':'extended_presence',
+                    'zone_ids':['main_gate','gate'],'object_classes':['person','car','vehicle','truck'],
+                    'threshold_seconds':self.settings.extended_presence_seconds,
+                    'restricted_start':self.settings.restricted_start.isoformat(),'restricted_end':self.settings.restricted_end.isoformat(),
+                    'property_timezone':source['property_timezone'],'severity':'warning'})
+            for policy in definitions:
+                conn.execute('INSERT INTO policies VALUES(?,?,?,?,?)',(sid,policy['policy_id'],policy['version'],1,canonical(policy)))
             return self.session_view(self.require(conn,sid))
 
     def get_session(self,sid):
@@ -144,17 +234,22 @@ class Store:
 
     def progress(self,sid):
         with self.connection() as conn:
-            row=self.require(conn,sid)
+            row=conn.execute('''SELECT session_id,scenario_id,source_mode,property_timezone,created_at,updated_at,state,replay_speed,
+                execution_mode,source_hash,total_inputs,checkpoint,watermark,received,indexed,duplicates,rejected,failed,processing_ms,last_error
+                FROM sessions WHERE session_id=?''',(sid,)).fetchone()
+            if row is None: raise DomainError(404,'unknown_session','Unknown monitoring session')
             result=self.session_view(row)
-            record=json.loads(row['source_json'])['records'][row['checkpoint']] if row['checkpoint']<row['total_inputs'] else None
-            result['current_input_frame_id']=record['frame']['frame_id'] if record else None
-            result['current_description']=record['frame'].get('description') if record else None
+            record=conn.execute('SELECT frame_id,description FROM source_inputs WHERE session_id=? AND input_index=?',(sid,row['checkpoint'])).fetchone() if row['checkpoint']<row['total_inputs'] else None
+            result['current_input_frame_id']=record['frame_id'] if record else None
+            result['current_description']=record['description'] if record else None
             result['virtual_event_time']=row['watermark']
             result['replay_speed']=row['replay_speed']
             result['execution_mode']=row['execution_mode']
             result['processing_wall_ms']=row['processing_ms']
-            result['telemetry_count']=conn.execute('SELECT COUNT(*) FROM telemetry WHERE session_id=?',(sid,)).fetchone()[0]
-            result['observation_count']=conn.execute('SELECT COUNT(*) FROM observations WHERE session_id=?',(sid,)).fetchone()[0]
+            counts=conn.execute('''SELECT (SELECT COUNT(*) FROM telemetry WHERE session_id=?) AS telemetry_count,
+                (SELECT COUNT(*) FROM observations WHERE session_id=?) AS observation_count''',(sid,sid)).fetchone()
+            result['telemetry_count']=counts['telemetry_count']
+            result['observation_count']=counts['observation_count']
             return result
 
     def sessions(self,limit=100,offset=0):
@@ -189,7 +284,23 @@ class Store:
             row=self.require(conn,sid)
             if row['state']=='running' and row['checkpoint']==row['total_inputs']:
                 conn.execute('UPDATE frames SET released=1 WHERE session_id=?',(sid,))
+                self._apply_ready_temporal(conn,sid)
                 conn.execute("UPDATE sessions SET state='completed',updated_at=? WHERE session_id=?",(now(),sid))
+
+    @staticmethod
+    def _apply_ready_temporal(conn,sid):
+        from .temporal import apply_observations
+        session=conn.execute('SELECT session_id,settings_json FROM sessions WHERE session_id=?',(sid,)).fetchone()
+        settings=json.loads(session['settings_json'])
+        rows=conn.execute('''SELECT * FROM frames WHERE session_id=? AND released=1 AND temporal_applied=0
+            ORDER BY event_time,frame_id''',(sid,)).fetchall()
+        for row in rows:
+            if row['ordering_status']!='late':
+                frame=SourceFrame.model_validate(json.loads(row['payload_json']))
+                observations=[ObjectObservation.model_validate(json.loads(item[0])) for item in conn.execute(
+                    'SELECT payload_json FROM observations WHERE session_id=? AND frame_id=? ORDER BY observation_id',(sid,row['frame_id']))]
+                apply_observations(conn,session,frame,observations,settings['max_observation_gap_seconds'],settings['confidence_cutoff'])
+            conn.execute('UPDATE frames SET temporal_applied=1 WHERE session_id=? AND frame_id=?',(sid,row['frame_id']))
 
     @staticmethod
     def receipt(conn,sid,frame_id,outcome,code):
@@ -200,7 +311,7 @@ class Store:
 
     def reject(self,sid,code,outcome='rejected'):
         with self.connection(True) as conn:
-            self.require(conn,sid); self.receipt(conn,sid,None,outcome,code)
+            self.require_exists(conn,sid); self.receipt(conn,sid,None,outcome,code)
 
     def telemetry_write(self,conn,sid,sample):
         if sample.session_id!=sid or not sample.simulated:
@@ -217,7 +328,7 @@ class Store:
 
     def add_telemetry(self,sid,sample: TelemetrySample):
         with self.connection(True) as conn:
-            self.require(conn,sid)
+            self.require_exists(conn,sid)
             result=self.telemetry_write(conn,sid,sample)
             return {'status':result,'historical_associations':'immutable; unresolved frames require explicit future versioned reconciliation'}
 
@@ -232,79 +343,113 @@ class Store:
         return sample['telemetry_id'],'matched',age
 
     def ingest(self,sid,record: IngestionRecord,checkpoint=None,processing_ms=0):
+        with self.connection(True) as conn:
+            result=self._ingest_in_transaction(conn,sid,record,checkpoint,processing_ms)
+        failure=result.pop('_failure',None)
+        if failure: raise failure
+        return result
+
+    def ingest_replay_batch(self,sid,records,start_checkpoint):
+        """Commit a bounded group of replay inputs and its final cursor atomically."""
+        results=[]
+        with self.connection(True) as conn:
+            for offset,record in enumerate(records):
+                result=self._ingest_in_transaction(conn,sid,record,start_checkpoint+offset,0)
+                if result['status']=='not_running':
+                    # The transaction's earlier inputs must not commit after an external pause.
+                    raise DomainError(409,'replay_interrupted','Replay state changed during a commit group')
+                results.append(result)
+        return results
+
+    def _ingest_in_transaction(self,conn,sid,record,checkpoint=None,processing_ms=0):
         started=perf_counter()
         frame=record.frame
         outcome='indexed'
         failure=None
-        with self.connection(True) as conn:
-            session=self.require(conn,sid)
-            if checkpoint is not None and (session['state']!='running' or session['checkpoint']!=checkpoint):
-                return {'status':'not_running','frame_id':frame.frame_id}
-            # One savepoint ensures no partial telemetry/observations survive a rejected frame.
-            conn.execute('SAVEPOINT input_unit')
-            try:
-                if frame.session_id!=sid or frame.source_mode!='simulation':
-                    raise DomainError(422,'invalid_frame_scope','Frame must match simulation session')
-                observations=extract(frame,record.observations)
-                definition={'frame':frame.model_dump(mode='python',exclude={'ingested_at','late'}),
-                            'observations':[o.model_dump(mode='python') for o in observations]}
-                fingerprint=hashlib.sha256(canonical(definition).encode()).hexdigest()
-                existing=conn.execute('SELECT fingerprint FROM frames WHERE session_id=? AND frame_id=?',(sid,frame.frame_id)).fetchone()
-                if existing:
-                    if existing['fingerprint']!=fingerprint: raise DomainError(409,'frame_conflict','Frame ID already has different evidence')
-                    # Duplicate frames cannot smuggle in new telemetry or rewrite their prior association.
-                    outcome='duplicates'
-                else:
-                    settings=json.loads(session['settings_json'])
-                    stamp=utc(frame.event_time)
-                    watermark=max(stamp,session['watermark'] or stamp)
-                    delta=(datetime.fromisoformat(watermark)-frame.event_time).total_seconds()
-                    ordering='late' if delta>settings['late_frame_buffer_seconds'] else 'within_buffer' if delta>0 else 'on_time'
-                    cutoff=utc(datetime.fromtimestamp(datetime.fromisoformat(watermark).timestamp()-settings['late_frame_buffer_seconds'],timezone.utc))
-                    conn.execute('UPDATE frames SET released=1 WHERE session_id=? AND event_time<=?',(sid,cutoff))
-                    pending=conn.execute('SELECT COUNT(*) FROM frames WHERE session_id=? AND released=0',(sid,)).fetchone()[0]
-                    if stamp>cutoff and pending>=settings['ingestion_queue_size']:
-                        raise DomainError(429,'ingestion_capacity','Durable ordering buffer full; flush or retry later')
-                    for sample in record.telemetry: self.telemetry_write(conn,sid,sample)
-                    tid,sync,age=self.associate(conn,sid,stamp,settings['telemetry_tolerance_seconds'])
-                    stored=frame.model_copy(update={'ingested_at':datetime.now(timezone.utc),'late':ordering=='late',
-                        'analysis_status':'analysed' if frame.analysis_status=='pending' else frame.analysis_status})
-                    conn.execute('INSERT INTO frames VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',
-                        (sid,frame.frame_id,stamp,utc(stored.ingested_at),canonical(stored),fingerprint,stored.analysis_status,tid,sync,age,ordering,int(stamp<=cutoff)))
-                    for obs in observations:
-                        conn.execute('INSERT INTO observations VALUES(?,?,?,?,?,?)',(sid,obs.observation_id,frame.frame_id,obs.object_class,obs.zone_id,canonical(obs)))
-                    conn.execute('UPDATE sessions SET watermark=? WHERE session_id=?',(watermark,sid))
-                conn.execute('RELEASE input_unit')
-            except sqlite3.IntegrityError:
+        session=conn.execute('SELECT session_id,state,checkpoint,watermark,settings_json FROM sessions WHERE session_id=?',(sid,)).fetchone()
+        if session is None: raise DomainError(404,'unknown_session','Unknown monitoring session')
+        if checkpoint is not None and (session['state']!='running' or session['checkpoint']!=checkpoint):
+            return {'status':'not_running','frame_id':frame.frame_id}
+        # One savepoint ensures no partial telemetry/observations survive a rejected frame.
+        conn.execute('SAVEPOINT input_unit')
+        try:
+            if frame.session_id!=sid or frame.source_mode!='simulation':
+                raise DomainError(422,'invalid_frame_scope','Frame must match simulation session')
+            observations=extract(frame,record.observations)
+            definition={'frame':frame.model_dump(mode='python',exclude={'ingested_at','late'}),
+                        'observations':[o.model_dump(mode='python') for o in observations]}
+            fingerprint=hashlib.sha256(canonical(definition).encode()).hexdigest()
+            existing=conn.execute('SELECT fingerprint FROM frames WHERE session_id=? AND frame_id=?',(sid,frame.frame_id)).fetchone()
+            if existing:
+                if existing['fingerprint']!=fingerprint: raise DomainError(409,'frame_conflict','Frame ID already has different evidence')
+                # Duplicate frames cannot smuggle in new telemetry or rewrite their prior association.
+                outcome='duplicates'
+            else:
+                settings=json.loads(session['settings_json'])
+                stamp=utc(frame.event_time)
+                watermark=max(stamp,session['watermark'] or stamp)
+                delta=(datetime.fromisoformat(watermark)-frame.event_time).total_seconds()
+                ordering='late' if delta>settings['late_frame_buffer_seconds'] else 'within_buffer' if delta>0 else 'on_time'
+                cutoff=utc(datetime.fromtimestamp(datetime.fromisoformat(watermark).timestamp()-settings['late_frame_buffer_seconds'],timezone.utc))
+                conn.execute('UPDATE frames SET released=1 WHERE session_id=? AND event_time<=?',(sid,cutoff))
+                pending=conn.execute('SELECT COUNT(*) FROM frames WHERE session_id=? AND released=0',(sid,)).fetchone()[0]
+                if stamp>cutoff and pending>=settings['ingestion_queue_size']:
+                    raise DomainError(429,'ingestion_capacity','Durable ordering buffer full; flush or retry later')
+                for sample in record.telemetry: self.telemetry_write(conn,sid,sample)
+                tid,sync,age=self.associate(conn,sid,stamp,settings['telemetry_tolerance_seconds'])
+                stored=frame.model_copy(update={'ingested_at':datetime.now(timezone.utc),'late':ordering=='late',
+                    'analysis_status':'analysed' if frame.analysis_status=='pending' else frame.analysis_status})
+                conn.execute('''INSERT INTO frames(session_id,frame_id,event_time,ingested_at,payload_json,fingerprint,analysis_status,
+                    telemetry_id,telemetry_status,telemetry_age_seconds,ordering_status,released,temporal_applied)
+                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)''',
+                    (sid,frame.frame_id,stamp,utc(stored.ingested_at),canonical(stored),fingerprint,stored.analysis_status,tid,sync,age,ordering,int(stamp<=cutoff),0))
+                for obs in observations:
+                    conn.execute('INSERT INTO observations VALUES(?,?,?,?,?,?)',(sid,obs.observation_id,frame.frame_id,obs.object_class,obs.zone_id,canonical(obs)))
+                conn.execute('UPDATE sessions SET watermark=? WHERE session_id=?',(watermark,sid))
+                if ordering=='late': conn.execute('UPDATE frames SET temporal_applied=1 WHERE session_id=? AND frame_id=?',(sid,frame.frame_id))
+                self._apply_ready_temporal(conn,sid)
+            conn.execute('RELEASE input_unit')
+        except sqlite3.IntegrityError:
                 # Source replay records are prevalidated. A storage constraint failure must
                 # abort the unit of work so its durable checkpoint cannot advance.
-                if checkpoint is not None:
-                    raise
-                conn.execute('ROLLBACK TO input_unit'); conn.execute('RELEASE input_unit')
-                failure=DomainError(422,'invalid_observation','Observation input violates the shared contract')
-                outcome='rejected'
-            except (DomainError,ValueError) as exc:
-                conn.execute('ROLLBACK TO input_unit'); conn.execute('RELEASE input_unit')
-                failure=exc if isinstance(exc,DomainError) else DomainError(422,'invalid_observation','Observation input violates the shared contract')
-                outcome='rejected'
-            self.receipt(conn,sid,frame.frame_id,outcome,failure.code if failure else outcome)
             if checkpoint is not None:
-                conn.execute('UPDATE sessions SET checkpoint=? WHERE session_id=?',(checkpoint+1,sid))
-            conn.execute('UPDATE sessions SET processing_ms=processing_ms+? WHERE session_id=?',((perf_counter()-started)*1000,sid))
-        if failure and checkpoint is None: raise failure
-        return {'status':outcome,'frame_id':frame.frame_id,'error':failure.code if failure else None}
+                raise
+            conn.execute('ROLLBACK TO input_unit'); conn.execute('RELEASE input_unit')
+            failure=DomainError(422,'invalid_observation','Observation input violates the shared contract')
+            outcome='rejected'
+        except (DomainError,ValueError) as exc:
+            if checkpoint is not None:
+                raise
+            conn.execute('ROLLBACK TO input_unit'); conn.execute('RELEASE input_unit')
+            failure=exc if isinstance(exc,DomainError) else DomainError(422,'invalid_observation','Observation input violates the shared contract')
+            outcome='rejected'
+        self.receipt(conn,sid,frame.frame_id,outcome,failure.code if failure else outcome)
+        if checkpoint is not None:
+            conn.execute('UPDATE sessions SET checkpoint=? WHERE session_id=?',(checkpoint+1,sid))
+        conn.execute('UPDATE sessions SET processing_ms=processing_ms+? WHERE session_id=?',((perf_counter()-started)*1000,sid))
+        return {'status':outcome,'frame_id':frame.frame_id,'error':failure.code if failure else None,
+                '_failure':failure if failure and checkpoint is None else None}
 
     def add_gap(self,sid,gap):
         with self.connection(True) as conn:
-            self.require(conn,sid)
+            self.require_exists(conn,sid)
             conn.execute('INSERT OR IGNORE INTO gaps(session_id,start,end,reason,recorded_at) VALUES(?,?,?,?,?)',
                          (sid,utc(gap.start),utc(gap.end),gap.reason,now()))
+            affected=conn.execute('''SELECT event_id,track_id FROM temporal_events WHERE session_id=? AND ended_at IS NULL
+                AND state='active' AND started_at<=? AND last_supported_at<=?''',(sid,utc(gap.end),utc(gap.end))).fetchall()
+            for event in affected:
+                conn.execute("UPDATE temporal_events SET state='uncertain' WHERE session_id=? AND event_id=?",(sid,event['event_id']))
+                conn.execute("UPDATE tracks SET state='uncertain' WHERE session_id=? AND track_id=?",(sid,event['track_id']))
+                from .temporal import _uncertain, _alerts_state
+                _uncertain(conn,sid,event['event_id'],'explicit_frame_gap')
+                _alerts_state(conn,sid,event['event_id'],'uncertain',gap.end,'explicit_frame_gap')
             return {'status':'recorded','observations_invented':False}
 
     def flush(self,sid):
         with self.connection(True) as conn:
-            self.require(conn,sid)
+            self.require_exists(conn,sid)
             conn.execute('UPDATE frames SET released=1 WHERE session_id=?',(sid,))
+            self._apply_ready_temporal(conn,sid)
             return {'status':'flushed'}
 
     @staticmethod
@@ -325,7 +470,7 @@ class Store:
 
     def frame(self,sid,fid):
         with self.connection() as conn:
-            conn.execute('BEGIN'); self.require(conn,sid)
+            conn.execute('BEGIN'); self.require_exists(conn,sid)
             row=conn.execute('SELECT * FROM frames WHERE session_id=? AND frame_id=?',(sid,fid)).fetchone()
             if row is None: raise DomainError(404,'unknown_frame','Unknown frame in this session')
             return self.frame_view(conn,row)
@@ -341,7 +486,7 @@ class Store:
             terms.append("f.analysis_status='analysed' AND EXISTS(SELECT 1 FROM observations o WHERE "+' AND '.join(observation_terms)+')')
         where=' AND '.join(terms)
         with self.connection() as conn:
-            conn.execute('BEGIN'); self.require(conn,sid)
+            conn.execute('BEGIN'); self.require_exists(conn,sid)
             total=conn.execute('SELECT COUNT(*) FROM frames f WHERE '+where,args).fetchone()[0]
             rows=conn.execute('SELECT f.* FROM frames f WHERE '+where+' ORDER BY f.event_time,f.frame_id LIMIT ? OFFSET ?',args+[limit,offset]).fetchall()
             frame_ids=[row['frame_id'] for row in rows]
@@ -368,8 +513,137 @@ class Store:
         assert kind in {'telemetry','observations','gaps','receipts'}
         order={'telemetry':'event_time,telemetry_id','observations':'frame_id,observation_id','gaps':'start,gap_id','receipts':'receipt_id'}[kind]
         with self.connection() as conn:
-            conn.execute('BEGIN'); self.require(conn,sid)
+            conn.execute('BEGIN'); self.require_exists(conn,sid)
             total=conn.execute(f'SELECT COUNT(*) FROM {kind} WHERE session_id=?',(sid,)).fetchone()[0]
             rows=conn.execute(f'SELECT * FROM {kind} WHERE session_id=? ORDER BY {order} LIMIT ? OFFSET ?',(sid,limit,offset)).fetchall()
             return {'items':[json.loads(row['payload_json']) if 'payload_json' in row.keys() else dict(row) for row in rows],
                     'total':total,'limit':limit,'offset':offset,'as_of':now()}
+
+    @staticmethod
+    def _event_view(row):
+        value=dict(row); value['uncertainties']=json.loads(value.pop('uncertainties_json')); return value
+
+    def tracks(self,sid,limit=100,offset=0,object_class=None,zone=None):
+        terms=['session_id=?']; args=[sid]
+        if object_class: terms.append('object_class=?'); args.append(object_class)
+        if zone: terms.append('latest_zone=?'); args.append(zone)
+        where=' AND '.join(terms)
+        with self.connection() as conn:
+            conn.execute('BEGIN'); self.require_exists(conn,sid)
+            total=conn.execute('SELECT COUNT(*) FROM tracks WHERE '+where,args).fetchone()[0]
+            rows=conn.execute('SELECT * FROM tracks WHERE '+where+' ORDER BY first_seen,track_id LIMIT ? OFFSET ?',args+[limit,offset]).fetchall()
+            return {'items':[{**dict(r),'attributes':json.loads(r['attributes_json'])} for r in rows],
+                    'total':total,'limit':limit,'offset':offset,'as_of':now()}
+
+    def track(self,sid,track_id):
+        with self.connection() as conn:
+            conn.execute('BEGIN'); self.require_exists(conn,sid)
+            row=conn.execute('SELECT * FROM tracks WHERE session_id=? AND track_id=?',(sid,track_id)).fetchone()
+            if not row: raise DomainError(404,'unknown_track','Unknown track in this session')
+            events=conn.execute('SELECT * FROM temporal_events WHERE session_id=? AND track_id=? ORDER BY started_at,event_id',(sid,track_id)).fetchall()
+            value=dict(row); value['attributes']=json.loads(value.pop('attributes_json'))
+            value['events']=[self._event_view(e) for e in events]
+            value['evidence_total']=conn.execute('SELECT COUNT(*) FROM track_evidence WHERE session_id=? AND track_id=?',(sid,track_id)).fetchone()[0]
+            return value
+
+    def track_evidence(self,sid,track_id,limit=100,offset=0):
+        with self.connection() as conn:
+            conn.execute('BEGIN'); self.require_exists(conn,sid)
+            if not conn.execute('SELECT 1 FROM tracks WHERE session_id=? AND track_id=?',(sid,track_id)).fetchone():
+                raise DomainError(404,'unknown_track','Unknown track in this session')
+            total=conn.execute('SELECT COUNT(*) FROM track_evidence WHERE session_id=? AND track_id=?',(sid,track_id)).fetchone()[0]
+            rows=conn.execute('''SELECT f.frame_id,f.event_time,f.payload_json,te.observation_id,te.role,o.payload_json AS observation_json
+                FROM track_evidence te JOIN frames f USING(session_id,frame_id) JOIN observations o USING(session_id,observation_id)
+                WHERE te.session_id=? AND te.track_id=? ORDER BY f.event_time,te.observation_id LIMIT ? OFFSET ?''',
+                (sid,track_id,limit,offset)).fetchall()
+            items=[]
+            for row in rows:
+                frame=json.loads(row['payload_json'])
+                items.append({'frame_id':row['frame_id'],'event_time':row['event_time'],'source_offset_seconds':frame['source_offset_seconds'],
+                    'description':frame.get('description'),'observation_id':row['observation_id'],'observation':json.loads(row['observation_json']),'role':row['role']})
+            return {'items':items,'total':total,'limit':limit,'offset':offset,'as_of':now()}
+
+    def events(self,sid,limit=100,offset=0,start=None,end=None,object_class=None,zone=None,event_type=None):
+        terms=['e.session_id=?']; args=[sid]
+        if start: terms.append('e.started_at>=?'); args.append(utc(start))
+        if end: terms.append('e.started_at<?'); args.append(utc(end))
+        if zone: terms.append('e.zone_id=?'); args.append(zone)
+        if event_type: terms.append('e.event_type=?'); args.append(event_type)
+        if object_class: terms.append('t.object_class=?'); args.append(object_class)
+        where=' AND '.join(terms)
+        with self.connection() as conn:
+            conn.execute('BEGIN'); self.require_exists(conn,sid)
+            total=conn.execute('SELECT COUNT(*) FROM temporal_events e JOIN tracks t USING(session_id,track_id) WHERE '+where,args).fetchone()[0]
+            rows=conn.execute('''SELECT e.*,t.object_class,t.association_provenance FROM temporal_events e JOIN tracks t USING(session_id,track_id)
+                WHERE '''+where+' ORDER BY e.started_at,e.event_id LIMIT ? OFFSET ?',args+[limit,offset]).fetchall()
+            return {'items':[self._event_view(r) for r in rows],'total':total,'limit':limit,'offset':offset,'as_of':now()}
+
+    def event(self,sid,event_id):
+        with self.connection() as conn:
+            conn.execute('BEGIN'); self.require_exists(conn,sid)
+            row=conn.execute('''SELECT e.*,t.object_class,t.association_provenance FROM temporal_events e JOIN tracks t USING(session_id,track_id)
+                WHERE e.session_id=? AND e.event_id=?''',(sid,event_id)).fetchone()
+            if not row: raise DomainError(404,'unknown_event','Unknown event in this session')
+            result=self._event_view(row)
+            result['evidence_total']=conn.execute('SELECT COUNT(*) FROM event_evidence WHERE session_id=? AND event_id=?',(sid,event_id)).fetchone()[0]
+            return result
+
+    def event_evidence(self,sid,event_id,limit=100,offset=0):
+        with self.connection() as conn:
+            conn.execute('BEGIN'); self.require_exists(conn,sid)
+            exists=conn.execute('SELECT 1 FROM temporal_events WHERE session_id=? AND event_id=?',(sid,event_id)).fetchone()
+            if not exists: raise DomainError(404,'unknown_event','Unknown event in this session')
+            return self._evidence_page(conn,sid,event_id,limit,offset)
+
+    def policies(self,sid):
+        with self.connection() as conn:
+            conn.execute('BEGIN'); self.require_exists(conn,sid)
+            return {'items':[json.loads(r[0]) for r in conn.execute('SELECT definition_json FROM policies WHERE session_id=? ORDER BY policy_id,version',(sid,))],
+                    'as_of':now()}
+
+    def alerts(self,sid,limit=100,offset=0,state=None,severity=None,start=None,end=None,alert_id=None):
+        terms=['a.session_id=?']; args=[sid]
+        if state: terms.append('a.state=?'); args.append(state)
+        if severity: terms.append('a.severity=?'); args.append(severity)
+        if start: terms.append('a.triggered_at>=?'); args.append(utc(start))
+        if end: terms.append('a.triggered_at<?'); args.append(utc(end))
+        if alert_id: terms.append('a.alert_id=?'); args.append(alert_id)
+        where=' AND '.join(terms)
+        with self.connection() as conn:
+            conn.execute('BEGIN'); self.require_exists(conn,sid)
+            total=conn.execute('SELECT COUNT(*) FROM alerts a WHERE '+where,args).fetchone()[0]
+            rows=conn.execute('''SELECT a.*,p.definition_json,e.track_id,e.zone_id,e.started_at,e.last_supported_at,e.uncertainties_json,t.object_class
+                FROM alerts a JOIN policies p ON p.session_id=a.session_id AND p.policy_id=a.policy_id AND p.version=a.policy_version
+                JOIN temporal_events e USING(session_id,event_id) JOIN tracks t USING(session_id,track_id)
+                WHERE '''+where+' ORDER BY a.triggered_at DESC,a.alert_id LIMIT ? OFFSET ?',args+[limit,offset]).fetchall()
+            items=[]
+            for r in rows:
+                item=dict(r); item['policy']=json.loads(item.pop('definition_json')); item['uncertainties']=json.loads(item.pop('uncertainties_json')); items.append(item)
+            return {'items':items,'total':total,'limit':limit,'offset':offset,'as_of':now()}
+
+    def alert(self,sid,alert_id):
+        result=self.alerts(sid,1,0,alert_id=alert_id)
+        if not result['items']: raise DomainError(404,'unknown_alert','Unknown alert in this session')
+        return result['items'][0]
+
+    def alert_evidence(self,sid,alert_id,limit=100,offset=0):
+        with self.connection() as conn:
+            conn.execute('BEGIN'); self.require_exists(conn,sid)
+            alert=conn.execute('SELECT event_id FROM alerts WHERE session_id=? AND alert_id=?',(sid,alert_id)).fetchone()
+            if not alert: raise DomainError(404,'unknown_alert','Unknown alert in this session')
+            return self._evidence_page(conn,sid,alert['event_id'],limit,offset)
+
+    @staticmethod
+    def _evidence_page(conn,sid,event_id,limit,offset):
+        total=conn.execute('SELECT COUNT(*) FROM event_evidence WHERE session_id=? AND event_id=?',(sid,event_id)).fetchone()[0]
+        rows=conn.execute('''SELECT f.frame_id,f.event_time,f.payload_json,ee.observation_id,ee.role,o.payload_json AS observation_json
+            FROM event_evidence ee JOIN frames f USING(session_id,frame_id) JOIN observations o USING(session_id,observation_id)
+            WHERE ee.session_id=? AND ee.event_id=? ORDER BY f.event_time,ee.observation_id LIMIT ? OFFSET ?''',
+            (sid,event_id,limit,offset)).fetchall()
+        items=[]
+        for r in rows:
+            frame=json.loads(r['payload_json'])
+            items.append({'frame_id':r['frame_id'],'event_time':r['event_time'],'source_offset_seconds':frame['source_offset_seconds'],
+                'description':frame.get('description'),'observation_id':r['observation_id'],
+                'observation':json.loads(r['observation_json']),'role':r['role']})
+        return {'items':items,'total':total,'limit':limit,'offset':offset,'as_of':now()}

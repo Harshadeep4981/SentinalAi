@@ -192,15 +192,20 @@ class Alert(Scoped):
     event_id: Identifier
     policy_id: Identifier
     policy_version: int = Field(ge=1)
-    created_at: AwareDatetime
+    triggered_at: AwareDatetime
     updated_at: AwareDatetime
     severity: Literal["info", "warning", "critical"]
-    state: Literal["open", "resolved", "uncertain", "stale"]
+    state: Literal["active", "resolved", "uncertain", "stale"]
+    reason: str = Field(min_length=1, max_length=4096)
+    supported_duration_seconds: NonNegative = 0
+    resolution_reason: str | None = Field(default=None, max_length=256)
 
     @model_validator(mode="after")
     def ordered(self):
-        if self.updated_at < self.created_at:
-            raise ValueError("Alert update precedes creation")
+        if self.updated_at < self.triggered_at:
+            raise ValueError("Alert update precedes trigger")
+        if (self.state == "resolved") != (self.resolution_reason is not None):
+            raise ValueError("Resolved alerts require an explicit resolution reason")
         return self
 
 
@@ -268,8 +273,7 @@ class HealthResponse(Contract):
     build_id: str
     scope: Literal["process_and_config"] = "process_and_config"
     checks: dict[str, str] = Field(default_factory=lambda: {"http_handler": "ok", "configuration": "validated"})
-    unimplemented: list[str] = Field(default_factory=lambda: [
-        "real_video_perception", "temporal_reasoning", "policies", "alerts", "llm"])
+    unimplemented: list[str] = Field(default_factory=lambda: ["real_video_perception", "llm_investigation"])
 
 
 class SessionCreate(Contract):

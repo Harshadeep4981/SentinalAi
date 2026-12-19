@@ -84,7 +84,7 @@ def test_remaining_contracts_round_trip():
     models=[
         ObjectTrack(session_id='s1',track_id='t1',object_class='vehicle',first_seen=START,last_seen=END,state='active',observation_ids=['o1']),
         SecurityPolicy(session_id='s1',policy_id='p1',version=1,zone_id='gate',kind='loitering',property_timezone='Asia/Kolkata'),
-        Alert(session_id='s1',alert_id='a1',event_id='e1',policy_id='p1',policy_version=1,created_at=START,updated_at=END,severity='warning',state='open'),
+        Alert(session_id='s1',alert_id='a1',event_id='e1',policy_id='p1',policy_version=1,triggered_at=START,updated_at=END,severity='warning',state='active',reason='Supported rule condition.'),
         EvidenceReference(**EVIDENCE),
         InvestigationResult(session_id='s1',investigation_id='i1',status='abstained',origin='deterministic_fallback',facts=[],uncertainties=['No supported records'],evidence=[],recommendation='Review available evidence',as_of=END),
         AgentToolTrace(session_id='s1',investigation_id='i1',call_index=6,tool_name='get_frames',redacted_arguments={'session_id':'s1'},status='success',latency_ms=2),

@@ -1,0 +1,26 @@
+{
+  "measured_at": "2026-12-19T18:10:17.771Z",
+  "build_id": "phase2-browser-smoke",
+  "status": "PASS",
+  "browser": "159.0.4402.72",
+  "checks": [
+    "real backend HTTP and frontend Vite proxy",
+    "deterministic midnight replay committed 181 frames and observations",
+    "one persisted 300-second policy alert with 181 frame evidence references",
+    "Incident Center displayed stored alert and policy explanation",
+    "frame evidence navigation opened the correct persisted frame",
+    "narrow viewport Incident Center rendered",
+    "browser refresh preserved the persisted incident"
+  ],
+  "session_id": "64916de35f40447aa6d9772f42eed46e",
+  "alert_id": "d267af1bb64b498883a72483057d735b",
+  "persisted_frame_count": 181,
+  "persisted_observation_count": 181,
+  "persisted_event_count": 1,
+  "persisted_alert_count": 1,
+  "evidence_total": 181,
+  "progress_http_sample_count": 6,
+  "progress_http_ms_p50": 7.513,
+  "progress_http_ms_p95": 33.896,
+  "page_errors": []
+}

@@ -1,6 +1,6 @@
 """Bounded thread runners with durable SQLite cursor and explicit restart resume."""
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime
+from datetime import datetime, timezone
 import logging
 import os
 from threading import Event, Lock
@@ -82,23 +82,39 @@ class ReplayManager:
     def run(self,sid,stop):
         try:
             source=self.store.source(sid)
+            session=self.store.get_session(sid)
+            index=session['checkpoint']
+            watermark=session['watermark']
             monotonic_deadline=None
-            while not stop.is_set():
-                session=self.store.get_session(sid)
-                index=session['checkpoint']
-                if session['state']!='running': return
-                if index>=len(source['records']): self.store.finish(sid); return
-                record=bind_record(source['records'][index],sid)
-                previous=datetime.fromisoformat(session['watermark']) if session['watermark'] else record.frame.event_time
-                delta=max(0,(record.frame.event_time-previous).total_seconds())
-                if session['execution_mode']!='deterministic' and delta:
-                    from time import monotonic
-                    if monotonic_deadline is None:
-                        monotonic_deadline=monotonic()
-                    speed=1 if session['execution_mode']=='realtime' else session['replay_speed']
-                    monotonic_deadline += delta/speed
-                    if stop.wait(max(0,monotonic_deadline-monotonic())): return
-                self.store.ingest(sid,record,checkpoint=index)
+            while not stop.is_set() and index<len(source['records']):
+                batch=[]
+                pacing_watermark=watermark
+                while len(batch)<8 and index+len(batch)<len(source['records']) and not stop.is_set():
+                    record=bind_record(source['records'][index+len(batch)],sid)
+                    previous=datetime.fromisoformat(pacing_watermark) if pacing_watermark else record.frame.event_time
+                    delta=max(0,(record.frame.event_time-previous).total_seconds())
+                    if session['execution_mode']!='deterministic' and delta:
+                        from time import monotonic
+                        if monotonic_deadline is None:
+                            monotonic_deadline=monotonic()
+                        speed=1 if session['execution_mode']=='realtime' else session['replay_speed']
+                        monotonic_deadline += delta/speed
+                        if stop.wait(max(0,monotonic_deadline-monotonic())): break
+                    batch.append(record)
+                    event_utc=record.frame.event_time.astimezone(timezone.utc)
+                    pacing_watermark=max(event_utc,datetime.fromisoformat(pacing_watermark)).isoformat(timespec='microseconds') if pacing_watermark else event_utc.isoformat(timespec='microseconds')
+                if not batch:
+                    return
+                try:
+                    self.store.ingest_replay_batch(sid,batch,index)
+                except DomainError as exc:
+                    if exc.code=='replay_interrupted': return
+                    raise
+                for record in batch:
+                    event_utc=record.frame.event_time.astimezone(timezone.utc)
+                    watermark=max(event_utc,datetime.fromisoformat(watermark)).isoformat(timespec='microseconds') if watermark else event_utc.isoformat(timespec='microseconds')
+                index+=len(batch)
+            if not stop.is_set(): self.store.finish(sid)
         except Exception as exc:
             self.worker_errors[sid]=type(exc).__name__
             logger.error('{"event":"replay_failed","exception_type":"%s"}',type(exc).__name__)

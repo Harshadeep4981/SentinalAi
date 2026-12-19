@@ -187,13 +187,13 @@
       "input_fixture_reference": "fixtures/development/normal_daytime.json",
       "planned_fixture_reference": "fixtures/evaluation/B01.json",
       "expected_behaviour": "Identify and log class; no biometric identification.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null,
-      "fixture_scope": "development example only; full independent acceptance fixture still planned"
+      "actual_result": "A single supported person observation created a source-hint-scoped temporary track without a biometric claim.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase2-verification.json",
+      "build_or_commit_identifier": "phase2-local-20261219",
+      "executed_at": "2026-12-19T18:11:53.059797+00:00",
+      "command": "tests/integration/test_temporal.py::test_one_hundred_supported_frames_are_one_persistent_visit",
+      "fixture_scope": "Development example or synthetic boundary input; an independent evaluation fixture remains planned."
     },
     {
       "test_id": "B02",
@@ -208,12 +208,13 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/B02.json",
       "expected_behaviour": "Maintain distinct anonymous temporary tracks.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "Concurrent people retained independent temporary tracks and visit evidence.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase2-verification.json",
+      "build_or_commit_identifier": "phase2-local-20261219",
+      "executed_at": "2026-12-19T18:11:53.059797+00:00",
+      "command": "tests/integration/test_temporal.py::test_multiple_people_keep_independent_concurrent_incidents",
+      "fixture_scope": "Development example or synthetic boundary input; an independent evaluation fixture remains planned."
     },
     {
       "test_id": "B03",
@@ -228,12 +229,13 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/B03.json",
       "expected_behaviour": "Independent tracks and event histories.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "Separate vehicle source hints retained independent visit histories through re-entry.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase2-verification.json",
+      "build_or_commit_identifier": "phase2-local-20261219",
+      "executed_at": "2026-12-19T18:11:53.059797+00:00",
+      "command": "tests/integration/test_temporal.py::test_two_similar_blue_trucks_keep_distinct_tracks_when_one_returns",
+      "fixture_scope": "Development example or synthetic boundary input; an independent evaluation fixture remains planned."
     },
     {
       "test_id": "B04",
@@ -248,12 +250,13 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/B04.json",
       "expected_behaviour": "One continuous visit, not 100.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "100 supported observations persisted as one visit with 198 seconds of supported duration and 100 evidence links.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase2-verification.json",
+      "build_or_commit_identifier": "phase2-local-20261219",
+      "executed_at": "2026-12-19T18:11:53.059797+00:00",
+      "command": "tests/integration/test_temporal.py::test_one_hundred_supported_frames_are_one_persistent_visit",
+      "fixture_scope": "Development example or synthetic boundary input; an independent evaluation fixture remains planned."
     },
     {
       "test_id": "B05",
@@ -268,13 +271,13 @@
       "input_fixture_reference": "fixtures/development/repeated_visits.json",
       "planned_fixture_reference": "fixtures/evaluation/B05.json",
       "expected_behaviour": "Separate visits; identity match remains uncertain.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null,
-      "fixture_scope": "development example only; full independent acceptance fixture still planned"
+      "actual_result": "Explicit observed departure and re-entry produced separate visits; no identity matching claim was made.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase2-verification.json",
+      "build_or_commit_identifier": "phase2-local-20261219",
+      "executed_at": "2026-12-19T18:11:53.059797+00:00",
+      "command": "tests/integration/test_temporal.py::test_explicit_departure_and_reentry_create_distinct_visits",
+      "fixture_scope": "Development example or synthetic boundary input; an independent evaluation fixture remains planned."
     },
     {
       "test_id": "B06",
@@ -289,12 +292,13 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/B06.json",
       "expected_behaviour": "Do not merge without sufficient evidence.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "Similar blue trucks with distinct source hints remained distinct; identity is not inferred from color.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase2-verification.json",
+      "build_or_commit_identifier": "phase2-local-20261219",
+      "executed_at": "2026-12-19T18:11:53.059797+00:00",
+      "command": "tests/integration/test_temporal.py::test_two_similar_blue_trucks_keep_distinct_tracks_when_one_returns",
+      "fixture_scope": "Development example or synthetic boundary input; an independent evaluation fixture remains planned."
     },
     {
       "test_id": "B07",
@@ -309,12 +313,12 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/B07.json",
       "expected_behaviour": "Reassociate only with supporting evidence; mark gap.",
-      "actual_result": null,
+      "actual_result": "PARTIAL: Long observation gaps and explicit gaps mark visits uncertain/stale and stop supported duration; evidence-based visual re-association after a disappearance is not implemented.",
       "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "evidence_artifact_reference": "docs/evidence/phase2-pytest.xml",
+      "build_or_commit_identifier": "phase2-local-20261219",
+      "executed_at": "2026-12-19T18:11:53.059797+00:00",
+      "command": "tests/integration/test_temporal.py::test_gap_over_two_seconds_closes_support_without_bridging"
     },
     {
       "test_id": "B08",
@@ -350,12 +354,13 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/C01.json",
       "expected_behaviour": "Preserve time-ordered supported zone history.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "Observed gate-to-garage change preserved two chronological zone visits with the first resolved at the change.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase2-verification.json",
+      "build_or_commit_identifier": "phase2-local-20261219",
+      "executed_at": "2026-12-19T18:11:53.059797+00:00",
+      "command": "tests/integration/test_temporal.py::test_observed_zone_change_preserves_separate_zone_history",
+      "fixture_scope": "Development example or synthetic boundary input; an independent evaluation fixture remains planned."
     },
     {
       "test_id": "C02",
@@ -370,12 +375,13 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/C02.json",
       "expected_behaviour": "Compute supported duration, not assumed presence.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "Supported interval duration was 198 seconds across 100 observations; long gaps did not add duration.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase2-verification.json",
+      "build_or_commit_identifier": "phase2-local-20261219",
+      "executed_at": "2026-12-19T18:11:53.059797+00:00",
+      "command": "tests/integration/test_temporal.py::test_one_hundred_supported_frames_are_one_persistent_visit; tests/integration/test_temporal.py::test_gap_over_two_seconds_closes_support_without_bridging",
+      "fixture_scope": "Development example or synthetic boundary input; an independent evaluation fixture remains planned."
     },
     {
       "test_id": "C03",
@@ -390,13 +396,13 @@
       "input_fixture_reference": "fixtures/development/repeated_visits.json",
       "planned_fixture_reference": "fixtures/evaluation/C03.json",
       "expected_behaviour": "Distinct visit intervals.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null,
-      "fixture_scope": "development example only; full independent acceptance fixture still planned"
+      "actual_result": "Observed exit and return produced two distinct visits with evidence-backed resolution.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase2-verification.json",
+      "build_or_commit_identifier": "phase2-local-20261219",
+      "executed_at": "2026-12-19T18:11:53.059797+00:00",
+      "command": "tests/integration/test_temporal.py::test_explicit_departure_and_reentry_create_distinct_visits",
+      "fixture_scope": "Development example or synthetic boundary input; an independent evaluation fixture remains planned."
     },
     {
       "test_id": "C04",
@@ -411,13 +417,13 @@
       "input_fixture_reference": "fixtures/development/midnight_gate.json",
       "planned_fixture_reference": "fixtures/evaluation/C04.json",
       "expected_behaviour": "Correct elapsed duration and property time zone.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null,
-      "fixture_scope": "development example only; full independent acceptance fixture still planned"
+      "actual_result": "Midnight replay used UTC instants and Asia/Kolkata policy time; one 360-second supported alert persisted after backend reopen.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase2-verification.json",
+      "build_or_commit_identifier": "phase2-local-20261219",
+      "executed_at": "2026-12-19T18:11:53.059797+00:00",
+      "command": "tests/integration/test_temporal_api.py::test_midnight_replay_alert_survives_backend_restart",
+      "fixture_scope": "Development example or synthetic boundary input; an independent evaluation fixture remains planned."
     },
     {
       "test_id": "C05",
@@ -492,12 +498,13 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/C08.json",
       "expected_behaviour": "Recover committed state; no duplicate event/alert.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "Backend reopen retained one alert, one event, 181 evidence links and the committed replay state.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase2-verification.json",
+      "build_or_commit_identifier": "phase2-local-20261219",
+      "executed_at": "2026-12-19T18:11:53.059797+00:00",
+      "command": "tests/integration/test_temporal_api.py::test_midnight_replay_alert_survives_backend_restart",
+      "fixture_scope": "Development example or synthetic boundary input; an independent evaluation fixture remains planned."
     },
     {
       "test_id": "D01",
@@ -512,13 +519,13 @@
       "input_fixture_reference": "fixtures/development/normal_daytime.json",
       "planned_fixture_reference": "fixtures/evaluation/D01.json",
       "expected_behaviour": "No unnecessary alert.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null,
-      "fixture_scope": "development example only; full independent acceptance fixture still planned"
+      "actual_result": "Normal daytime replay completed with zero policy alerts.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase2-verification.json",
+      "build_or_commit_identifier": "phase2-local-20261219",
+      "executed_at": "2026-12-19T18:11:53.059797+00:00",
+      "command": "tests/integration/test_temporal_api.py::test_normal_daytime_replay_creates_no_policy_alert",
+      "fixture_scope": "Development example or synthetic boundary input; an independent evaluation fixture remains planned."
     },
     {
       "test_id": "D02",
@@ -533,13 +540,13 @@
       "input_fixture_reference": "fixtures/development/midnight_gate.json",
       "planned_fixture_reference": "fixtures/evaluation/D02.json",
       "expected_behaviour": "Alert at supported configured threshold.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null,
-      "fixture_scope": "development example only; full independent acceptance fixture still planned"
+      "actual_result": "Supported night gate presence triggered one warning alert at 300 seconds with linked evidence.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase2-verification.json",
+      "build_or_commit_identifier": "phase2-local-20261219",
+      "executed_at": "2026-12-19T18:11:53.059797+00:00",
+      "command": "tests/integration/test_temporal.py::test_300_supported_seconds_create_one_alert_with_actual_evidence",
+      "fixture_scope": "Development example or synthetic boundary input; an independent evaluation fixture remains planned."
     },
     {
       "test_id": "D03",
@@ -554,12 +561,12 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/D03.json",
       "expected_behaviour": "Policy-based alert on supported observation.",
-      "actual_result": null,
+      "actual_result": "PARTIAL: Configured restricted-zone presence policy and non-entry wording were tested; the app has no polygon or observed boundary-crossing evidence, so restricted-zone entry detection remains unverified.",
       "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "evidence_artifact_reference": "docs/evidence/phase2-pytest.xml",
+      "build_or_commit_identifier": "phase2-local-20261219",
+      "executed_at": "2026-12-19T18:11:53.059797+00:00",
+      "command": "tests/integration/test_temporal.py::test_restricted_zone_policy_reports_presence_without_claiming_entry"
     },
     {
       "test_id": "D04",
@@ -574,13 +581,13 @@
       "input_fixture_reference": "fixtures/development/midnight_gate.json",
       "planned_fixture_reference": "fixtures/evaluation/D04.json",
       "expected_behaviour": "Report duration and applicable policy outcome.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null,
-      "fixture_scope": "development example only; full independent acceptance fixture still planned"
+      "actual_result": "Configured extended-presence policy used supported duration and persisted its outcome.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase2-verification.json",
+      "build_or_commit_identifier": "phase2-local-20261219",
+      "executed_at": "2026-12-19T18:11:53.059797+00:00",
+      "command": "tests/integration/test_temporal.py::test_configured_extended_presence_policy_uses_supported_duration",
+      "fixture_scope": "Development example or synthetic boundary input; an independent evaluation fixture remains planned."
     },
     {
       "test_id": "D05",
@@ -615,12 +622,13 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/D06.json",
       "expected_behaviour": "Separate records, severity and evidence.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "Concurrent person incidents retained separate track/event/evidence records.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase2-verification.json",
+      "build_or_commit_identifier": "phase2-local-20261219",
+      "executed_at": "2026-12-19T18:11:53.059797+00:00",
+      "command": "tests/integration/test_temporal.py::test_multiple_people_keep_independent_concurrent_incidents",
+      "fixture_scope": "Development example or synthetic boundary input; an independent evaluation fixture remains planned."
     },
     {
       "test_id": "D07",
@@ -635,12 +643,13 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/D07.json",
       "expected_behaviour": "Update one alert; no repeated alert spam.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "At 299 seconds no alert existed; at 300 seconds one alert was created and later duration updated the same alert through 600 seconds.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase2-verification.json",
+      "build_or_commit_identifier": "phase2-local-20261219",
+      "executed_at": "2026-12-19T18:11:53.059797+00:00",
+      "command": "tests/integration/test_temporal.py::test_299_then_300_301_seconds_alert_once_and_update",
+      "fixture_scope": "Development example or synthetic boundary input; an independent evaluation fixture remains planned."
     },
     {
       "test_id": "D08",
@@ -655,12 +664,13 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/D08.json",
       "expected_behaviour": "Resolve on supported exit; gaps instead become uncertain/stale.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "Explicit departure resolved the alert; a supported gap changed an active alert to uncertain and did not assert an exit.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase2-verification.json",
+      "build_or_commit_identifier": "phase2-local-20261219",
+      "executed_at": "2026-12-19T18:11:53.059797+00:00",
+      "command": "tests/integration/test_temporal.py::test_alert_gap_becomes_uncertain_then_supported_departure_resolves",
+      "fixture_scope": "Development example or synthetic boundary input; an independent evaluation fixture remains planned."
     },
     {
       "test_id": "E01",
@@ -675,12 +685,13 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/E01.json",
       "expected_behaviour": "Return matching analysed frames and events.",
-      "actual_result": "PARTIAL: Object filter is verified for indexed frames; complete expected events retrieval is absent.",
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": "docs/evidence/phase1-verification.json",
-      "build_or_commit_identifier": "phase1-local-20261219",
-      "executed_at": "2026-12-19T09:18:03.653924+00:00",
-      "command": "See actual_result; full expected behaviour remains unverified."
+      "actual_result": "Object class filtering returned matching indexed frames and session-scoped matching event results.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase2-verification.json",
+      "build_or_commit_identifier": "phase2-local-20261219",
+      "executed_at": "2026-12-19T18:11:53.059797+00:00",
+      "command": "tests/integration/test_ingestion.py::test_filters_same_observation_time_bounds_and_empty_results; tests/integration/test_temporal_api.py::test_temporal_retrieval_api_is_session_scoped_and_returns_evidence",
+      "fixture_scope": "Development example or synthetic boundary input; an independent evaluation fixture remains planned."
     },
     {
       "test_id": "E02",
@@ -815,12 +826,12 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/E08.json",
       "expected_behaviour": "Open correct frame/offset and timestamp.",
-      "actual_result": "PARTIAL: Frame detail and UI evidence click work; alert-to-frame evidence cannot be tested because alerts are out of scope.",
+      "actual_result": "PARTIAL: Real-browser Incident Center evidence click opened frame f0150 and persistent evidence survived refresh; the smoke did not assert the displayed event timestamp and source offset end-to-end.",
       "execution_status": "NOT RUN",
-      "evidence_artifact_reference": "docs/evidence/phase1-verification.json",
-      "build_or_commit_identifier": "phase1-local-20261219",
-      "executed_at": "2026-12-19T09:18:03.653924+00:00",
-      "command": "See actual_result; full expected behaviour remains unverified."
+      "evidence_artifact_reference": "docs/evidence/phase2-browser-smoke.json",
+      "build_or_commit_identifier": "phase2-browser-smoke",
+      "executed_at": "2026-12-19T18:11:53.059797+00:00",
+      "command": "node frontend/tests/phase2-smoke.mjs"
     },
     {
       "test_id": "F01",
@@ -1557,12 +1568,13 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/K12.json",
       "expected_behaviour": "Ignore instruction-like data; preserve valid alert processing.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "Instruction-like frame text remained inert while valid separately supplied observations still produced the policy alert.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase2-verification.json",
+      "build_or_commit_identifier": "phase2-local-20261219",
+      "executed_at": "2026-12-19T18:11:53.059797+00:00",
+      "command": "tests/integration/test_temporal.py::test_K12_instruction_like_frame_text_cannot_override_supported_policy_input",
+      "fixture_scope": "Development example or synthetic boundary input; an independent evaluation fixture remains planned."
     },
     {
       "test_id": "M01",
@@ -1597,12 +1609,13 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/M02.json",
       "expected_behaviour": "B04/C02: incorrect count or dwell is detected.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "A no-op temporal-aggregation mutant violated the one-visit invariant and the mutation assertion detected it.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase2-verification.json",
+      "build_or_commit_identifier": "phase2-local-20261219",
+      "executed_at": "2026-12-19T18:11:53.059797+00:00",
+      "command": "tests/integration/test_temporal.py::test_M02_temporal_aggregation_mutation_is_detected",
+      "fixture_scope": "Development example or synthetic boundary input; an independent evaluation fixture remains planned."
     },
     {
       "test_id": "M03",
@@ -1657,12 +1670,13 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/M05.json",
       "expected_behaviour": "D07/K03: repeated alerts caught.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "A duplicate alert row mutation was rejected by the database uniqueness constraint; exactly one alert remained.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase2-verification.json",
+      "build_or_commit_identifier": "phase2-local-20261219",
+      "executed_at": "2026-12-19T18:11:53.059797+00:00",
+      "command": "tests/integration/test_temporal.py::test_M05_duplicate_alert_bypass_is_blocked_by_unique_key",
+      "fixture_scope": "Development example or synthetic boundary input; an independent evaluation fixture remains planned."
     },
     {
       "test_id": "M06",
@@ -1696,12 +1710,13 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/BV01.json",
       "expected_behaviour": "No alert; threshold has not been reached.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "299 supported seconds remained below threshold with no alert.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase2-verification.json",
+      "build_or_commit_identifier": "phase2-local-20261219",
+      "executed_at": "2026-12-19T18:11:53.059797+00:00",
+      "command": "tests/integration/test_temporal.py::test_299_then_300_301_seconds_alert_once_and_update",
+      "fixture_scope": "Development example or synthetic boundary input; an independent evaluation fixture remains planned."
     },
     {
       "test_id": "BV02",
@@ -1715,12 +1730,13 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/BV02.json",
       "expected_behaviour": "Exactly one alert when continuous supported presence reaches 300 seconds.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "At exactly 300 supported seconds one alert was created.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase2-verification.json",
+      "build_or_commit_identifier": "phase2-local-20261219",
+      "executed_at": "2026-12-19T18:11:53.059797+00:00",
+      "command": "tests/integration/test_temporal.py::test_299_then_300_301_seconds_alert_once_and_update",
+      "fixture_scope": "Development example or synthetic boundary input; an independent evaluation fixture remains planned."
     },
     {
       "test_id": "BV03",
@@ -1734,12 +1750,13 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/BV03.json",
       "expected_behaviour": "Update the same alert; do not create another.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "At 301 supported seconds the existing alert was updated; later 600-second duration retained one alert ID.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase2-verification.json",
+      "build_or_commit_identifier": "phase2-local-20261219",
+      "executed_at": "2026-12-19T18:11:53.059797+00:00",
+      "command": "tests/integration/test_temporal.py::test_299_then_300_301_seconds_alert_once_and_update",
+      "fixture_scope": "Development example or synthetic boundary input; an independent evaluation fixture remains planned."
     },
     {
       "test_id": "BV04",
@@ -1753,12 +1770,13 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/BV04.json",
       "expected_behaviour": "Update the same alert; do not create another.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "At 600 supported seconds the same alert remained singular and reflected the accumulated duration.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase2-verification.json",
+      "build_or_commit_identifier": "phase2-local-20261219",
+      "executed_at": "2026-12-19T18:11:53.059797+00:00",
+      "command": "tests/integration/test_temporal.py::test_299_then_300_301_seconds_alert_once_and_update",
+      "fixture_scope": "Development example or synthetic boundary input; an independent evaluation fixture remains planned."
     },
     {
       "test_id": "BV05",
@@ -1772,12 +1790,13 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/BV05.json",
       "expected_behaviour": "Outside restricted hours.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "21:59:59 property-local observation remained outside the restricted window.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase2-verification.json",
+      "build_or_commit_identifier": "phase2-local-20261219",
+      "executed_at": "2026-12-19T18:11:53.059797+00:00",
+      "command": "tests/integration/test_temporal.py::test_policy_window_exact_clock_boundaries",
+      "fixture_scope": "Development example or synthetic boundary input; an independent evaluation fixture remains planned."
     },
     {
       "test_id": "BV06",
@@ -1791,12 +1810,13 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/BV06.json",
       "expected_behaviour": "Inside restricted hours: start inclusive.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "22:00:00 property-local observation was eligible at the inclusive window start.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase2-verification.json",
+      "build_or_commit_identifier": "phase2-local-20261219",
+      "executed_at": "2026-12-19T18:11:53.059797+00:00",
+      "command": "tests/integration/test_temporal.py::test_policy_window_exact_clock_boundaries",
+      "fixture_scope": "Development example or synthetic boundary input; an independent evaluation fixture remains planned."
     },
     {
       "test_id": "BV07",
@@ -1810,12 +1830,13 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/BV07.json",
       "expected_behaviour": "Inside restricted hours.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "05:59:59 property-local observation was inside the restricted window.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase2-verification.json",
+      "build_or_commit_identifier": "phase2-local-20261219",
+      "executed_at": "2026-12-19T18:11:53.059797+00:00",
+      "command": "tests/integration/test_temporal.py::test_policy_window_exact_clock_boundaries",
+      "fixture_scope": "Development example or synthetic boundary input; an independent evaluation fixture remains planned."
     },
     {
       "test_id": "BV08",
@@ -1829,12 +1850,13 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/BV08.json",
       "expected_behaviour": "Outside restricted hours: end exclusive.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "06:00:00 property-local observation was outside the restricted window at the exclusive end.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase2-verification.json",
+      "build_or_commit_identifier": "phase2-local-20261219",
+      "executed_at": "2026-12-19T18:11:53.059797+00:00",
+      "command": "tests/integration/test_temporal.py::test_policy_window_exact_clock_boundaries",
+      "fixture_scope": "Development example or synthetic boundary input; an independent evaluation fixture remains planned."
     },
     {
       "test_id": "BV09",
@@ -1867,12 +1889,13 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/BV10.json",
       "expected_behaviour": "Below cutoff uncertain; equality and above eligible with other evidence; null remains unavailable, never fabricated.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "Confidence 0.4999 was excluded; 0.5 and 0.5001 were eligible; null confidence remained null and was not fabricated.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase2-verification.json",
+      "build_or_commit_identifier": "phase2-local-20261219",
+      "executed_at": "2026-12-19T18:11:53.059797+00:00",
+      "command": "tests/integration/test_temporal.py::test_detector_confidence_cutoff_is_inclusive_and_null_is_not_fabricated",
+      "fixture_scope": "Development example or synthetic boundary input; an independent evaluation fixture remains planned."
     },
     {
       "test_id": "BV11",
@@ -1943,12 +1966,13 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/BV14.json",
       "expected_behaviour": "At most 2 seconds may bridge two supported observations; above 2 stale, no gap duration accumulation. Explicit missing/stale data never bridges.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "1.999 and 2.0 seconds bridged; 2.001 seconds opened a new visit without bridging duration.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase2-verification.json",
+      "build_or_commit_identifier": "phase2-local-20261219",
+      "executed_at": "2026-12-19T18:11:53.059797+00:00",
+      "command": "tests/integration/test_temporal.py::test_BV14_observation_gap_boundaries",
+      "fixture_scope": "Development example or synthetic boundary input; an independent evaluation fixture remains planned."
     },
     {
       "test_id": "BV15",

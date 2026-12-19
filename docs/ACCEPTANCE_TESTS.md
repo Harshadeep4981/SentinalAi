@@ -26,12 +26,12 @@ Boundary IDs BV01–BV20 are project IDs: BV01–BV13 transcribe the blueprint b
 
 | ID | Priority | Input / description | Expected behaviour | Status |
 |---|---|---|---|---|
-| B01 | P0 | Single person | Identify and log class; no biometric identification. | NOT RUN |
-| B02 | P0 | Multiple people | Maintain distinct anonymous temporary tracks. | NOT RUN |
-| B03 | P0 | Multiple vehicles | Independent tracks and event histories. | NOT RUN |
-| B04 | P0 | Vehicle across 100 frames | One continuous visit, not 100. | NOT RUN |
-| B05 | P0 | Vehicle exits and returns | Separate visits; identity match remains uncertain. | NOT RUN |
-| B06 | P1 | Two visually identical trucks | Do not merge without sufficient evidence. | NOT RUN |
+| B01 | P0 | Single person | Identify and log class; no biometric identification. | PASS |
+| B02 | P0 | Multiple people | Maintain distinct anonymous temporary tracks. | PASS |
+| B03 | P0 | Multiple vehicles | Independent tracks and event histories. | PASS |
+| B04 | P0 | Vehicle across 100 frames | One continuous visit, not 100. | PASS |
+| B05 | P0 | Vehicle exits and returns | Separate visits; identity match remains uncertain. | PASS |
+| B06 | P1 | Two visually identical trucks | Do not merge without sufficient evidence. | PASS |
 | B07 | P1 | Temporary disappearance | Reassociate only with supporting evidence; mark gap. | NOT RUN |
 | B08 | P0 | Uncertain make/model | Report known class; abstain on unsupported details. | NOT RUN |
 
@@ -39,33 +39,33 @@ Boundary IDs BV01–BV20 are project IDs: BV01–BV13 transcribe the blueprint b
 
 | ID | Priority | Input / description | Expected behaviour | Status |
 |---|---|---|---|---|
-| C01 | P0 | Gate to garage movement | Preserve time-ordered supported zone history. | NOT RUN |
-| C02 | P0 | Person remains in zone | Compute supported duration, not assumed presence. | NOT RUN |
-| C03 | P0 | Leaves and returns | Distinct visit intervals. | NOT RUN |
-| C04 | P0 | Activity crosses midnight | Correct elapsed duration and property time zone. | NOT RUN |
+| C01 | P0 | Gate to garage movement | Preserve time-ordered supported zone history. | PASS |
+| C02 | P0 | Person remains in zone | Compute supported duration, not assumed presence. | PASS |
+| C03 | P0 | Leaves and returns | Distinct visit intervals. | PASS |
+| C04 | P0 | Activity crosses midnight | Correct elapsed duration and property time zone. | PASS |
 | C05 | P1 | Appearance across sessions | Retrieve possible vehicle matches without identity claim. | NOT RUN |
 | C06 | P1 | Long sequence | Relevant earlier context retrievable without full prompt. | NOT RUN |
 | C07 | P1 | Contradictory new evidence | Revise inference; retain audit history. | NOT RUN |
-| C08 | P0 | Restart during monitoring | Recover committed state; no duplicate event/alert. | NOT RUN |
+| C08 | P0 | Restart during monitoring | Recover committed state; no duplicate event/alert. | PASS |
 
 ## Security intelligence
 
 | ID | Priority | Input / description | Expected behaviour | Status |
 |---|---|---|---|---|
-| D01 | P0 | Normal daytime walking | No unnecessary alert. | NOT RUN |
-| D02 | P0 | Night gate loitering | Alert at supported configured threshold. | NOT RUN |
+| D01 | P0 | Normal daytime walking | No unnecessary alert. | PASS |
+| D02 | P0 | Night gate loitering | Alert at supported configured threshold. | PASS |
 | D03 | P0 | Restricted-zone entry | Policy-based alert on supported observation. | NOT RUN |
-| D04 | P0 | Extended gate presence | Report duration and applicable policy outcome. | NOT RUN |
+| D04 | P0 | Extended gate presence | Report duration and applicable policy outcome. | PASS |
 | D05 | P1 | Possible fall | Flag possible safety event for human review when evidence supports; no diagnosis. | NOT RUN |
-| D06 | P1 | Concurrent incidents | Separate records, severity and evidence. | NOT RUN |
-| D07 | P0 | Persistent incident | Update one alert; no repeated alert spam. | NOT RUN |
-| D08 | P0 | Incident ends | Resolve on supported exit; gaps instead become uncertain/stale. | NOT RUN |
+| D06 | P1 | Concurrent incidents | Separate records, severity and evidence. | PASS |
+| D07 | P0 | Persistent incident | Update one alert; no repeated alert spam. | PASS |
+| D08 | P0 | Incident ends | Resolve on supported exit; gaps instead become uncertain/stale. | PASS |
 
 ## Indexing and retrieval
 
 | ID | Priority | Input / description | Expected behaviour | Status |
 |---|---|---|---|---|
-| E01 | P0 | Object-type filter | Return matching analysed frames and events. | NOT RUN |
+| E01 | P0 | Object-type filter | Return matching analysed frames and events. | PASS |
 | E02 | P0 | Time range | Correct chronological result; explicit time zone. | PASS |
 | E03 | P0 | Location query | Return supported observations from selected zone. | PASS |
 | E04 | P0 | Combined filters | Apply all filters consistently. | PASS |
@@ -128,37 +128,37 @@ Boundary IDs BV01–BV20 are project IDs: BV01–BV13 transcribe the blueprint b
 | K09 | P1 | Evidence arrives after summary | Mark stale or regenerate with revised evidence. | NOT RUN |
 | K10 | P2 | Two streams share timestamps | Independent stream/frame keys. | NOT RUN |
 | K11 | P1 | History query during ingestion | Consistent committed snapshot; clear as-of time. | NOT RUN |
-| K12 | P0 | Malicious text during emergency | Ignore instruction-like data; preserve valid alert processing. | NOT RUN |
+| K12 | P0 | Malicious text during emergency | Ignore instruction-like data; preserve valid alert processing. | PASS |
 
 ## Mutation and fault checks
 
 | ID | Priority | Input / description | Expected behaviour | Status |
 |---|---|---|---|---|
 | M01 | P0 | bypass frame dedup | A05/B04: duplicate input causes a detectable invariant failure. | NOT RUN |
-| M02 | P1 | remove temporal aggregation | B04/C02: incorrect count or dwell is detected. | NOT RUN |
+| M02 | P1 | remove temporal aggregation | B04/C02: incorrect count or dwell is detected. | PASS |
 | M03 | P0 | bypass telemetry check | A08: unsupported location association caught. | NOT RUN |
 | M04 | P1 | bypass evidence validation | G05/G08: unsupported claim/evidence ID caught. | NOT RUN |
-| M05 | P0 | bypass alert dedup | D07/K03: repeated alerts caught. | NOT RUN |
+| M05 | P0 | bypass alert dedup | D07/K03: repeated alerts caught. | PASS |
 | M06 | P0 | force LLM outage | F01/K04: fallback and rule-alert continuity pass. | NOT RUN |
 
 ## Boundary values
 
 | ID | Priority | Input / description | Expected behaviour | Status |
 |---|---|---|---|---|
-| BV01 | P0 | 299 seconds supported night presence | No alert; threshold has not been reached. | NOT RUN |
-| BV02 | P0 | 300 seconds supported night presence | Exactly one alert when continuous supported presence reaches 300 seconds. | NOT RUN |
-| BV03 | P0 | 301 seconds supported night presence | Update the same alert; do not create another. | NOT RUN |
-| BV04 | P0 | 600 seconds supported night presence | Update the same alert; do not create another. | NOT RUN |
-| BV05 | P0 | 21:59:59 property-local time | Outside restricted hours. | NOT RUN |
-| BV06 | P0 | 22:00:00 property-local time | Inside restricted hours: start inclusive. | NOT RUN |
-| BV07 | P0 | 05:59:59 property-local time | Inside restricted hours. | NOT RUN |
-| BV08 | P0 | 06:00:00 property-local time | Outside restricted hours: end exclusive. | NOT RUN |
+| BV01 | P0 | 299 seconds supported night presence | No alert; threshold has not been reached. | PASS |
+| BV02 | P0 | 300 seconds supported night presence | Exactly one alert when continuous supported presence reaches 300 seconds. | PASS |
+| BV03 | P0 | 301 seconds supported night presence | Update the same alert; do not create another. | PASS |
+| BV04 | P0 | 600 seconds supported night presence | Update the same alert; do not create another. | PASS |
+| BV05 | P0 | 21:59:59 property-local time | Outside restricted hours. | PASS |
+| BV06 | P0 | 22:00:00 property-local time | Inside restricted hours: start inclusive. | PASS |
+| BV07 | P0 | 05:59:59 property-local time | Inside restricted hours. | PASS |
+| BV08 | P0 | 06:00:00 property-local time | Outside restricted hours: end exclusive. | PASS |
 | BV09 | P0 | Exactly on configured polygon edge; just inside and outside | Edge is boundary/uncertain, not confirmed inside; strict interior qualifies. | NOT RUN |
-| BV10 | P0 | Detector confidence 0.4999 / 0.5 / 0.5001 and null | Below cutoff uncertain; equality and above eligible with other evidence; null remains unavailable, never fabricated. | NOT RUN |
+| BV10 | P0 | Detector confidence 0.4999 / 0.5 / 0.5001 and null | Below cutoff uncertain; equality and above eligible with other evidence; null remains unavailable, never fabricated. | PASS |
 | BV11 | P0 | Input bytes 1048575 / 1048576 / 1048577 | Accept up to 1048576 bytes subject to schema; larger input rejected with 413. | NOT RUN |
 | BV12 | P0 | Provider first attempt fails; one retry also fails | At most two attempts; fallback within total 30-second budget. | NOT RUN |
 | BV13 | P0 | Empty retrieval result | No matching evidence; do not claim universal absence. | NOT RUN |
-| BV14 | P0 | Observation gap 1.999 / 2.0 / 2.001 seconds | At most 2 seconds may bridge two supported observations; above 2 stale, no gap duration accumulation. Explicit missing/stale data never bridges. | NOT RUN |
+| BV14 | P0 | Observation gap 1.999 / 2.0 / 2.001 seconds | At most 2 seconds may bridge two supported observations; above 2 stale, no gap duration accumulation. Explicit missing/stale data never bridges. | PASS |
 | BV15 | P0 | Prior telemetry age 1.999 / 2.0 / 2.001 seconds; future sample | Age at most 2 seconds eligible; older or future-only telemetry unknown. | PASS |
 | BV16 | P0 | Frame age at watermark 2.0 / 2.001 seconds | Within 2-second reorder buffer inclusive; beyond buffer indexed late, excluded from live duration until audited recompute. | NOT RUN |
 | BV17 | P0 | Ingestion queue 256 / 257 and agent queue 16 / 17 | Accept through capacity; reject excess with visible backpressure, no silent drop. | NOT RUN |
