@@ -4,7 +4,7 @@
 **Phase 1:** PASS WITH EXTERNAL BLOCKERS; historical evidence remains in `docs/PHASE1_REPORT.md`.
 **Phase 2:** VERIFIED locally on 19 December 2026. Public deployment remains BLOCKED because no authorized hosting account is available and the user requested local-only work.
 **Phase 3:** Not started; requires new approval.
-**Build reference:** `phase2-local-20261219` (local working tree; see final Git commit in `docs/PHASE2_REPORT.md`).
+**Build reference:** `phase2-local-20261219`; implementation commit `f16119e`, report closure `4a82e54` (both local; no push).
 
 ## Phase 2 scope and evidence
 
