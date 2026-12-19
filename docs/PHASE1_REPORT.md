@@ -114,7 +114,7 @@ Public hosting and persistent hosted disk are unavailable and unauthorized; depl
 
 ## 27. Git state and local build reference
 
-To be filled from the final `git status --short`, final commit identifier and `git show --stat` after the verified local commit. No remote push is authorized or attempted.
+The verified implementation, tests and evidence were committed locally as `1c0c19e` (`Complete verified local Phase 1 ingestion and replay`). The final report/status closure is committed separately after that implementation commit. The repository has no configured remote; no push was attempted. Final worktree status is checked at handoff.
 
 ## 28. Plain-language implementation flow
 
