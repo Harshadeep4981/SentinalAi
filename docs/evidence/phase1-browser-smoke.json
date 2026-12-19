@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-19T09:40:19.874Z",
+  "status": "PASS",
+  "browser": "159.0.4402.55",
+  "checks": [
+    "real HTTP health and API",
+    "browser created deterministic replay",
+    "10 frames and observations persisted",
+    "browser refresh recovered committed session",
+    "selected evidence remains stable across polling",
+    "frame evidence and telemetry displayed",
+    "no page errors"
+  ],
+  "persistent_frames": 10,
+  "observation_count": 10,
+  "example_evidence": {
+    "analysis_status": "analysed",
+    "description": "A person is visible at the gate.",
+    "event_time": "2026-12-18T04:30:00.000000+00:00",
+    "evidence_path": null,
+    "frame_id": "f0000",
+    "ingested_at": "2026-12-19T09:40:09.721135+00:00",
+    "late": false,
+    "session_id": "7f9b424f7c8c4c28a44633e0603a9b5e",
+    "source_mode": "simulation",
+    "source_offset_seconds": 0,
+    "timestamp_basis": "virtual",
+    "ordering_status": "on_time",
+    "ordering_released": true,
+    "telemetry_status": "matched",
+    "telemetry_age_seconds": 0,
+    "association_policy": "nearest_prior_at_commit; immutable",
+    "telemetry": {
+      "altitude_agl_m": 15,
+      "event_time": "2026-12-18T04:30:00.000000+00:00",
+      "freshness": "fresh",
+      "ingested_at": "2026-12-19T09:40:09.721135+00:00",
+      "latitude": 18.52,
+      "longitude": 73.85,
+      "session_id": "7f9b424f7c8c4c28a44633e0603a9b5e",
+      "simulated": true,
+      "telemetry_id": "t0000"
+    },
+    "observations": [
+      {
+        "activity": null,
+        "bbox": null,
+        "colour": null,
+        "confidence": null,
+        "description": "A person is visible at the gate.",
+        "extraction_method": "source_annotation",
+        "frame_id": "f0000",
+        "knowledge": "observed",
+        "model_id": null,
+        "object_class": "person",
+        "observation_id": "o0000",
+        "provenance": "simulation",
+        "session_id": "7f9b424f7c8c4c28a44633e0603a9b5e",
+        "source_attributes": {},
+        "track_id": "person-1",
+        "track_provenance": "source_hint",
+        "zone_id": "gate",
+        "zone_relation": "inside"
+      }
+    ]
+  }
+}

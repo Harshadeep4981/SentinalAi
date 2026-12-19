@@ -1,6 +1,6 @@
 # Architecture and proposed contracts
 
-Modular monolith: Python/FastAPI, typed Pydantic contracts, future transactional SQLite, one demo worker; React/TypeScript/Vite client using polling. This preserves correctness, observable execution and low operational cost. No database or intelligence engine is implemented in Phase 0. The only API is `GET /health` (plus generated OpenAPI/docs); it checks the responding process and validated startup configuration.
+Modular monolith: Python/FastAPI, typed Pydantic contracts, SQLite WAL, one replay worker; React/TypeScript/Vite client using bounded polling. Phase 1 implements simulation ingestion, persistent frame/telemetry/observation/gap/receipt storage, retrieval and monitoring. Temporal visit aggregation, policies, alerts and LLM investigation remain out of scope.
 
 ```mermaid
 flowchart TD
@@ -20,7 +20,7 @@ flowchart TD
   API --> UI[Monitor / Incidents / Memory + Ask / Evaluation]
 ```
 
-Diagram is the planned application. Phase 0 implements config, contracts, health, error envelopes and a local UI connection check only.
+The diagram includes both delivered and future components. Phase 1 delivers simulation through persistent indexing/retrieval and the Monitor UI; downstream tracks, temporal events, policies, alerts and agent boxes remain future phases.
 
 ## Input, synchronization and indexing
 
@@ -36,7 +36,7 @@ Use UTC instants for elapsed duration and IANA property-local wall time for rest
 
 Future SQLite foreign keys and unique keys: `(session_id, frame_id)`, `(session_id, telemetry_id)`, `(session_id, observation_id)`, `(session_id, track_id)`, `(session_id, event_id)`, `(session_id, policy_id, version)`, `(session_id, alert_id)`, `(session_id, investigation_id)`. Alert dedup key `(session_id, event_id, policy_id, policy_version)`. Tool traces unique `(session_id, investigation_id, call_index)`. One session represents one source stream; multi-drone is separate sessions. Same local ID in different sessions is valid; cross-session foreign references are rejected.
 
-Commit frame index, observations, derived state, alert and checkpoint atomically per processing unit. Use WAL where appropriate, transactions, bounded busy timeout and schema migrations. Replay/restart recovers committed checkpoint idempotently; do not acknowledge before commit. Source duplicates with conflicting content are errors, not silent overwrites. History reads get a committed snapshot and explicit as-of time. Database unavailable: bounded admission or safe rejection with visible uncommitted loss. No persistence claim until restart tests run. Pydantic validates record shape; foreign keys, uniqueness and evidence existence need future repository logic.
+Phase 1 commits telemetry, frame, observations, receipt counters, watermark and replay checkpoint atomically per input. SQLite uses WAL, foreign keys, busy timeout, uniqueness constraints, and a versioned schema migration. Replay resumes only from committed checkpoints. Exact duplicates are idempotent; conflicting IDs are rejected. Retrieval uses session/time and observation indexes, a committed snapshot and explicit as-of time. Database failures return visible errors; replay transaction failures keep the checkpoint unchanged.
 
 ## Bounded autonomous investigation
 
@@ -46,7 +46,7 @@ Structured result separates facts, inference, policy outcome, uncertainties, evi
 
 ## Executable proposed Pydantic contracts
 
-Defined in `backend/app/schemas.py`; these are validated proposed interfaces, not functioning storage or AI. All reject extra fields and nonfinite floats. Timestamps require offsets. IDs are bounded, session-scoped ASCII tokens.
+Defined in `backend/app/schemas.py`. Phase 1 frame, telemetry, observation, gap, batch and session contracts are used by the live ingestion/storage API; temporal, policy, alert, agent and evaluation contracts remain interfaces for future phases. All reject extra fields and nonfinite floats. Timestamps require offsets. IDs are bounded, session-scoped ASCII tokens.
 
 | Contract | Main fields / meaning |
 |---|---|
@@ -67,6 +67,6 @@ Normalized bboxes must have positive area. Simulation never fabricates detector 
 
 ## API, product and failure isolation
 
-Future endpoints: `POST /sessions`, `POST /sessions/{id}/replay`, `GET /sessions/{id}/frames`, `/events`, `/alerts`, `POST /ask`, `POST /evaluation/runs`. These do not exist yet. Use bounded pagination and typed filtering. Monitor, Incidents, Memory + Ask and Evaluation exist as labelled placeholder views. The actual UI polls `/api/health` via the Vite proxy to loopback FastAPI; three-second timeout, next check five seconds after completion, no overlapping polling. Failure clears prior health/version data; reconnect is automatic. No CORS wildcard or browser-side credentials required.
+Implemented Phase 1 endpoints: scenarios; session create/list/read; replay start/pause/resume/progress/current-frame; frame list/detail/ingest/batch; telemetry, gaps, observations, receipts; flush; and health. Filters are typed and pagination bounded. The Monitor UI runs a deterministic, accelerated or real-time simulation, displays persisted progress and telemetry, inspects frame evidence and recovers the latest committed session on refresh. Idle polling backs off to five seconds; active replay refreshes each second. Incidents, Memory + Ask, and Evaluation are labelled future work. No CORS wildcard or browser-side credentials are used.
 
 Local UI development and preview use Vite. A future single-host deployment can serve built assets alongside FastAPI; hosting configuration, persistence disk and public browser verification are still blocked, not provisioned. Static-only hosting cannot provide this backend. Structured startup logs expose safe metadata only. Error envelopes avoid echoing raw request input. Evaluation runners remain outside `backend/` and must not expose ground-truth labels to the agent. Comparative methodology and targets are in EVALUATION.md.

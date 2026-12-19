@@ -17,8 +17,12 @@ def test_manifest_complete_unique_and_honest():
     for case in cases:
         assert required.issubset(case)
         assert case['priority'] in {'P0','P1','P2'}
-        assert case['execution_status']=='NOT RUN'
-        assert case['actual_result'] is case['evidence_artifact_reference'] is case['build_or_commit_identifier'] is None
+        assert case['execution_status'] in {'NOT RUN','PASS','FAIL','BLOCKED','DEFERRED'}
+        if case['execution_status']=='PASS':
+            assert case['actual_result'] and case['evidence_artifact_reference'] and case['build_or_commit_identifier'] and case['executed_at'] and case['command']
+            assert not Path(case['evidence_artifact_reference']).is_absolute()
+        if case['execution_status']=='NOT RUN' and case['actual_result']:
+            assert case['actual_result'].startswith('PARTIAL: ')
         assert case['description'] and case['expected_behaviour']
         assert all(req in requirements for req in case['requirement_ids'])
         if case['input_fixture_reference']:

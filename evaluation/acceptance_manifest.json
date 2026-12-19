@@ -16,12 +16,12 @@
       "input_fixture_reference": "fixtures/development/normal_daytime.json",
       "planned_fixture_reference": "fixtures/evaluation/A01.json",
       "expected_behaviour": "Validate, index once and associate the correct telemetry.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null,
+      "actual_result": "Correct telemetry matched; frame and observation persisted once.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase1-verification.json",
+      "build_or_commit_identifier": "phase1-local-20261219",
+      "executed_at": "2026-12-19T09:18:03.653924+00:00",
+      "command": "tests/integration/test_ingestion.py::test_A01_normal_commit_and_actual_telemetry",
       "fixture_scope": "development example only; full independent acceptance fixture still planned"
     },
     {
@@ -59,12 +59,12 @@
       "input_fixture_reference": "fixtures/development/missing_telemetry.json",
       "planned_fixture_reference": "fixtures/evaluation/A03.json",
       "expected_behaviour": "Index frame; location/telemetry unknown unless independently supported.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null,
+      "actual_result": "Frame persisted with missing telemetry unknown while its supported zone observation remained.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase1-verification.json",
+      "build_or_commit_identifier": "phase1-local-20261219",
+      "executed_at": "2026-12-19T09:18:03.653924+00:00",
+      "command": "tests/integration/test_ingestion.py::test_A03_missing_telemetry_keeps_independent_zone",
       "fixture_scope": "development example only; full independent acceptance fixture still planned"
     },
     {
@@ -81,12 +81,12 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/A04.json",
       "expected_behaviour": "Record gap; do not invent an observation.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "Explicit gap persisted without a frame or observation.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase1-verification.json",
+      "build_or_commit_identifier": "phase1-local-20261219",
+      "executed_at": "2026-12-19T09:18:03.653924+00:00",
+      "command": "tests/integration/test_ingestion.py::test_A04_explicit_missing_frame_gap"
     },
     {
       "test_id": "A05",
@@ -102,12 +102,12 @@
       "input_fixture_reference": "fixtures/development/duplicate_delayed.json",
       "planned_fixture_reference": "fixtures/evaluation/A05.json",
       "expected_behaviour": "Idempotent index and event write.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null,
+      "actual_result": "Exact duplicate was idempotent; conflicting content returned a conflict and did not overwrite evidence.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase1-verification.json",
+      "build_or_commit_identifier": "phase1-local-20261219",
+      "executed_at": "2026-12-19T09:18:03.653924+00:00",
+      "command": "tests/integration/test_ingestion.py::test_duplicate_conflict_equal_timestamp_and_session_isolation",
       "fixture_scope": "development example only; full independent acceptance fixture still planned"
     },
     {
@@ -124,12 +124,12 @@
       "input_fixture_reference": "fixtures/development/duplicate_delayed.json",
       "planned_fixture_reference": "fixtures/evaluation/A06.json",
       "expected_behaviour": "Reorder within configured buffer or flag late data; no double-count.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null,
+      "actual_result": "Out-of-order frames were ordered/flagged against the 2-second watermark, and the delayed duplicate did not create a second frame.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase1-verification.json",
+      "build_or_commit_identifier": "phase1-local-20261219",
+      "executed_at": "2026-12-19T09:18:03.653924+00:00",
+      "command": "tests/integration/test_ingestion.py::test_A06_late_frames_and_durable_order_buffer; tests/integration/test_replay_api.py::test_all_development_scenarios_replay_to_persistent_frame_counts",
       "fixture_scope": "development example only; full independent acceptance fixture still planned"
     },
     {
@@ -146,12 +146,12 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/A07.json",
       "expected_behaviour": "Validate, isolate invalid record and explain error.",
-      "actual_result": null,
+      "actual_result": "PARTIAL: Schema rejects invalid timestamp/altitude and request validation is explicit, but invalid-record quarantine/isolation across a mixed batch was not verified.",
       "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "evidence_artifact_reference": "docs/evidence/phase1-verification.json",
+      "build_or_commit_identifier": "phase1-local-20261219",
+      "executed_at": "2026-12-19T09:18:03.653924+00:00",
+      "command": "See actual_result; full expected behaviour remains unverified."
     },
     {
       "test_id": "A08",
@@ -167,12 +167,12 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/A08.json",
       "expected_behaviour": "Flag uncertain sync; no false location association.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "Nearest-prior telemetry age boundary was enforced; stale/future evidence was not associated and committed history was unchanged.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase1-verification.json",
+      "build_or_commit_identifier": "phase1-local-20261219",
+      "executed_at": "2026-12-19T09:18:03.653924+00:00",
+      "command": "tests/integration/test_ingestion.py::test_BV15_A08_telemetry_tolerance; test_future_cross_session_and_late_telemetry_cannot_rewrite"
     },
     {
       "test_id": "B01",
@@ -675,12 +675,12 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/E01.json",
       "expected_behaviour": "Return matching analysed frames and events.",
-      "actual_result": null,
+      "actual_result": "PARTIAL: Object filter is verified for indexed frames; complete expected events retrieval is absent.",
       "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "evidence_artifact_reference": "docs/evidence/phase1-verification.json",
+      "build_or_commit_identifier": "phase1-local-20261219",
+      "executed_at": "2026-12-19T09:18:03.653924+00:00",
+      "command": "See actual_result; full expected behaviour remains unverified."
     },
     {
       "test_id": "E02",
@@ -695,12 +695,12 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/E02.json",
       "expected_behaviour": "Correct chronological result; explicit time zone.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "Start-inclusive/end-exclusive UTC time range returned the expected chronological frame.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase1-verification.json",
+      "build_or_commit_identifier": "phase1-local-20261219",
+      "executed_at": "2026-12-19T09:18:03.653924+00:00",
+      "command": "tests/integration/test_ingestion.py::test_filters_same_observation_time_bounds_and_empty_results"
     },
     {
       "test_id": "E03",
@@ -715,12 +715,12 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/E03.json",
       "expected_behaviour": "Return supported observations from selected zone.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "Zone filter returned only observations indexed for the selected zone.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase1-verification.json",
+      "build_or_commit_identifier": "phase1-local-20261219",
+      "executed_at": "2026-12-19T09:18:03.653924+00:00",
+      "command": "tests/integration/test_ingestion.py::test_filters_same_observation_time_bounds_and_empty_results"
     },
     {
       "test_id": "E04",
@@ -735,12 +735,12 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/E04.json",
       "expected_behaviour": "Apply all filters consistently.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "Object, zone and time filters were applied together to the matching frame.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase1-verification.json",
+      "build_or_commit_identifier": "phase1-local-20261219",
+      "executed_at": "2026-12-19T09:18:03.653924+00:00",
+      "command": "tests/integration/test_ingestion.py::test_filters_same_observation_time_bounds_and_empty_results"
     },
     {
       "test_id": "E05",
@@ -775,12 +775,12 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/E06.json",
       "expected_behaviour": "No matching evidence; avoid universal absence claim.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "Empty filter result explicitly says no matching evidence and does not prove absence.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase1-verification.json",
+      "build_or_commit_identifier": "phase1-local-20261219",
+      "executed_at": "2026-12-19T09:18:03.653924+00:00",
+      "command": "tests/integration/test_ingestion.py::test_filters_same_observation_time_bounds_and_empty_results"
     },
     {
       "test_id": "E07",
@@ -815,12 +815,12 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/E08.json",
       "expected_behaviour": "Open correct frame/offset and timestamp.",
-      "actual_result": null,
+      "actual_result": "PARTIAL: Frame detail and UI evidence click work; alert-to-frame evidence cannot be tested because alerts are out of scope.",
       "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "evidence_artifact_reference": "docs/evidence/phase1-verification.json",
+      "build_or_commit_identifier": "phase1-local-20261219",
+      "executed_at": "2026-12-19T09:18:03.653924+00:00",
+      "command": "See actual_result; full expected behaviour remains unverified."
     },
     {
       "test_id": "F01",
@@ -915,12 +915,12 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/F05.json",
       "expected_behaviour": "Report degradation; bounded buffering or safe rejection, no silent loss.",
-      "actual_result": null,
+      "actual_result": "PARTIAL: SQLite write failure rolls back and surfaces an error; outage buffering/recovery expectations were not fully exercised.",
       "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "evidence_artifact_reference": "docs/evidence/phase1-verification.json",
+      "build_or_commit_identifier": "phase1-local-20261219",
+      "executed_at": "2026-12-19T09:18:03.653924+00:00",
+      "command": "See actual_result; full expected behaviour remains unverified."
     },
     {
       "test_id": "F06",
@@ -935,12 +935,12 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/F06.json",
       "expected_behaviour": "Resume committed checkpoint; no duplicate events.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "Interrupted replay resumed from committed checkpoint and completed all 181 frames without duplicate frame records.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase1-verification.json",
+      "build_or_commit_identifier": "phase1-local-20261219",
+      "executed_at": "2026-12-19T09:18:03.653924+00:00",
+      "command": "tests/integration/test_replay_api.py::test_unexpected_restart_marks_running_interrupted_then_explicit_resume"
     },
     {
       "test_id": "F07",
@@ -1164,12 +1164,12 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/H01.json",
       "expected_behaviour": "Correct indexing and events.",
-      "actual_result": null,
+      "actual_result": "PARTIAL: 10-frame indexing, observation, telemetry and UI evidence are verified; expected temporal events are not implemented.",
       "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "evidence_artifact_reference": "docs/evidence/phase1-verification.json",
+      "build_or_commit_identifier": "phase1-local-20261219",
+      "executed_at": "2026-12-19T09:18:03.653924+00:00",
+      "command": "See actual_result; full expected behaviour remains unverified."
     },
     {
       "test_id": "H02",
@@ -1184,12 +1184,12 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/H02.json",
       "expected_behaviour": "Stable processing; report latency/coverage.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "All 1,000 synthetic frames and observations persisted; actual throughput and p50/p95 ingestion latency recorded.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase1-benchmark.json",
+      "build_or_commit_identifier": "phase1-local-20261219",
+      "executed_at": "2026-12-19T09:18:03.653924+00:00",
+      "command": "scripts/benchmark_ingestion.py"
     },
     {
       "test_id": "H03",
@@ -1264,12 +1264,12 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/H06.json",
       "expected_behaviour": "Recover current committed state.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "Browser refresh restored latest committed session and frame evidence through the actual local HTTP app.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase1-verification.json",
+      "build_or_commit_identifier": "phase1-local-20261219",
+      "executed_at": "2026-12-19T09:18:03.653924+00:00",
+      "command": "frontend/tests/phase1-smoke.mjs"
     },
     {
       "test_id": "H07",
@@ -1284,12 +1284,12 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/H07.json",
       "expected_behaviour": "Reject safely with meaningful error; bounded resources.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "Oversized request received 413 with a structured error; malformed time query received 422.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase1-verification.json",
+      "build_or_commit_identifier": "phase1-local-20261219",
+      "executed_at": "2026-12-19T09:18:03.653924+00:00",
+      "command": "tests/integration/test_replay_api.py::test_actual_body_limit_and_invalid_query_errors"
     },
     {
       "test_id": "H08",
@@ -1886,12 +1886,12 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/BV11.json",
       "expected_behaviour": "Accept up to 1048576 bytes subject to schema; larger input rejected with 413.",
-      "actual_result": null,
+      "actual_result": "PARTIAL: Configured oversized byte requests were rejected with 413; exact 1,048,575/1,048,576/1,048,577 byte boundary was not exhaustively checked.",
       "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "evidence_artifact_reference": "docs/evidence/phase1-verification.json",
+      "build_or_commit_identifier": "phase1-local-20261219",
+      "executed_at": "2026-12-19T09:18:03.653924+00:00",
+      "command": "See actual_result; full expected behaviour remains unverified."
     },
     {
       "test_id": "BV12",
@@ -1962,12 +1962,12 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/BV15.json",
       "expected_behaviour": "Age at most 2 seconds eligible; older or future-only telemetry unknown.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "Prior telemetry ages 1.999s and 2.0s matched; 2.001s was stale; future-only telemetry was not associated.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase1-verification.json",
+      "build_or_commit_identifier": "phase1-local-20261219",
+      "executed_at": "2026-12-19T09:18:03.653924+00:00",
+      "command": "tests/integration/test_ingestion.py::test_BV15_A08_telemetry_tolerance; test_future_cross_session_and_late_telemetry_cannot_rewrite"
     },
     {
       "test_id": "BV16",

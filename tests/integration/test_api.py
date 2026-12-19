@@ -16,8 +16,10 @@ def test_health_reports_only_implemented_checks_and_logs_startup(caplog):
         assert body['version']=='0.1.0'
         assert body['scope']=='process_and_config'
         assert body['checks']=={'http_handler':'ok','configuration':'validated'}
-        assert {'persistence','llm','perception','temporal_reasoning'}.issubset(body['unimplemented'])
-        assert 'sessions' not in client.get('/openapi.json').json()['paths']
+        assert {'llm','real_video_perception','temporal_reasoning'}.issubset(body['unimplemented'])
+        assert 'persistence' not in body['unimplemented']
+        assert '/ask' not in client.get('/openapi.json').json()['paths']
+        assert '/sessions' in client.get('/openapi.json').json()['paths']
     startup=[json.loads(r.message) for r in caplog.records if r.message.startswith('{')]
     assert startup[0]['event']=='startup'
     assert startup[-1]['event']=='shutdown'
@@ -25,9 +27,10 @@ def test_health_reports_only_implemented_checks_and_logs_startup(caplog):
 
 def test_error_envelopes_and_unimplemented_endpoint():
     with TestClient(create_app(Settings(_env_file=None))) as client:
-        response=client.get('/sessions')
+        response=client.get('/ask')
         assert response.status_code==404
         assert response.json()['error']['code']=='http_404'
+        assert client.get('/sessions').json()['total']==0
         assert client.post('/health').status_code==405
 
 

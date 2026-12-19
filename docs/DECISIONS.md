@@ -22,3 +22,13 @@ All numeric limits below are configurable **project decisions**, not official as
 | ADR-16 | Pydantic settings load optional root .env explicitly; no credentials needed for Phase 0. No provider/model selected. Health reports process/config only. | Honest availability and reproducibility. | P0-FOUNDATION, P0-GROUNDING |
 
 Version sources checked during Phase 0: [Vite guide](https://vite.dev/guide/) states the supported Node baseline; [FastAPI package metadata](https://pypi.org/project/fastapi/) establishes Python compatibility. Actual pinned versions and compatibility evidence come from the installed packages, lockfiles and executed tests/build, not assumptions about latest versions. Optional video libraries, provider/model and hosting remain unselected; no heavy model/framework installed.
+
+## Phase 1 decisions (19 December 2026)
+
+| ID | Decision | Reason / consequence | Requirements |
+|---|---|---|---|
+| ADR-17 | Replay exposes explicit `realtime`, `accelerated`, and `deterministic` modes; deterministic is the default. Real-time and accelerated scheduling use monotonic deadlines, while all modes preserve source event timestamps and share one transaction/checkpoint path. | Interactive demonstrations retain natural timing; offline tests do not wait for simulated duration. | FR-1, P0-STORE, P0-RESILIENCE |
+| ADR-18 | Frame, observations, any newly supplied telemetry, receipt/counters, watermark and replay checkpoint commit atomically. Telemetry association is nearest prior, freshness-bounded and immutable after commit. | Prevent partial evidence/cursor advancement and retroactive reassociation. Later evidence needs a future explicit versioned reconciliation. | A01, A03, A05, A08, F06, BV15 |
+| ADR-19 | Simulation extraction accepts authored observations or a bounded full-clause grammar; unrecognized descriptions become unknown. It never emits detector confidence or executes instruction-like text. | A transparent Phase 1 adapter with no unverified CV capability. | FR-1, P0-GROUNDING |
+| ADR-20 | Monitor refresh polls at 1 second while replay runs and backs off to 5 seconds otherwise; startup restores the latest persisted session. | Show useful progress while limiting idle database/request load and recover after refresh. | BP-DASH, H06 |
+| ADR-21 | One replay worker may be active per local backend; additional session starts receive visible 429 backpressure until it finishes. | Match the single demo-worker architecture and bound SQLite contention on the local workstation. | P0-RESILIENCE, F07 |

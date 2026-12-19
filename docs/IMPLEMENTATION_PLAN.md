@@ -1,11 +1,11 @@
 # Phased implementation plan
 
-Phase 0 only is authorized. User-confirmed deadline: 20 December 2026, 12:00 IST; receipt email was not inspected. The blueprint's 48-hour/24-focused-hour schedule is a planning baseline, not a claim that that time remains. Preserve sleep/contingency; prioritize completion evidence over feature count.
+Phase 0 is complete. Phase 1 was approved on 19 December 2026 and is the only active implementation scope. User-confirmed deadline: 20 December 2026, 12:00 IST; receipt email was not inspected. The blueprint's 48-hour/24-focused-hour schedule is a planning baseline, not a claim that that time remains. Preserve sleep/contingency; prioritize completion evidence over feature count.
 
 | Phase / blueprint allocation | Work | Verification gate |
 |---|---|---|
-| 0 / 0–2h | Environment, private source review, contracts, fixtures/expectations, reproducible API/UI, local verification and hosting feasibility. | Foundation tests, real health HTTP, frontend build/connectivity, manifest coverage and private ignore. Hosting blocked per user. STOP for review. |
-| 1 / 2–5h | Simulator, frame index, telemetry, SQLite transactions and replay control. | Every valid fixture frame indexed once; time/object retrieval and restart pass. Requires explicit approval. |
+| 0 / 0–2h | Environment, private source review, contracts, fixtures/expectations, reproducible API/UI, local verification and hosting feasibility. | Complete; see `docs/PHASE0_REPORT.md` and preserved Phase 0 evidence. |
+| 1 / 2–5h | Simulator, frame index, telemetry, SQLite transactions, replay modes, recovery, Monitor UI and measured throughput. | Current evidence in `docs/PHASE1_REPORT.md`; local work is complete to the tested scope, with explicitly listed phase acceptance gaps. Stop for report; Phase 2 requires new approval. |
 | 2 / 5–8h | Temporal engine, policies, deduplicated alerts and monitor. | Normal/violation, supported duration, midnight, dedup and missing telemetry pass. |
 | 3 / 8–11h | Bounded tool agent, evidence validation, Ask and summary. | Actual tool traces, grounded output, unsupported-evidence rejection and outage fallback. |
 | 4 / 11–14h | Evidence views, Scenario Lab, coverage; real clip only if stable. | P0 + core agent gates stable before video complexity. |

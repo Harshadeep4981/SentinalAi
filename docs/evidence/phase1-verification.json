@@ -1,0 +1,74 @@
+{
+  "build_id": "phase1-local-20261219",
+  "started_at": "2026-12-19T09:39:17.278913+00:00",
+  "commands": [
+    {
+      "argv": [
+        "C:\\Users\\Sai Nikhila\\OneDrive\\Desktop\\SentinalAI\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "--junitxml=docs/evidence/phase1-pytest.xml"
+      ],
+      "cwd": "C:\\Users\\Sai Nikhila\\OneDrive\\Desktop\\SentinalAI",
+      "executed_at": "2026-12-19T09:39:58.353460+00:00",
+      "exit_code": 0,
+      "stdout": "........................................................................ [ 78%]\n....................                                                     [100%]\n============================== warnings summary ===============================\n.venv\\Lib\\site-packages\\fastapi\\testclient.py:1\n  C:\\Users\\Sai Nikhila\\OneDrive\\Desktop\\SentinalAI\\.venv\\Lib\\site-packages\\fastapi\\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n92 passed, 1 warning in 39.84s\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Program Files\\nodejs\\npm.cmd",
+        "--prefix",
+        "frontend",
+        "run",
+        "typecheck"
+      ],
+      "cwd": "C:\\Users\\Sai Nikhila\\OneDrive\\Desktop\\SentinalAI",
+      "executed_at": "2026-12-19T09:40:00.316250+00:00",
+      "exit_code": 0,
+      "stdout": "\n> sentinel-ai-shell@0.1.0 typecheck\n> tsc --noEmit\n\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Program Files\\nodejs\\npm.cmd",
+        "--prefix",
+        "frontend",
+        "test"
+      ],
+      "cwd": "C:\\Users\\Sai Nikhila\\OneDrive\\Desktop\\SentinalAI",
+      "executed_at": "2026-12-19T09:40:01.333570+00:00",
+      "exit_code": 0,
+      "stdout": "\n> sentinel-ai-shell@0.1.0 test\n> node --test tests/*.test.mjs\n\n\u2714 health parser rejects success-looking but incomplete or foreign payloads (2.615ms)\n\u2714 health parser preserves explicit implemented scope and unknown capabilities (1.2083ms)\n\u2139 tests 2\n\u2139 suites 0\n\u2139 pass 2\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 242.3079\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Program Files\\nodejs\\npm.cmd",
+        "--prefix",
+        "frontend",
+        "run",
+        "build"
+      ],
+      "cwd": "C:\\Users\\Sai Nikhila\\OneDrive\\Desktop\\SentinalAI",
+      "executed_at": "2026-12-19T09:40:03.624026+00:00",
+      "exit_code": 0,
+      "stdout": "\n> sentinel-ai-shell@0.1.0 build\n> tsc --noEmit && vite build\n\nvite v8.4.4 building client environment for production...\ntransforming...\n\u2713 16 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   0.43 kB \u2502 gzip:  0.29 kB\ndist/assets/index-CtCsFQ1C.css    2.62 kB \u2502 gzip:  1.10 kB\ndist/assets/index-B783wAw6.js   227.89 kB \u2502 gzip: 71.27 kB\n\n\u2713 built in 297ms\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Program Files\\nodejs\\node.EXE",
+        "frontend/tests/phase1-smoke.mjs"
+      ],
+      "cwd": "C:\\Users\\Sai Nikhila\\OneDrive\\Desktop\\SentinalAI",
+      "executed_at": "2026-12-19T09:40:20.302743+00:00",
+      "exit_code": 0,
+      "stdout": "{\n  \"date\": \"2026-12-19T09:40:19.874Z\",\n  \"status\": \"PASS\",\n  \"browser\": \"159.0.4402.55\",\n  \"checks\": [\n    \"real HTTP health and API\",\n    \"browser created deterministic replay\",\n    \"10 frames and observations persisted\",\n    \"browser refresh recovered committed session\",\n    \"selected evidence remains stable across polling\",\n    \"frame evidence and telemetry displayed\",\n    \"no page errors\"\n  ],\n  \"persistent_frames\": 10,\n  \"observation_count\": 10,\n  \"example_evidence\": {\n    \"analysis_status\": \"analysed\",\n    \"description\": \"A person is visible at the gate.\",\n    \"event_time\": \"2026-12-18T04:30:00.000000+00:00\",\n    \"evidence_path\": null,\n    \"frame_id\": \"f0000\",\n    \"ingested_at\": \"2026-12-19T09:40:09.721135+00:00\",\n    \"late\": false,\n    \"session_id\": \"7f9b424f7c8c4c28a44633e0603a9b5e\",\n    \"source_mode\": \"simulation\",\n    \"source_offset_seconds\": 0,\n    \"timestamp_basis\": \"virtual\",\n    \"ordering_status\": \"on_time\",\n    \"ordering_released\": true,\n    \"telemetry_status\": \"matched\",\n    \"telemetry_age_seconds\": 0,\n    \"association_policy\": \"nearest_prior_at_commit; immutable\",\n    \"telemetry\": {\n      \"altitude_agl_m\": 15,\n      \"event_time\": \"2026-12-18T04:30:00.000000+00:00\",\n      \"freshness\": \"fresh\",\n      \"ingested_at\": \"2026-12-19T09:40:09.721135+00:00\",\n      \"latitude\": 18.52,\n      \"longitude\": 73.85,\n      \"session_id\": \"7f9b424f7c8c4c28a44633e0603a9b5e\",\n      \"simulated\": true,\n      \"telemetry_id\": \"t0000\"\n    },\n    \"observations\": [\n      {\n        \"activity\": null,\n        \"bbox\": null,\n        \"colour\": null,\n        \"confidence\": null,\n        \"description\": \"A person is visible at the gate.\",\n        \"extraction_method\": \"source_annotation\",\n        \"frame_id\": \"f0000\",\n        \"knowledge\": \"observed\",\n        \"model_id\": null,\n        \"object_class\": \"person\",\n        \"observation_id\": \"o0000\",\n        \"provenance\": \"simulation\",\n        \"session_id\": \"7f9b424f7c8c4c28a44633e0603a9b5e\",\n        \"source_attributes\": {},\n        \"track_id\": \"person-1\",\n        \"track_provenance\": \"source_hint\",\n        \"zone_id\": \"gate\",\n        \"zone_relation\": \"inside\"\n      }\n    ]\n  }\n}\n",
+      "stderr": ""
+    }
+  ],
+  "finished_at": "2026-12-19T09:40:20.302743+00:00",
+  "status": "PASS"
+}

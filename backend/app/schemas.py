@@ -23,7 +23,7 @@ class MonitoringSession(Scoped):
     source_mode: Mode
     property_timezone: str
     created_at: AwareDatetime
-    state: Literal["created", "running", "paused", "completed", "failed"] = "created"
+    state: Literal["created", "running", "paused", "completed", "interrupted", "failed"] = "created"
     schema_version: Literal["1"] = "1"
 
     @field_validator("property_timezone")
@@ -89,7 +89,7 @@ class ObjectObservation(Scoped):
     observation_id: Identifier
     frame_id: Identifier
     track_id: Identifier | None = None
-    object_class: Literal["person", "vehicle", "truck", "unknown"]
+    object_class: Literal["person", "car", "vehicle", "truck", "unknown"]
     confidence: Confidence | None = None
     bbox: BoundingBox | None = None
     description: str | None = Field(default=None, max_length=4096)
@@ -98,6 +98,11 @@ class ObjectObservation(Scoped):
     provenance: Literal["simulation", "detector", "human_annotation"]
     knowledge: Literal["observed", "inferred"] = "observed"
     model_id: str | None = Field(default=None, max_length=128)
+    colour: str | None = Field(default=None, max_length=40)
+    activity: str | None = Field(default=None, max_length=128)
+    source_attributes: dict[Annotated[str, Field(max_length=40)], Annotated[str, Field(max_length=128)]] = Field(default_factory=dict, max_length=16)
+    track_provenance: Literal["source_hint"] | None = None
+    extraction_method: Literal["source_annotation", "text_grammar_v1"] = "source_annotation"
 
     @model_validator(mode="after")
     def provenance_semantics(self):
@@ -264,4 +269,32 @@ class HealthResponse(Contract):
     scope: Literal["process_and_config"] = "process_and_config"
     checks: dict[str, str] = Field(default_factory=lambda: {"http_handler": "ok", "configuration": "validated"})
     unimplemented: list[str] = Field(default_factory=lambda: [
-        "ingestion", "perception", "persistence", "temporal_reasoning", "policies", "alerts", "llm"])
+        "real_video_perception", "temporal_reasoning", "policies", "alerts", "llm"])
+
+
+class SessionCreate(Contract):
+    scenario_id: Identifier
+    replay_speed: float = Field(default=60, ge=1, le=1000)
+    execution_mode: Literal["realtime", "accelerated", "deterministic"] = "deterministic"
+
+
+class IngestionRecord(Contract):
+    frame: SourceFrame
+    telemetry: list[TelemetrySample] = Field(default_factory=list, max_length=1000)
+    observations: list[ObjectObservation] | None = Field(default=None, max_length=64)
+
+
+class IngestionBatch(Contract):
+    records: list[IngestionRecord] = Field(max_length=1000)
+
+
+class GapInput(Contract):
+    start: AwareDatetime
+    end: AwareDatetime
+    reason: str = Field(default="missing_frame", min_length=1, max_length=128)
+
+    @model_validator(mode="after")
+    def ordered_gap(self):
+        if self.end < self.start:
+            raise ValueError("Gap end precedes start")
+        return self
