@@ -61,6 +61,8 @@ try{
   await page.getByLabel('Question').fill('Where was the person last seen?');
   await page.getByRole('button',{name:'Send question'}).click();
   await page.getByText(/The latest person observation/).waitFor({timeout:10000});
+  await page.getByRole('button',{name:/Inspect f/}).first().click();
+  await page.getByRole('region',{name:'Selected evidence frame'}).waitFor();
   await page.getByLabel('Question').fill('When did it leave?');
   await page.getByRole('button',{name:'Send question'}).click();
   await page.getByText(/No exit is established/).waitFor({timeout:10000});

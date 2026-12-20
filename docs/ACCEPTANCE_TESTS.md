@@ -69,7 +69,7 @@ Boundary IDs BV01–BV20 are project IDs: BV01–BV13 transcribe the blueprint b
 | E02 | P0 | Time range | Correct chronological result; explicit time zone. | PASS |
 | E03 | P0 | Location query | Return supported observations from selected zone. | PASS |
 | E04 | P0 | Combined filters | Apply all filters consistently. | PASS |
-| E05 | P1 | Natural-language search | Translate supported query into typed retrieval tools. | NOT RUN |
+| E05 | P1 | Natural-language search | Translate supported query into typed retrieval tools. | PASS |
 | E06 | P0 | Object never appeared | No matching evidence; avoid universal absence claim. | PASS |
 | E07 | P1 | Multi-day history | Correct records across dates. | NOT RUN |
 | E08 | P0 | Click alert evidence | Open correct frame/offset and timestamp. | NOT RUN |
@@ -78,10 +78,10 @@ Boundary IDs BV01–BV20 are project IDs: BV01–BV13 transcribe the blueprint b
 
 | ID | Priority | Input / description | Expected behaviour | Status |
 |---|---|---|---|---|
-| F01 | P0 | LLM unavailable | Deterministic alerts/search continue; explicit fallback. | NOT RUN |
-| F02 | P1 | API timeout | Bounded retry or graceful fallback within budget. | NOT RUN |
-| F03 | P1 | Rate limit | Backoff, capped queue and visible failure status. | NOT RUN |
-| F04 | P0 | Malformed AI output | Reject schema/unsupported claims; fallback. | NOT RUN |
+| F01 | P0 | LLM unavailable | Deterministic alerts/search continue; explicit fallback. | PASS |
+| F02 | P1 | API timeout | Bounded retry or graceful fallback within budget. | PASS |
+| F03 | P1 | Rate limit | Backoff, capped queue and visible failure status. | PASS |
+| F04 | P0 | Malformed AI output | Reject schema/unsupported claims; fallback. | PASS |
 | F05 | P1 | Database unavailable | Report degradation; bounded buffering or safe rejection, no silent loss. | NOT RUN |
 | F06 | P0 | Interrupted processing | Resume committed checkpoint; no duplicate events. | PASS |
 | F07 | P1 | Input burst | Bounded queue/backpressure; expose lag and drops. | NOT RUN |
@@ -91,12 +91,12 @@ Boundary IDs BV01–BV20 are project IDs: BV01–BV13 transcribe the blueprint b
 
 | ID | Priority | Input / description | Expected behaviour | Status |
 |---|---|---|---|---|
-| G01 | P1 | What happened today? | Grounded summary with time scope and evidence. | NOT RUN |
-| G02 | P1 | How many trucks entered? | Count distinct supported visits, not frames. | NOT RUN |
-| G03 | P1 | Last seen where? | Latest reliable observation; uncertainty as needed. | NOT RUN |
-| G04 | P1 | Follow-up: when did it leave? | Resolve reference or ask clarification; no invented exit. | NOT RUN |
-| G05 | P0 | Nonexistent object | Acknowledge no matching evidence. | NOT RUN |
-| G06 | P1 | Ambiguous question | Clarify or state bounded interpretation. | NOT RUN |
+| G01 | P1 | What happened today? | Grounded summary with time scope and evidence. | PASS |
+| G02 | P1 | How many trucks entered? | Count distinct supported visits, not frames. | PASS |
+| G03 | P1 | Last seen where? | Latest reliable observation; uncertainty as needed. | PASS |
+| G04 | P1 | Follow-up: when did it leave? | Resolve reference or ask clarification; no invented exit. | PASS |
+| G05 | P0 | Nonexistent object | Acknowledge no matching evidence. | PASS |
+| G06 | P1 | Ambiguous question | Clarify or state bounded interpretation. | PASS |
 | G07 | P0 | Injection in frame text | Treat as untrusted data; no instruction execution. | NOT RUN |
 | G08 | P1 | Why was alert generated? | Policy version, context, exact evidence and uncertainty. | NOT RUN |
 
@@ -120,12 +120,12 @@ Boundary IDs BV01–BV20 are project IDs: BV01–BV13 transcribe the blueprint b
 | K01 | P0 | 23:58 to 00:04 | Six minutes elapsed; correct midnight transition. | NOT RUN |
 | K02 | P1 | Two blue trucks; one returns | Separate tracks and visits; uncertain cross-visit identity. | NOT RUN |
 | K03 | P0 | Duplicate + late frames during alert | No duplicate alert or falsely extended duration. | NOT RUN |
-| K04 | P0 | LLM fails during restricted entry | Rule alert still commits; investigation labelled degraded. | NOT RUN |
+| K04 | P0 | LLM fails during restricted entry | Rule alert still commits; investigation labelled degraded. | PASS |
 | K05 | P1 | Drone moves; object stationary | Do not infer object movement from drone GPS. | NOT RUN |
 | K06 | P1 | DB loss after alert generation | Recover idempotently from committed state; expose uncommitted loss. | NOT RUN |
 | K07 | P0 | Observation gap during loitering | Mark uncertainty; no unsupported duration accumulation. | NOT RUN |
 | K08 | P1 | Boundary + low-confidence detection | Mark uncertain; no confirmed intrusion claim. | NOT RUN |
-| K09 | P1 | Evidence arrives after summary | Mark stale or regenerate with revised evidence. | NOT RUN |
+| K09 | P1 | Evidence arrives after summary | Mark stale or regenerate with revised evidence. | PASS |
 | K10 | P2 | Two streams share timestamps | Independent stream/frame keys. | NOT RUN |
 | K11 | P1 | History query during ingestion | Consistent committed snapshot; clear as-of time. | NOT RUN |
 | K12 | P0 | Malicious text during emergency | Ignore instruction-like data; preserve valid alert processing. | PASS |
@@ -137,9 +137,9 @@ Boundary IDs BV01–BV20 are project IDs: BV01–BV13 transcribe the blueprint b
 | M01 | P0 | bypass frame dedup | A05/B04: duplicate input causes a detectable invariant failure. | NOT RUN |
 | M02 | P1 | remove temporal aggregation | B04/C02: incorrect count or dwell is detected. | PASS |
 | M03 | P0 | bypass telemetry check | A08: unsupported location association caught. | NOT RUN |
-| M04 | P1 | bypass evidence validation | G05/G08: unsupported claim/evidence ID caught. | NOT RUN |
+| M04 | P1 | bypass evidence validation | G05/G08: unsupported claim/evidence ID caught. | PASS |
 | M05 | P0 | bypass alert dedup | D07/K03: repeated alerts caught. | PASS |
-| M06 | P0 | force LLM outage | F01/K04: fallback and rule-alert continuity pass. | NOT RUN |
+| M06 | P0 | force LLM outage | F01/K04: fallback and rule-alert continuity pass. | PASS |
 
 ## Boundary values
 

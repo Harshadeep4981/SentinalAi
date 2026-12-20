@@ -17,6 +17,8 @@ from backend.app.config import Settings
 from backend.app.ingestion.scenarios import bind_record,load_scenario
 from backend.app.schemas import IngestionRecord,ObjectObservation,SourceFrame
 from backend.app.store import Store
+from backend.app.agent.contracts import ProviderTurn,ToolCall
+from backend.app.agent.runner import InvestigationRunner
 
 
 def _measure(name,records,track_count=1):
@@ -86,6 +88,65 @@ def _synthetic(size,tracks=5):
     return generate
 
 
+class _ToolSelectionDouble:
+    """Local scripted provider for measuring orchestration; not a model or model-latency proxy."""
+    provider_id='phase3_benchmark_test_double'
+    def __init__(self): self.calls=0
+    def request(self,messages,tools,timeout_seconds):
+        self.calls+=1
+        if self.calls%2==1:
+            seed=json.loads(messages[-1]['content'])
+            return ProviderTurn(tool_calls=[ToolCall(call_id='bench-tool',name='get_alert',
+                arguments_json=json.dumps({'alert_id':seed['alert']['alert_id']}))])
+        returned=json.loads(messages[-1]['content'])
+        if returned.get('error'):
+            raise RuntimeError(f"benchmark tool call failed: {returned['error']}")
+        if 'evidence' not in returned:
+            raise RuntimeError(f"benchmark tool response keys: {sorted(returned)}")
+        event=returned['event'];alert=returned['alert'];evidence=returned['evidence'][0]
+        return ProviderTurn(final_json=json.dumps({'facts':[
+            {'fact_type':'object_class','value':event['object_class'],'evidence_ids':[evidence['observation_id']]},
+            {'fact_type':'policy_id','value':alert['policy_id'],'evidence_ids':[evidence['observation_id']]}],
+            'recommendation':'human_review','target_id':event['event_id']}))
+
+
+def _phase3_agent_measurement(repetitions=30):
+    with tempfile.TemporaryDirectory(prefix='sentinel-phase3-agent-bench-') as folder:
+        path=Path(folder)/'agent.sqlite3';settings=Settings(_env_file=None,database_path=path)
+        store=Store(settings);session=store.create(load_scenario('midnight_gate'));sid=session['session_id']
+        for record in _fixture('midnight_gate')(sid): store.ingest(sid,record)
+        store.flush(sid);job_id=store.list_investigations(sid,limit=1)['items'][0]['job_id']
+        job=store.investigation_job(sid,job_id)
+        fallback_runner=InvestigationRunner(store,settings,None)
+        fallback_ms=[]
+        for _ in range(repetitions):
+            started=perf_counter();outcome=fallback_runner.run(job)
+            assert outcome.state=='degraded' and outcome.origin=='deterministic_fallback'
+            fallback_ms.append((perf_counter()-started)*1000)
+        configured=Settings(_env_file=None,database_path=path,agent_provider='openai_compatible',
+            agent_model_id='benchmark-double',agent_base_url='https://example.invalid/v1',agent_api_key='benchmark-only')
+        provider=_ToolSelectionDouble();runner=InvestigationRunner(store,configured,provider)
+        model_ms=[]
+        for _ in range(repetitions):
+            started=perf_counter();outcome=runner.run(job)
+            assert outcome.state=='completed' and outcome.origin=='llm'
+            model_ms.append((perf_counter()-started)*1000)
+        with store.connection() as conn:
+            trace=conn.execute("SELECT latency_ms FROM agent_traces WHERE kind='tool_execution' AND name='get_alert' ORDER BY sequence DESC LIMIT ?",(repetitions,)).fetchall()
+        tool_ms=[row['latency_ms'] for row in trace]
+        percentile=lambda values,p:statistics.quantiles(values,n=100,method='inclusive')[min(99,max(0,int(p*100)-1))]
+        return {'workload':'one alert, repeated isolated runner executions','source_frames':181,'temporal_events':1,'alerts':1,
+            'samples_each':repetitions,'test_double':{'provider_id':provider.provider_id,'requests_per_sample':2,
+                'tool_calls_per_sample':1,'successful_samples':len(model_ms),'runner_validated_result_ms_p50':round(statistics.median(model_ms),4),
+                'runner_validated_result_ms_p95':round(percentile(model_ms,.95),4),'model_latency_ms':None,'token_usage':None,
+                'note':'Scripted local provider drives the real bounded runner, tool registry, SQLite retrieval and grounding validator; not live inference.'},
+            'tool_retrieval':{'tool':'get_alert','successful_samples':len(tool_ms),'latency_ms_p50':round(statistics.median(tool_ms),4),
+                'latency_ms_p95':round(percentile(tool_ms,.95),4)},
+            'deterministic_fallback':{'provider_requests':0,'tool_calls':0,'successful_samples':len(fallback_ms),
+                'runner_validated_result_ms_p50':round(statistics.median(fallback_ms),4),'runner_validated_result_ms_p95':round(percentile(fallback_ms,.95),4),
+                'result_persistence_included':False}}
+
+
 def main():
     results=[]
     # Repeated small and full midnight runs expose variability without repeatedly stressing the 1k path.
@@ -97,7 +158,7 @@ def main():
     report={'build_id':'phase3-local-20261220','measured_at':datetime.now(ZoneInfo('UTC')).isoformat(),
         'platform':platform.platform(),'python':platform.python_version(),'logical_processors':os.cpu_count(),
         'conditions':'One local Windows process; fresh temporary SQLite DB per repetition; WAL and synchronous FULL; direct validated frame ingestion; temporal writes in the same SQLite transaction; two-second event-time reorder buffer flushed at end; simulation only. tracemalloc peak measures Python allocations, not native SQLite or whole-process RSS.',
-        'results':results}
+        'results':results,'agent_measurement':_phase3_agent_measurement()}
     target=ROOT/'docs'/'evidence'/'phase3-benchmark.json'
     target.write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
     print(json.dumps(report,indent=2))

@@ -1,5 +1,5 @@
 {
-  "measured_at": "2026-12-19T21:45:41.157Z",
+  "measured_at": "2026-12-20T01:12:35.276Z",
   "build_id": "phase3-browser-smoke",
   "status": "PASS",
   "browser": "159.0.4402.72",
@@ -18,15 +18,15 @@
     "backend restart preserved alerts, evidence and conversation history",
     "narrow viewport workspace rendered"
   ],
-  "session_id": "62c71c9784904ad2a4a9544e788f847a",
-  "alert_id": "88b3577542ea456b9151f7688613d136",
+  "session_id": "ff4364b842c241deb7f8085726327638",
+  "alert_id": "963849815e944e588fa007768105798d",
   "persisted_frame_count": 181,
   "persisted_observation_count": 181,
   "persisted_event_count": 1,
   "persisted_alert_count": 1,
   "evidence_total": 181,
-  "progress_http_sample_count": 8,
-  "progress_http_ms_p50": 10.28,
-  "progress_http_ms_p95": 33.123,
+  "progress_http_sample_count": 7,
+  "progress_http_ms_p50": 13.623,
+  "progress_http_ms_p95": 34.578,
   "page_errors": []
 }

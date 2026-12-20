@@ -1,6 +1,6 @@
 # Architecture and implemented contracts
 
-Sentinel AI is a Python/FastAPI modular monolith with SQLite WAL, one bounded replay worker, and a React/TypeScript/Vite client with bounded polling. Phase 1 persists source frames, telemetry, and observations. Phase 2 adds source-hint-scoped anonymous tracks, transactional temporal memory, deterministic policies, deduplicated alerts, retrieval APIs, and a functional Incident Center. The simulation is not computer vision. The LLM investigation agent and conversational Ask are Phase 3 and are not implemented.
+Sentinel AI is a Python/FastAPI modular monolith with SQLite WAL, one bounded replay worker, one bounded investigation worker, and a React/TypeScript/Vite client with bounded polling. Phase 1 persists source frames, telemetry, and observations. Phase 2 adds source-hint-scoped anonymous tracks, transactional temporal memory, deterministic policies, deduplicated alerts, retrieval APIs, and a functional Incident Center. Phase 3 adds a configurable OpenAI-compatible provider, bounded read-only tools, validated/persisted investigation results and traces, deterministic outage answers, and contextual Ask. Without credentials, no live model call is made. The simulation is not computer vision.
 
 ```mermaid
 flowchart TD
@@ -44,6 +44,6 @@ The Monitor shows actual persisted progress, tracks, visit/event summaries, and 
 
 Local development uses Vite's loopback proxy. No public host or persistent hosted disk is configured or authorized. The health endpoint reports only HTTP/config checks; it does not claim the database, computer vision, or LLM provider is healthy.
 
-## Phase 3 boundary
+## Agent boundary (Phase 3)
 
-The future investigation agent may use read-only scoped search/event/frame/telemetry/policy tools, at most six calls and 30 seconds. It must validate evidence references and recompute numeric claims. Retrieved text remains untrusted data. No agent, provider call, natural-language inference, safety diagnosis, drone command, or biometric identity is part of Phase 2.
+The agent uses allowlisted, typed, server-session-scoped read-only search/event/frame/telemetry/policy/history/statistics tools, at most six executed calls and a 30-second monotonic budget. It validates evidence references and recomputes numeric claims before persistence. Retrieved text remains untrusted data. Provider access is server-side and optional; fallback is explicitly labelled. No safety diagnosis, drone command, or biometric identity is implemented. Public hosting remains blocked; Phase 4 is outside this authorization.

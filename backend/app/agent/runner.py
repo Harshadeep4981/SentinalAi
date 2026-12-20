@@ -44,10 +44,11 @@ class InvestigationRunner:
 
     def run(self,job):
         sid=job['session_id'];jid=job['job_id'];kind=job['kind'];started=monotonic()
-        fallback=self._fallback(job,'provider_unconfigured')
         if not self.settings.agent_provider_configured:
+            fallback=self._fallback(job,'provider_unconfigured')
             self.store.add_agent_trace(jid,'provider_status','provider_configuration',{},'Live model provider is not configured.','error',0,{},'provider_unconfigured')
             return RunOutcome('degraded',fallback,'deterministic_fallback',assistant_text=fallback.get('answer'),context_update=fallback.get('context_update'))
+        usage=None
         try:
             draft,tool_results,usage=self._model_run(job,started)
             grounded=validate_draft(self.store,sid,job,draft,tool_results)
@@ -89,7 +90,7 @@ class InvestigationRunner:
             fallback=self._fallback(job,code)
             self.store.add_agent_trace(jid,'validation' if not isinstance(exc,ProviderError) else 'model_request','grounding_or_provider',{},
                 'Deterministic fallback returned after bounded validation/provider failure.','error',(monotonic()-started)*1000,{},code)
-            return RunOutcome('degraded',fallback,'deterministic_fallback',assistant_text=fallback.get('answer'),context_update=fallback.get('context_update'))
+            return RunOutcome('degraded',fallback,'deterministic_fallback',assistant_text=fallback.get('answer'),context_update=fallback.get('context_update'),usage=usage)
 
     def _fallback(self,job,error_code):
         sid=job['session_id'];jid=job['job_id'];kind=job['kind']

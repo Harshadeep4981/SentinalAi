@@ -1,5 +1,7 @@
 """Evidence-derived deterministic answers used for outage fallback and validated rendering."""
 import re
+from datetime import datetime,timedelta,time
+from zoneinfo import ZoneInfo
 
 
 OBJECTS=('person','truck','vehicle','car')
@@ -42,10 +44,40 @@ def session_summary(store,sid):
         'last_track_id':latest['track_id'] if latest else None,'object_class':latest['object_class'] if latest else None}}
 
 
+def daily_session_summary(store,sid):
+    """Scope 'today' to the latest committed source-frame date in the session property timezone."""
+    totals=store.session_summary_counts(sid);all_frames=store.frames(sid,limit=1)
+    if not all_frames['total']:
+        return {'answer_type':'session_summary','answer':'No source frames are indexed in this session, so no activity summary is available. This does not establish that no activity occurred.','facts':[],
+            'evidence':[],'uncertainties':['session_has_no_indexed_frames'],'missing_information':['Indexed source frames.'],
+            'recommendation':'None.','as_of':totals['as_of'],'scope':{'session_id':sid,'status':'empty'}}
+    latest=store.frames(sid,limit=1,offset=all_frames['total']-1)['items'][0]
+    zone=ZoneInfo(totals['property_timezone']);local_date=datetime.fromisoformat(latest['event_time']).astimezone(zone).date()
+    start=datetime.combine(local_date,time.min,zone);end=datetime.combine(local_date+timedelta(days=1),time.min,zone)
+    frames=store.frames(sid,start=start,end=end,limit=1)
+    events=store.events(sid,limit=1,start=start,end=end)
+    alerts=store.alerts(sid,limit=1,start=start,end=end)
+    latest_event=store.events(sid,limit=1,offset=events['total']-1,start=start,end=end)['items'][0] if events['total'] else None
+    date_label=local_date.isoformat()
+    message=(f"For {date_label} ({totals['property_timezone']}), this session indexed {frames['total']} source frames, "
+        f"recorded {events['total']} supported visits and {alerts['total']} deterministic alerts")
+    evidence=[]
+    if latest_event:
+        message+=f"; the latest visit was {latest_event['object_class']} at {latest_event['zone_id'] or 'an unknown zone'}, last supported at {latest_event['last_supported_at']}"
+        evidence=_evidence(store,sid,latest_event['event_id'])
+    message+='.'
+    return {'answer_type':'session_summary','answer':message,'facts':[f"{frames['total']} source frames on {date_label}",
+        f"{events['total']} supported visits",f"{alerts['total']} deterministic alerts"],
+        'evidence':evidence,'uncertainties':[] if totals['state']=='completed' else ['session_processing_incomplete'],
+        'missing_information':[],'recommendation':'Human review remains required for security escalation.',
+        'as_of':totals['as_of'],'scope':{'session_id':sid,'property_local_date':date_label,'property_timezone':totals['property_timezone'],
+            'date_basis':'latest_committed_source_frame'},'source_mode':totals['source_mode']}
+
+
 def answer_question(store,sid,question,context=None,selection=None):
     context=context or {}; lower=question.lower().strip(); object_class=_object_class(lower)
     if any(word in lower for word in ('summar','what happened','overview','recap')):
-        return session_summary(store,sid)
+        return daily_session_summary(store,sid) if 'today' in lower else session_summary(store,sid)
     if any(word in lower for word in ('unauthorized','trespass','entry established')) or (re.search(r'\bdid\b.*\benter\b',lower) is not None):
         return {'answer_type':'departure_status','answer':'Current records support observed presence only. They do not establish a boundary crossing, authorization status, or unauthorized entry.',
             'facts':['No observed restricted-boundary crossing is recorded by this application.'],'evidence':[],

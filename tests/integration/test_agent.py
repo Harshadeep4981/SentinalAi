@@ -1,7 +1,8 @@
 """Phase 3 durable investigation and conversation contracts."""
 import json
+import re
 import time
-from datetime import timedelta
+from datetime import datetime,timedelta,timezone
 
 from fastapi.testclient import TestClient
 
@@ -10,6 +11,7 @@ from backend.app.agent.provider import ProviderError,ProviderStatus
 from backend.app.config import Settings
 from backend.app.main import create_app
 from backend.app.ingestion.scenarios import bind_record,load_scenario
+from backend.app.schemas import IngestionRecord,ObjectObservation,SourceFrame
 
 
 class AlertToolTestDouble:
@@ -30,7 +32,7 @@ class AlertToolTestDouble:
         alert = result['alert']; event = result['event']; evidence = result['evidence'][0]
         return ProviderTurn(final_json=json.dumps({'facts':[
             {'fact_type':'object_class','value':event['object_class'],'evidence_ids':[evidence['observation_id']]},
-            {'fact_type':'policy_id','value':alert['policy_id'],'evidence_ids':[alert['alert_id']]}],
+            {'fact_type':'policy_id','value':alert['policy_id'],'evidence_ids':[evidence['observation_id']]}],
             'recommendation':'human_review','target_id':event['event_id']}))
 
 
@@ -50,6 +52,46 @@ class OutageProvider:
     provider_id='labelled_outage_test_double'
     def status(self):return ProviderStatus(self.provider_id,True,'outage-script','test_double_only')
     def request(self,messages,tools,timeout_seconds):raise ProviderError('provider_unavailable',False)
+
+
+class RetryableFailureProvider:
+    provider_id='labelled_retry_test_double'
+    def __init__(self,code):self.code=code;self.calls=0
+    def status(self):return ProviderStatus(self.provider_id,True,'retry-script','test_double_only')
+    def request(self,messages,tools,timeout_seconds):
+        self.calls+=1;raise ProviderError(self.code,True)
+
+
+class MalformedOutputProvider:
+    provider_id='labelled_malformed_test_double'
+    def status(self):return ProviderStatus(self.provider_id,True,'malformed-script','test_double_only')
+    def request(self,messages,tools,timeout_seconds):return ProviderTurn(final_json='{"facts":')
+
+
+class ToolLimitProvider:
+    provider_id='labelled_tool_limit_test_double'
+    def __init__(self):self.calls=0
+    def status(self):return ProviderStatus(self.provider_id,True,'tool-limit-script','test_double_only')
+    def request(self,messages,tools,timeout_seconds):
+        self.calls+=1;count=6 if self.calls==1 else 1
+        return ProviderTurn(tool_calls=[ToolCall(call_id=f'call-{self.calls}-{i}',name='unlisted_tool',arguments_json=json.dumps({'index':i})) for i in range(count)])
+
+
+class GroundedQuestionProvider:
+    """Scripted provider that selects a scoped track-history tool for a last-seen question."""
+    provider_id='grounded_question_test_double'
+    def __init__(self,store,sid):
+        self.track_id=store.tracks_for_class(sid,'person',limit=1)['items'][0]['track_id'];self.calls=0
+    def status(self):return ProviderStatus(self.provider_id,True,'question-script','test_double_only')
+    def request(self,messages,tools,timeout_seconds):
+        self.calls+=1
+        if self.calls==1:
+            return ProviderTurn(tool_calls=[ToolCall(call_id='history-1',name='get_object_history',
+                arguments_json=json.dumps({'track_id':self.track_id}))])
+        history=json.loads(messages[-1]['content']);evidence=history['evidence'][0];event=history['events'][0]
+        return ProviderTurn(final_json=json.dumps({'answer_type':'last_observation','target_id':event['event_id'],
+            'facts':[{'fact_type':'object_class','value':'person','evidence_ids':[evidence['observation_id']]}],
+            'recommendation':'human_review'}))
 
 
 def wait_until(call, predicate, seconds=15):
@@ -94,6 +136,26 @@ def test_committed_alert_queues_one_investigation_and_test_double_executes_scope
         assert double.calls==2
         assert client.get(f'/sessions/{sid}/investigations').json()['total']==2
         assert client.get(f'/sessions/{sid}/alerts').json()['items'][0]['alert_id']==alert['alert_id']
+
+
+def test_grounded_model_question_selects_history_tool_and_returns_linked_evidence(tmp_path):
+    settings=Settings(_env_file=None,database_path=tmp_path/'grounded-question.sqlite3',agent_provider='openai_compatible',
+        agent_model_id='test-script',agent_base_url='https://model.example/v1',agent_api_key='test-only')
+    with TestClient(create_app(settings)) as client:
+        sid=start_midnight(client);provider=GroundedQuestionProvider(client.app.state.store,sid)
+        client.app.state.agents.shutdown()
+        conversation=client.post(f'/sessions/{sid}/conversations').json()['conversation_id']
+        queued=client.post(f'/sessions/{sid}/conversations/{conversation}/messages',
+            json={'question':'Where was the person last seen?'})
+        assert queued.status_code==202
+        from backend.app.agent.runner import InvestigationRunner
+        job=client.app.state.store.investigation_job(sid,queued.json()['job_id'])
+        outcome=InvestigationRunner(client.app.state.store,settings,provider).run(job)
+        assert outcome.state=='completed' and outcome.origin=='llm'
+        assert provider.calls==2 and 'The latest person observation' in outcome.result['answer']
+        assert outcome.result['evidence'] and outcome.result['evidence'][0]['observation_id']
+        assert any(row['kind']=='tool_execution' and row['name']=='get_object_history' and row['status']=='success'
+            for row in client.app.state.store.investigation_job(sid,job['job_id'])['trace'])
 
 
 def test_unconfigured_provider_falls_back_and_persists_contextual_conversation(tmp_path):
@@ -189,8 +251,8 @@ def test_G02_G05_G06_counts_visits_abstains_on_empty_evidence_and_clarifies(tmp_
         p=wait_until(lambda:client.get(f'/sessions/{sid}/progress').json(),lambda value:value['state'] in {'completed','failed'})
         assert p['state']=='completed'
         conversation=client.post(f'/sessions/{sid}/conversations').json()['conversation_id']
-        questions=[('How many trucks entered?','distinct truck visits'),('Where was the car last seen?','No car track is recorded'),
-            ('Tell me what should happen now?','could not map that question')]
+        questions=[('What happened today?','For '),('How many trucks entered?','distinct truck visits'),
+            ('Where was the car last seen?','No car track is recorded'),('Tell me what should happen now?','could not map that question')]
         for index,(question,phrase) in enumerate(questions):
             response=client.post(f'/sessions/{sid}/conversations/{conversation}/messages',json={'question':question})
             assert response.status_code==202
@@ -198,7 +260,12 @@ def test_G02_G05_G06_counts_visits_abstains_on_empty_evidence_and_clarifies(tmp_
                 lambda items:len(items)==2*(index+1) and items[-1]['state'] in {'completed','degraded','stale'})
             assert phrase.lower() in rows[-1]['content'].lower()
             assert rows[-1]['result']['origin']=='deterministic_fallback'
-        count=int(rows[1]['content'].split(' ',1)[0])
+            if index==0:
+                daily=rows[-1]['result']
+                assert len(re.findall(r'[.!?](?=\s|$)',daily['answer']))==1
+                assert daily['scope']['date_basis']=='latest_committed_source_frame'
+                assert daily['scope']['property_timezone']=='Asia/Kolkata' and daily['evidence']
+        count=int(rows[3]['content'].split(' ',1)[0])
         assert count==client.app.state.store.event_statistics(sid,'truck')['visit_count']
         assert count < p['observation_count']
 
@@ -217,6 +284,85 @@ def test_K09_new_committed_frame_marks_previous_summary_stale(tmp_path):
         assert client.app.state.store.ingest(sid,record)['status']=='indexed'
         stale=client.get(f'/sessions/{sid}/summary').json()
         assert stale['state']=='stale' and stale['result']['state']=='stale'
+
+
+def test_F02_F03_retry_bounds_and_F04_malformed_output_degrade_explicitly(tmp_path):
+    for error_code in ('provider_timeout','provider_rate_limited'):
+        settings=Settings(_env_file=None,database_path=tmp_path/f'{error_code}.sqlite3',agent_provider='openai_compatible',
+            agent_model_id='retry-script',agent_base_url='https://model.example/v1',agent_api_key='test-only',
+            provider_max_retries=1,retry_backoff_seconds=0)
+        with TestClient(create_app(settings)) as client:
+            double=RetryableFailureProvider(error_code);client.app.state.agents.provider=double
+            sid=start_midnight(client);alert=client.get(f'/sessions/{sid}/alerts').json()['items'][0]
+            value=wait_until(lambda:client.get(f"/sessions/{sid}/alerts/{alert['alert_id']}/investigation").json(),
+                lambda result:result['state'] in {'stale','degraded','completed','failed'})
+            assert value['result']['origin']=='deterministic_fallback'
+            assert value['result']['result']['error_code']==error_code
+            assert double.calls==2
+            assert len([row for row in value['trace'] if row['kind']=='model_request' and row['name']=='chat_completion' and row['error_code']==error_code])==2
+    settings=Settings(_env_file=None,database_path=tmp_path/'malformed.sqlite3',agent_provider='openai_compatible',
+        agent_model_id='malformed-script',agent_base_url='https://model.example/v1',agent_api_key='test-only')
+    with TestClient(create_app(settings)) as client:
+        client.app.state.agents.provider=MalformedOutputProvider();sid=start_midnight(client)
+        alert=client.get(f'/sessions/{sid}/alerts').json()['items'][0]
+        value=wait_until(lambda:client.get(f"/sessions/{sid}/alerts/{alert['alert_id']}/investigation").json(),
+            lambda result:result['state'] in {'stale','degraded','completed','failed'})
+        assert value['result']['origin']=='deterministic_fallback'
+        assert value['result']['result']['error_code']=='validation_failed'
+        assert client.get(f'/sessions/{sid}/alerts?state=active').json()['total']==1
+
+
+def test_K04_restricted_zone_rule_alert_survives_controlled_provider_outage(tmp_path):
+    settings=Settings(_env_file=None,database_path=tmp_path/'restricted-outage.sqlite3',restricted_zone_id='secure_yard',
+        agent_provider='openai_compatible',agent_model_id='outage-script',agent_base_url='https://model.example/v1',agent_api_key='test-only')
+    with TestClient(create_app(settings)) as client:
+        client.app.state.agents.provider=OutageProvider()
+        sid=client.post('/sessions',json={'scenario_id':'normal_daytime'}).json()['session_id']
+        event_time=datetime(2026,12,19,23,0,tzinfo=timezone.utc)
+        frame=SourceFrame(session_id=sid,frame_id='restricted-frame',source_mode='simulation',source_offset_seconds=1,
+            event_time=event_time,ingested_at=event_time,timestamp_basis='virtual',description='Simulated observation.')
+        observation=ObjectObservation(session_id=sid,observation_id='restricted-observation',frame_id=frame.frame_id,
+            track_id='anonymous-track',track_provenance='source_hint',object_class='person',zone_id='secure_yard',
+            zone_relation='inside',provenance='simulation')
+        record=IngestionRecord(frame=frame,observations=[observation])
+        assert client.post(f'/sessions/{sid}/frames',json=record.model_dump(mode='json')).json()['status']=='indexed'
+        client.post(f'/sessions/{sid}/flush')
+        alert=client.get(f'/sessions/{sid}/alerts').json()['items'][0]
+        assert alert['policy_id']=='restricted_zone_presence'
+        result=wait_until(lambda:client.get(f"/sessions/{sid}/alerts/{alert['alert_id']}/investigation").json(),
+            lambda value:value['state'] in {'degraded','completed','failed'})
+        assert result['state']=='degraded' and result['result']['origin']=='deterministic_fallback'
+        assert client.get(f'/sessions/{sid}/alerts?state=active').json()['total']==1
+        assert client.get(f"/sessions/{sid}/alerts/{alert['alert_id']}/evidence").json()['total']==1
+
+
+def test_running_investigation_recovers_from_backend_restart_without_duplicate_job(tmp_path):
+    settings=Settings(_env_file=None,database_path=tmp_path/'restart-agent.sqlite3')
+    with TestClient(create_app(settings)) as client:
+        client.app.state.agents.shutdown();sid=start_midnight(client)
+        job=client.app.state.store.claim_investigation();assert job['state']=='running'
+        jid=job['job_id']
+    with TestClient(create_app(settings)) as reopened:
+        recovered=wait_until(lambda:reopened.get(f'/sessions/{sid}/investigations/{jid}').json(),
+            lambda value:value['state'] in {'stale','degraded','completed','failed'})
+        assert recovered['job_id']==jid and recovered['result'] is not None
+        assert reopened.get(f'/sessions/{sid}/investigations').json()['total']==1
+        assert reopened.get(f'/sessions/{sid}/alerts').json()['total']==1
+
+
+def test_BV18_seventh_tool_call_is_rejected_at_six_call_limit(tmp_path):
+    settings=Settings(_env_file=None,database_path=tmp_path/'tool-limit.sqlite3',agent_provider='openai_compatible',
+        agent_model_id='tool-limit-script',agent_base_url='https://model.example/v1',agent_api_key='test-only')
+    with TestClient(create_app(settings)) as client:
+        double=ToolLimitProvider();client.app.state.agents.provider=double
+        sid=start_midnight(client);alert=client.get(f'/sessions/{sid}/alerts').json()['items'][0]
+        result=wait_until(lambda:client.get(f"/sessions/{sid}/alerts/{alert['alert_id']}/investigation").json(),
+            lambda value:value['state'] in {'stale','degraded','completed','failed'})
+        assert result['result']['origin']=='deterministic_fallback'
+        assert result['result']['result']['error_code']=='tool_call_limit'
+        calls=[row for row in result['trace'] if row['kind']=='tool_execution']
+        assert len(calls)==6 and all(row['error_code']=='unsupported_tool' for row in calls)
+        assert double.calls==2
 
 
 def test_conversation_and_tool_session_scope_and_untrusted_tool_arguments(tmp_path):

@@ -1,0 +1,93 @@
+{
+  "build_id": "phase3-local-20261220",
+  "verified_at": "2026-12-20T01:28:23.327543+00:00",
+  "scope": "Local Phase 3 verification only; simulation and scripted provider doubles. No live provider, public deployment, or Phase 4.",
+  "commands": [
+    {
+      "command": ".venv\\Scripts\\python.exe -m pip check",
+      "exit_code": 0,
+      "result": "No broken requirements found."
+    },
+    {
+      "command": ".venv\\Scripts\\python.exe -m compileall -q backend scripts tests",
+      "exit_code": 0,
+      "result": "Python compilation completed without diagnostics."
+    },
+    {
+      "command": ".venv\\Scripts\\python.exe -m pytest -q --junitxml docs/evidence/phase3-pytest.xml",
+      "exit_code": 0,
+      "result": {
+        "tests": 150,
+        "passed": 150,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "duration_seconds": 52.331,
+        "warning": "One Starlette/httpx TestClient deprecation warning."
+      }
+    },
+    {
+      "command": "npm.cmd run test (frontend)",
+      "exit_code": 0,
+      "result": "2 passed, 0 failed."
+    },
+    {
+      "command": "npm.cmd run typecheck (frontend)",
+      "exit_code": 0,
+      "result": "TypeScript typecheck passed."
+    },
+    {
+      "command": "npm.cmd run build (frontend)",
+      "exit_code": 0,
+      "result": "Production Vite build passed; generated output is ignored."
+    },
+    {
+      "command": "node frontend/tests/phase3-smoke.mjs",
+      "exit_code": 0,
+      "result_artifact": "docs/evidence/phase3-browser-smoke.json"
+    },
+    {
+      "command": ".venv\\Scripts\\python.exe scripts/benchmark_phase3.py",
+      "exit_code": 0,
+      "result_artifact": "docs/evidence/phase3-benchmark.json"
+    }
+  ],
+  "provider_availability": {
+    "configured": false,
+    "provider_selected": false,
+    "model_id_supplied": false,
+    "base_url_supplied": false,
+    "api_key_supplied": false,
+    "environment_variables_present": {
+      "SENTINEL_AGENT_PROVIDER": false,
+      "SENTINEL_AGENT_MODEL_ID": false,
+      "SENTINEL_AGENT_BASE_URL": false,
+      "SENTINEL_AGENT_API_KEY": false
+    },
+    "root_dotenv_exists": false,
+    "live_request": "NOT RUN; configuration unavailable; no credential value inspected."
+  },
+  "browser": {
+    "status": "PASS",
+    "browser_version": "159.0.4402.72",
+    "persisted_frames": 181,
+    "persisted_observations": 181,
+    "persisted_events": 1,
+    "persisted_alerts": 1,
+    "evidence_links": 181,
+    "page_errors": 0,
+    "details_artifact": "docs/evidence/phase3-browser-smoke.json"
+  },
+  "performance_artifact": "docs/evidence/phase3-benchmark.json",
+  "acceptance_manifest_counts": {
+    "PASS": 61,
+    "NOT RUN": 41
+  },
+  "limitations": [
+    "Live provider semantics, latency, token use and prompt-injection behavior not verified.",
+    "No authorized public host/account.",
+    "G07/G08 and exact full BV18 boundaries remain NOT RUN; partial evidence is recorded.",
+    "Agent performance excludes live model latency and durable result persistence; tracemalloc is not process RSS.",
+    "Simulation only; no visual detector/tracker, crossing inference, held-out evaluation, 10k-frame or multi-user scale run."
+  ]
+}

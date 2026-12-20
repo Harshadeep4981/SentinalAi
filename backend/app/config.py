@@ -2,6 +2,7 @@
 from datetime import time
 from pathlib import Path
 from typing import Literal
+from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import Field, SecretStr, field_validator, model_validator
@@ -64,6 +65,16 @@ class Settings(BaseSettings):
             raise ValueError("Use an installed IANA property time zone") from exc
         return value
 
+    @field_validator('agent_base_url')
+    @classmethod
+    def valid_provider_url(cls,value):
+        if value is None:return value
+        parts=urlsplit(value)
+        loopback=parts.scheme=='http' and parts.hostname in {'127.0.0.1','localhost'}
+        if (parts.scheme!='https' and not loopback) or not parts.hostname or parts.username or parts.password or parts.query or parts.fragment:
+            raise ValueError('Provider URL must use HTTPS (or loopback HTTP) and contain no credentials, query, or fragment')
+        return value.rstrip('/')
+
     @model_validator(mode="after")
     def coherent_budgets(self):
         if self.restricted_start.tzinfo or self.restricted_end.tzinfo:
@@ -72,8 +83,6 @@ class Settings(BaseSettings):
             raise ValueError("Equal restricted window endpoints are ambiguous")
         if self.provider_timeout_seconds > self.agent_budget_seconds:
             raise ValueError("Provider timeout exceeds total agent budget")
-        if self.agent_base_url and not self.agent_base_url.startswith(('https://','http://127.0.0.1','http://localhost')):
-            raise ValueError("Agent provider URL must use HTTPS except for loopback development endpoints")
         return self
 
     @property

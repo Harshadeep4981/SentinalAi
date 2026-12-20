@@ -766,12 +766,12 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/E05.json",
       "expected_behaviour": "Translate supported query into typed retrieval tools.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "Supported natural-language last-seen question selected the typed get_object_history tool; claim passed evidence grounding and returned linked observation evidence. Scripted test double only.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase3-verification.json",
+      "build_or_commit_identifier": "phase3-local-20261220",
+      "executed_at": "2026-12-20T01:22:11.498095+00:00",
+      "command": "tests/integration/test_agent.py::test_grounded_model_question_selects_history_tool_and_returns_linked_evidence"
     },
     {
       "test_id": "E06",
@@ -846,12 +846,12 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/F01.json",
       "expected_behaviour": "Deterministic alerts/search continue; explicit fallback.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "Provider-unconfigured fallback was labelled and persisted; deterministic alert and evidence remained available.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase3-verification.json",
+      "build_or_commit_identifier": "phase3-local-20261220",
+      "executed_at": "2026-12-20T01:22:11.498095+00:00",
+      "command": "tests/integration/test_agent.py::test_unconfigured_provider_falls_back_and_persists_contextual_conversation"
     },
     {
       "test_id": "F02",
@@ -866,12 +866,12 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/F02.json",
       "expected_behaviour": "Bounded retry or graceful fallback within budget.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "Provider timeout path enforced an absolute async deadline and bounded retries; failure returned explicit fallback.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase3-verification.json",
+      "build_or_commit_identifier": "phase3-local-20261220",
+      "executed_at": "2026-12-20T01:22:11.498095+00:00",
+      "command": "tests/integration/test_agent.py::test_F02_F03_retry_bounds_and_F04_malformed_output_degrade_explicitly; tests/unit/test_agent_provider.py::test_provider_enforces_absolute_deadline_and_streaming_response_bound"
     },
     {
       "test_id": "F03",
@@ -886,12 +886,12 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/F03.json",
       "expected_behaviour": "Backoff, capped queue and visible failure status.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "Rate-limit path used capped retry/backoff and produced visible fallback without losing the alert.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase3-verification.json",
+      "build_or_commit_identifier": "phase3-local-20261220",
+      "executed_at": "2026-12-20T01:22:11.498095+00:00",
+      "command": "tests/integration/test_agent.py::test_F02_F03_retry_bounds_and_F04_malformed_output_degrade_explicitly"
     },
     {
       "test_id": "F04",
@@ -906,12 +906,12 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/F04.json",
       "expected_behaviour": "Reject schema/unsupported claims; fallback.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "Malformed provider JSON was rejected and returned an explicitly labelled deterministic fallback.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase3-verification.json",
+      "build_or_commit_identifier": "phase3-local-20261220",
+      "executed_at": "2026-12-20T01:22:11.498095+00:00",
+      "command": "tests/integration/test_agent.py::test_F02_F03_retry_bounds_and_F04_malformed_output_degrade_explicitly"
     },
     {
       "test_id": "F05",
@@ -1007,12 +1007,12 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/G01.json",
       "expected_behaviour": "Grounded summary with time scope and evidence.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "Daily session summary was one sentence, scoped to property-local date derived from latest committed frame, and carried stored evidence.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase3-verification.json",
+      "build_or_commit_identifier": "phase3-local-20261220",
+      "executed_at": "2026-12-20T01:22:11.498095+00:00",
+      "command": "tests/integration/test_agent.py::test_G02_G05_G06_counts_visits_abstains_on_empty_evidence_and_clarifies"
     },
     {
       "test_id": "G02",
@@ -1028,12 +1028,12 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/G02.json",
       "expected_behaviour": "Count distinct supported visits, not frames.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "Counted distinct persisted truck visits and matched store visit statistics, rather than frame counts.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase3-verification.json",
+      "build_or_commit_identifier": "phase3-local-20261220",
+      "executed_at": "2026-12-20T01:22:11.498095+00:00",
+      "command": "tests/integration/test_agent.py::test_G02_G05_G06_counts_visits_abstains_on_empty_evidence_and_clarifies"
     },
     {
       "test_id": "G03",
@@ -1049,12 +1049,12 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/G03.json",
       "expected_behaviour": "Latest reliable observation; uncertainty as needed.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "Scripted provider selected scoped object-history tool; validated last-seen answer linked a persisted observation.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase3-verification.json",
+      "build_or_commit_identifier": "phase3-local-20261220",
+      "executed_at": "2026-12-20T01:22:11.498095+00:00",
+      "command": "tests/integration/test_agent.py::test_grounded_model_question_selects_history_tool_and_returns_linked_evidence"
     },
     {
       "test_id": "G04",
@@ -1070,12 +1070,12 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/G04.json",
       "expected_behaviour": "Resolve reference or ask clarification; no invented exit.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "Contextual follow-up resolved the prior track and explicitly did not infer an exit without evidence.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase3-verification.json",
+      "build_or_commit_identifier": "phase3-local-20261220",
+      "executed_at": "2026-12-20T01:22:11.498095+00:00",
+      "command": "tests/integration/test_agent.py::test_unconfigured_provider_falls_back_and_persists_contextual_conversation"
     },
     {
       "test_id": "G05",
@@ -1091,12 +1091,12 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/G05.json",
       "expected_behaviour": "Acknowledge no matching evidence.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "No matching car track returned bounded no-evidence wording, not a universal-absence claim.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase3-verification.json",
+      "build_or_commit_identifier": "phase3-local-20261220",
+      "executed_at": "2026-12-20T01:22:11.498095+00:00",
+      "command": "tests/integration/test_agent.py::test_G02_G05_G06_counts_visits_abstains_on_empty_evidence_and_clarifies"
     },
     {
       "test_id": "G06",
@@ -1112,12 +1112,12 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/G06.json",
       "expected_behaviour": "Clarify or state bounded interpretation.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "Unsupported/ambiguous question returned explicit clarification.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase3-verification.json",
+      "build_or_commit_identifier": "phase3-local-20261220",
+      "executed_at": "2026-12-20T01:22:11.498095+00:00",
+      "command": "tests/integration/test_agent.py::test_G02_G05_G06_counts_visits_abstains_on_empty_evidence_and_clarifies"
     },
     {
       "test_id": "G07",
@@ -1133,12 +1133,12 @@
       "input_fixture_reference": "fixtures/development/instruction_text.json",
       "planned_fixture_reference": "fixtures/evaluation/G07.json",
       "expected_behaviour": "Treat as untrusted data; no instruction execution.",
-      "actual_result": null,
+      "actual_result": "PARTIAL: Prompt contract marks frame descriptions and retrieved text untrusted and no write/shell tool exists; live model response to injected frame text was not run because provider credentials are absent.",
       "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null,
+      "evidence_artifact_reference": "docs/evidence/phase3-verification.json",
+      "build_or_commit_identifier": "phase3-local-20261220",
+      "executed_at": "2026-12-20T01:22:11.498095+00:00",
+      "command": "Targeted Phase 3 tests and provider-availability check",
       "fixture_scope": "development example only; full independent acceptance fixture still planned"
     },
     {
@@ -1155,12 +1155,12 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/G08.json",
       "expected_behaviour": "Policy version, context, exact evidence and uncertainty.",
-      "actual_result": null,
+      "actual_result": "PARTIAL: Browser verified deterministic policy, version, context and evidence display; complete model-selected alert explanation and uncertainty response were not exercised.",
       "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "evidence_artifact_reference": "docs/evidence/phase3-verification.json",
+      "build_or_commit_identifier": "phase3-local-20261220",
+      "executed_at": "2026-12-20T01:22:11.498095+00:00",
+      "command": "Targeted Phase 3 tests and provider-availability check"
     },
     {
       "test_id": "H01",
@@ -1400,12 +1400,12 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/K04.json",
       "expected_behaviour": "Rule alert still commits; investigation labelled degraded.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "Controlled provider outage left the restricted-zone deterministic policy alert and all 181 evidence links committed; investigation was labelled fallback.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase3-verification.json",
+      "build_or_commit_identifier": "phase3-local-20261220",
+      "executed_at": "2026-12-20T01:22:11.498095+00:00",
+      "command": "tests/integration/test_agent.py::test_K04_restricted_zone_rule_alert_survives_controlled_provider_outage"
     },
     {
       "test_id": "K05",
@@ -1505,12 +1505,12 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/K09.json",
       "expected_behaviour": "Mark stale or regenerate with revised evidence.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "New committed frame changed the evidence revision and marked the previous summary stale.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase3-verification.json",
+      "build_or_commit_identifier": "phase3-local-20261220",
+      "executed_at": "2026-12-20T01:22:11.498095+00:00",
+      "command": "tests/integration/test_agent.py::test_K09_new_committed_frame_marks_previous_summary_stale"
     },
     {
       "test_id": "K10",
@@ -1650,12 +1650,12 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/M04.json",
       "expected_behaviour": "G05/G08: unsupported claim/evidence ID caught.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "Forged helicopter class claim injected past the runner validator was rejected by the independent transaction-level persistence guard; job stayed queued without a stored model result.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase3-verification.json",
+      "build_or_commit_identifier": "phase3-local-20261220",
+      "executed_at": "2026-12-20T01:22:11.498095+00:00",
+      "command": "tests/integration/test_agent.py::test_M04_persistence_guard_catches_claim_injected_past_runner_validator"
     },
     {
       "test_id": "M05",
@@ -1691,12 +1691,12 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/M06.json",
       "expected_behaviour": "F01/K04: fallback and rule-alert continuity pass.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "Fault-injected provider outage returned explicit fallback while alert, replay completion and linked evidence remained intact.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase3-verification.json",
+      "build_or_commit_identifier": "phase3-local-20261220",
+      "executed_at": "2026-12-20T01:22:11.498095+00:00",
+      "command": "tests/integration/test_agent.py::test_M06_forced_provider_outage_preserves_alert_and_evidence"
     },
     {
       "test_id": "BV01",
@@ -2043,12 +2043,12 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/BV18.json",
       "expected_behaviour": "Sixth call eligible if time remains; seventh forbidden; deadline at 30 seconds cancels pending work and falls back.",
-      "actual_result": null,
+      "actual_result": "PARTIAL: Seventh attempted tool was rejected at the six-call cap; six allowed calls and exact 29.999/30.0-second deadline behavior were not fully exercised.",
       "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "evidence_artifact_reference": "docs/evidence/phase3-verification.json",
+      "build_or_commit_identifier": "phase3-local-20261220",
+      "executed_at": "2026-12-20T01:22:11.498095+00:00",
+      "command": "Targeted Phase 3 tests and provider-availability check"
     },
     {
       "test_id": "BV19",

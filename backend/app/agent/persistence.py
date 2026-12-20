@@ -33,22 +33,36 @@ def validate_model_result(conn,sid,job,result):
             if obs: observations.append(obs)
             if not frame and not obs and ref not in {job['event_id'],job['alert_id']}: raise ValueError('model_result_evidence_invalid')
         kind=claim['fact_type'];value=claim['value'];expected=None;valid=False
+        linked_observations=observations
+        linked_frames=frames
+        if event:
+            obs_ids=[row['observation_id'] for row in observations]
+            frame_ids=[row['frame_id'] for row in frames]
+            linked_observations={};linked_frames={}
+            if obs_ids:
+                placeholders=','.join('?' for _ in obs_ids)
+                linked_observations={row['observation_id']:row for row in conn.execute(
+                    f'''SELECT o.observation_id,o.frame_id,o.object_class,o.zone_id FROM event_evidence ee
+                    JOIN observations o USING(session_id,observation_id) WHERE ee.session_id=? AND ee.event_id=?
+                    AND ee.observation_id IN ({placeholders})''',(sid,event['event_id'],*obs_ids)).fetchall()}
+            if frame_ids:
+                placeholders=','.join('?' for _ in frame_ids)
+                linked_frames={row['frame_id']:row for row in conn.execute(
+                    f'''SELECT f.frame_id,f.event_time,f.telemetry_status FROM event_evidence ee JOIN frames f USING(session_id,frame_id)
+                    WHERE ee.session_id=? AND ee.event_id=? AND ee.frame_id IN ({placeholders})''',(sid,event['event_id'],*frame_ids)).fetchall()}
         if kind=='object_class':
-            expected={row['object_class'] for row in observations};valid=value in expected
+            expected={row['object_class'] for row in linked_observations.values()};valid=value in expected
         elif kind=='zone':
-            expected={row['zone_id'] for row in observations if row['zone_id'] is not None};valid=value in expected
+            expected={row['zone_id'] for row in linked_observations.values() if row['zone_id'] is not None};valid=value in expected
         elif kind in {'started_at','last_supported_at','supported_duration_seconds'} and event:
             expected=event[{'started_at':'started_at','last_supported_at':'last_supported_at','supported_duration_seconds':'supported_duration_seconds'}[kind]]
-            linked=conn.execute('''SELECT 1 FROM event_evidence ee WHERE ee.session_id=? AND ee.event_id=? AND
-                (ee.observation_id IN (%s) OR ee.frame_id IN (%s)) LIMIT 1'''%(
-                    ','.join('?' for _ in observations) or "''",','.join('?' for _ in frames) or "''"),
-                (sid,event['event_id'],*[row['observation_id'] for row in observations],*[row['frame_id'] for row in frames])).fetchone()
-            valid=bool(linked) and str(value)==str(expected)
+            valid=bool(linked_observations or linked_frames) and str(value)==str(expected)
         elif kind in {'policy_id','policy_version','alert_state'} and alert:
             expected=alert[{'policy_id':'policy_id','policy_version':'policy_version','alert_state':'state'}[kind]]
-            valid=value==expected and alert['alert_id'] in refs
+            valid=value==expected and bool(linked_observations or linked_frames)
         elif kind=='telemetry_freshness':
-            expected={row['telemetry_status'] for row in frames};valid=value in expected
+            allowed_frames=linked_frames if event else {row['frame_id']:row for row in frames}
+            expected={row['telemetry_status'] for row in allowed_frames.values()};valid=value in expected
         elif kind=='visit_count' and refs:
             expected=conn.execute('SELECT COUNT(*) FROM temporal_events WHERE session_id=?',(sid,)).fetchone()[0]
             valid=int(value)==expected and any(ref==job['event_id'] for ref in refs)
@@ -58,6 +72,8 @@ def validate_model_result(conn,sid,job,result):
         frame=conn.execute('SELECT 1 FROM frames WHERE session_id=? AND frame_id=?',(sid,item['frame_id'])).fetchone()
         if not frame: raise ValueError('model_result_evidence_invalid')
         if item.get('observation_id') and not conn.execute('SELECT 1 FROM observations WHERE session_id=? AND frame_id=? AND observation_id=?',(sid,item['frame_id'],item['observation_id'])).fetchone():
+            raise ValueError('model_result_evidence_invalid')
+        if event and not conn.execute('SELECT 1 FROM event_evidence WHERE session_id=? AND event_id=? AND frame_id=?',(sid,event['event_id'],item['frame_id'])).fetchone():
             raise ValueError('model_result_evidence_invalid')
 
 
@@ -71,7 +87,7 @@ def enqueue_auto_alert(conn,sid,alert_id,event_id,settings_json):
     if existing: return existing['job_id']
     queued=conn.execute("SELECT COUNT(*) FROM investigation_jobs WHERE state IN ('queued','running')").fetchone()[0]
     jid=uuid4().hex; stamp=now(); state='queued'; error=None
-    if queued>=settings['max_pending_investigations']:
+    if queued>=min(settings['max_pending_investigations'],settings.get('agent_queue_size',settings['max_pending_investigations'])):
         state='degraded';error='investigation_queue_full'
     conn.execute('''INSERT INTO investigation_jobs(job_id,session_id,kind,alert_id,event_id,evidence_revision,idempotency_key,state,input_json,created_at,updated_at,last_error)
         VALUES(?,?,'alert',?,?,?,?,?,?,?,?,?)''',

@@ -1,8 +1,8 @@
 # Sentinel AI
 
-Autonomous, evidence-grounded drone security intelligence — **Phase 2 local implementation**.
+Autonomous, evidence-grounded drone security intelligence — **Phase 3 local implementation**.
 
-Currently implemented locally: SQLite WAL persistence and schema migration; bounded simulation replay and observation extraction; source-hint-scoped tracks; persisted visits, zone transitions, supported duration and uncertainty; versioned deterministic gate and optional restricted-zone policies; deduplicated alert lifecycle and linked frame evidence; session-scoped event/alert APIs; Monitor, Memory event search and Incident Center. Simulation uses authored observations/text and does not perform computer vision. Autonomous LLM investigation and conversational Ask remain Phase 3. See [STATUS.md](STATUS.md), [Phase 1 report](docs/PHASE1_REPORT.md), and [Phase 2 report](docs/PHASE2_REPORT.md) for executed evidence and limitations.
+Currently implemented locally: SQLite WAL persistence and schema migration; bounded simulation replay and observation extraction; source-hint-scoped tracks; persisted visits, zone transitions, supported duration and uncertainty; versioned deterministic policies and alerts; scoped event/alert/frame retrieval; Monitor, Memory + Ask, Incident Center, bounded read-only investigation tools, persisted traces/results and evidence validation. Simulation uses authored observations/text and does not perform computer vision. Without configured provider credentials, the application labels and uses deterministic fallback. See [STATUS.md](STATUS.md) and [Phase 3 report](docs/PHASE3_REPORT.md) for executed evidence and limitations.
 
 ## Local setup (Windows PowerShell)
 
@@ -16,7 +16,7 @@ npm.cmd --prefix frontend ci
 
 Use `npm.cmd` because this machine's PowerShell policy blocks `npm.ps1`. No virtual-environment activation or execution-policy change is needed. Dependencies are pinned in Python constraints and npm package-lock. Internet access is needed for first installation. No Docker, model downloads or API credentials are required.
 
-Optional: `Copy-Item .env.example .env` if `.env` does not already exist. Defaults work without it. Never overwrite an existing configuration. Settings explicitly load the root `.env` and reject unknown dotenv keys/invalid values; environment variables override it. No provider is selected and no keys belong in browser variables. Property time zone is a configurable default, not inferred site location.
+Optional: `Copy-Item .env.example .env` if `.env` does not already exist. Defaults work without it. Never overwrite an existing configuration. Settings explicitly load the root `.env` and reject unknown dotenv keys/invalid values; environment variables override it. Live model inference is disabled until all of `SENTINEL_AGENT_PROVIDER=openai_compatible`, `SENTINEL_AGENT_MODEL_ID`, `SENTINEL_AGENT_BASE_URL`, and `SENTINEL_AGENT_API_KEY` are provided. Use a compatible provider/model that supports tool calls and JSON object output; provider URL must be HTTPS, except local loopback HTTP. Keep the key in server-side environment or ignored root `.env`; never use browser `VITE_` variables. Local test doubles do not establish live-provider availability. Property time zone is a configurable default, not inferred site location.
 
 In terminal 1, from root:
 
@@ -55,7 +55,7 @@ npm.cmd --prefix frontend run preview
 
 Preview: **http://127.0.0.1:4173**, with the same API proxy. Vite preview is for local verification, not a production hosting service. See the report for real HTTP/browser procedures and scope. No localhost URL is a public deployment.
 
-For the final Phase 1 regression, build and real browser smoke (stop local servers first so the test can own ports 8000 and 5173):
+For the Phase 3 browser walkthrough (stop local servers first so the test can own ports 8000 and 5173):
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/verify_phase1.py
@@ -64,14 +64,16 @@ For the final Phase 1 regression, build and real browser smoke (stop local serve
 
 The smoke test uses existing Microsoft Edge through pinned `playwright-core`, starts loopback services, verifies deterministic replay, persisted frame/observation/telemetry evidence and browser refresh recovery. It does not download a browser. Without Edge, configure a compatible browser explicitly before this check. Both scripts write actual results to `docs/evidence/`.
 
-Phase 2 real-browser and benchmark checks are reproducible with:
+Phase 2 and Phase 3 evidence runs are reproducible with:
 
 ```powershell
 node frontend/tests/phase2-smoke.mjs
 .\.venv\Scripts\python.exe scripts/benchmark_phase2.py
+node frontend/tests/phase3-smoke.mjs
+.\.venv\Scripts\python.exe scripts/benchmark_phase3.py
 ```
 
-They reuse installed Edge and write actual evidence to `docs/evidence/`.
+They reuse installed Edge and write actual evidence to `docs/evidence/`. Phase 3 benchmark provider results use an explicitly labelled scripted test double and deterministic fallback; no live model latency is implied.
 
 ## Project references
 
@@ -81,5 +83,5 @@ They reuse installed Edge and write actual evidence to `docs/evidence/`.
 
 Render the acceptance document with `.\.venv\Scripts\python.exe scripts/render_acceptance.py`. Regenerate deterministic development inputs with `.\.venv\Scripts\python.exe scripts/generate_development_fixtures.py`. Neither command executes an intelligence pipeline. Independent evaluation and held-out datasets are still planned; labels stay outside application input. Keep private blueprints, credentials, databases, caches and model binaries out of Git.
 
-User requested local completion; public deployment is blocked until an authorized Python host is supplied. Deadline user-confirmed: **20 December 2026, 12:00 IST**; receipt email was not independently inspected. Phase 2 is authorized and implemented locally; Phase 3 requires new approval.
+User requested local completion; public deployment is blocked until an authorized Python host is supplied. Deadline user-confirmed: **20 December 2026, 12:00 IST**; receipt email was not independently inspected. Phase 3 is authorized and implemented locally; Phase 4 requires new approval.
 #

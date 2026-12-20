@@ -1,28 +1,34 @@
 # Sentinel AI status
 
 **Phase 0:** PASS WITH EXTERNAL BLOCKERS at baseline `acc385e`.
-**Phase 1:** PASS WITH EXTERNAL BLOCKERS; historical evidence remains in `docs/PHASE1_REPORT.md`.
-**Phase 2:** VERIFIED locally on 19 December 2026. Public deployment remains BLOCKED because no authorized hosting account is available and the user requested local-only work.
-**Phase 3:** Not started; requires new approval.
-**Build reference:** `phase2-local-20261219`; implementation commit `f16119e`, report closure `4a82e54` (both local; no push).
+**Phase 1:** PASS WITH EXTERNAL BLOCKERS; evidence preserved in `docs/PHASE1_REPORT.md`.
+**Phase 2:** VERIFIED locally; evidence preserved in `docs/PHASE2_REPORT.md`.
+**Phase 3:** LOCALLY VERIFIED / LIVE PROVIDER BLOCKED. User authorized Phase 3 on 20 December 2026. Stop after its report; Phase 4 needs new approval.
+**Build reference:** `phase3-local-20261220`; no remote push or hosting provisioned.
 
-## Phase 2 scope and evidence
+## Phase 3 delivered
 
-Persistent temporal tracks/visits, evidence links, deterministic policy evaluation and alert lifecycle; session-scoped retrieval APIs; Incident Center, Monitor and event search; replay recovery; and local performance measurement are implemented. Simulation uses authored observations and conservative text extraction; no real video detector/tracker, polygon crossing, biometric identity, LLM, or hosted service is present.
+The existing project now has an optional OpenAI-compatible provider, a durable bounded investigation worker, automatic investigation jobs for committed alerts, six-call/30-second limits, typed session-scoped read-only tools, structured claim/evidence validation, persisted results and redacted tool traces, contextual conversations and deterministic one-sentence/session-date summaries. The frontend integrates Memory + Ask, investigation state, labelled fallback, trace details and selected evidence frames. Provider absence/failure does not gate deterministic alerts or retrieval.
 
-The final gate is captured in [`phase2-verification.json`](docs/evidence/phase2-verification.json): dependency check, Python compilation, **131 Python tests passed**, frontend typecheck, **2 frontend tests passed**, production build, real Edge browser/HTTP smoke, and repeatable 10/181/1,000-frame benchmark all exited 0. One Starlette/httpx test-client deprecation warning remains. Browser evidence is in [`phase2-browser-smoke.json`](docs/evidence/phase2-browser-smoke.json); benchmark measurements are in [`phase2-benchmark.json`](docs/evidence/phase2-benchmark.json).
+Live inference was **not attempted**. Checks confirmed none of `SENTINEL_AGENT_PROVIDER`, `SENTINEL_AGENT_MODEL_ID`, `SENTINEL_AGENT_BASE_URL`, or `SENTINEL_AGENT_API_KEY` is present in the environment, and no root `.env` exists. To verify a live call, the user must supply all four server-side settings, with a tool-capable OpenAI-compatible model and HTTPS base URL (loopback HTTP only for local providers). No key value was read, echoed, or added to the project.
 
-## Current implementation state
+## Verification evidence
 
-| Area | Status | Evidence / boundary |
+`docs/evidence/phase3-verification.json` records commands, results and scope. The full Python regression passed **150/150** in 49.13 seconds; pip check and compileall passed. Frontend tests passed **2/2**, TypeScript typecheck passed and production Vite build passed. Edge 159 real HTTP/browser smoke passed: 181 frames and observations, one event, one deterministic alert and 181 linked frames; Ask, fallback labels, summary, frame navigation, refresh and backend restart were verified with zero page errors. Browser evidence is `docs/evidence/phase3-browser-smoke.json` and `phase3-pytest.xml` contains the full Python result.
+
+The benchmark in `docs/evidence/phase3-benchmark.json` ran on Windows 11, Python 3.12.1, 12 logical processors, fresh local SQLite WAL/FULL databases. Three 10-frame runs measured 77.58–86.91 fps; three 181-frame runs measured 52.22–67.91 fps; synthetic 1,000-frame/five-track ingestion measured 43.18 fps. Thirty scripted test-double runner cases completed with validated output (p50/p95 54.08/65.39 ms); deterministic fallback (zero provider/tool calls) measured 9.09/13.36 ms; indexed `get_alert` retrieval measured 8.61/12.26 ms. These exclude live model latency and result persistence. Python `tracemalloc` is not whole-process RSS.
+
+## Implementation status and boundaries
+
+| Area | Status | Evidence / limit |
 |---|---|---|
-| SQLite schema v3, additive v2 migration, WAL, session scoped indexes and atomic writes | VERIFIED | Ingestion/temporal integration tests, migration, fault rollback, reopen and foreign-key checks; temporary local DB only. |
-| Frame, observation, telemetry and gap ingestion | VERIFIED | A01/A03/A04/A05/A06/A08 and targeted failure/boundary tests; source timestamps retained. |
-| Temporal tracks, visits, duration and uncertainty | VERIFIED | 100-observation aggregation, explicit departure, zone changes, gaps, confidence and midnight tests. Track IDs are source-hint scoped in simulation. |
-| Gate/optional policies and alert lifecycle | VERIFIED | 299/300/301/600 boundaries, day/night, midnight, dedup, gap uncertainty and explicit departure tests. Restricted-zone presence is supported; crossing/entry inference is not. |
-| Replay lifecycle/recovery | VERIFIED | Replay integration group 9/9; commit groups of 8 preserve atomic checkpoint recovery; pause, resume, restart and pacing tested. |
-| Retrieval APIs and functional Monitor/Incident Center | VERIFIED | Combined filters and evidence APIs; real Edge 159 browser smoke verified 181 frames, 181 observations, one event, one alert and 181 links; refresh and evidence navigation passed. |
-| Actual performance | VERIFIED | Fresh local WAL+FULL SQLite databases; 10, 181 and 1,000 frames, raw repeat results in benchmark JSON. tracemalloc is Python allocation peak, not total RSS. |
-| Public deployment / live video / LLM | BLOCKED / DEFERRED | No host/account, video source/model, or Phase 3 authorization. |
+| SQLite v4 persistence, indexes and result/trace lifecycle | VERIFIED locally | Python regression, persistence guard, restart recovery, browser backend restart. Temporary local databases only. |
+| Automatic alert investigation and worker recovery | VERIFIED with deterministic fallback and test doubles | Durable jobs, restart recovery, deduplication, provider outage and alert continuity tests. |
+| Typed tools, structured claims and evidence validation | PARTIALLY VERIFIED | Actual `get_alert` and `get_object_history` selections in labelled test doubles; malformed/unsupported claims rejected. Live provider output not verified. |
+| Ask, contextual follow-up, summary and Monitor/Incident UI | VERIFIED for local fallback and test-double paths | Integration tests and real Edge flow. Live model reasoning and response quality not verified. |
+| Provider timeout, rate limit, malformed response, size and auth handling | VERIFIED with mocked HTTP transport/test doubles | No real provider request or credentials. |
+| Prompt injection resistance | PARTIALLY VERIFIED | Prompt treats external text as untrusted, allowlist is read-only, and deterministic fixture path was exercised. No live-model injection test. G07 remains NOT RUN. |
+| Acceptance manifest | PARTIALLY VERIFIED | 61/102 cases PASS across prior phases and this phase; 41 remain NOT RUN. Phase 3 G08 and full BV18 boundary remain NOT RUN. |
+| Real-video perception, public hosting and held-out evaluation | BLOCKED / DEFERRED | No video/model/labels or authorized host supplied. Localhost is not public deployment. |
 
-Phase 2 does not include temporal event review/editor tooling, polygon boundaries, detector feasibility, a conversational agent, public hosting, or Phase 3. The acceptance manifest preserves unverified scenarios as NOT RUN and records partial observations separately.
+The frontend emits one Starlette/httpx `TestClient` deprecation warning in Python tests; no failures. See `docs/PHASE3_REPORT.md` for exact test commands, pass/unrun acceptance IDs, remaining limitations and handoff.

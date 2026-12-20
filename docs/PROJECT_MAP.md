@@ -1,123 +1,45 @@
 # Actual project map
 
-Updated on 19 December 2026 from the current working tree. The workspace directory is `SentinalAI`; product identity is **Sentinel AI**. Phase 2 is locally implemented and verified. Phase 3 and public hosting remain out of scope / blocked.
+Updated 20 December 2026 from the Phase 3 working tree. Phase 0–2 evidence is preserved in their existing reports; Phase 3 status and limits are in [PHASE3_REPORT.md](PHASE3_REPORT.md). Public hosting is blocked and live provider execution is unverified.
 
 ```text
 SentinalAI/
-  .env.example
-  .gitattributes
-  .gitignore
-  AGENTS.md
-  README.md
-  STATUS.md
-  backend/
-    app/
-      __init__.py
-      api.py
-      config.py
-      errors.py
-      ingestion/
-        limits.py
-        replay.py
-        scenarios.py
-      main.py
-      perception/
-        simulation.py
-      schemas.py
-      store.py
-      temporal.py
-    constraints.txt
-    requirements.txt
-  docs/
-    ACCEPTANCE_TESTS.md
-    AI_USAGE_LOG.md
-    ARCHITECTURE.md
-    DECISIONS.md
-    EVALUATION.md
-    IMPLEMENTATION_PLAN.md
-    PHASE0_REPORT.md
-    PHASE1_REPORT.md
-    PHASE2_REPORT.md
-    PROJECT_MAP.md
-    REQUIREMENTS.md
-    TRACEABILITY.md
-    evidence/
-      documentation-audit.json
-      environment.json
-      foundation-verification.json
-      phase1-browser-smoke.json
-      phase1-benchmark.json
-      phase1-verification.json
-      phase2-benchmark.json
-      phase2-browser-smoke.json
-      phase2-pytest.xml
-      phase2-verification.json
-      local-smoke.json
-      pytest.xml
-      shell-desktop.png
-      shell-mobile.png
-      spec-audit.json
-  evaluation/
-    acceptance_manifest.json
-    development_expectations.json
-  fixtures/
-    README.md
-    development/
-      ambiguous_observations.json
-      duplicate_delayed.json
-      instruction_text.json
-      midnight_gate.json
-      missing_telemetry.json
-      normal_daytime.json
-      repeated_visits.json
-    evaluation/
-      README.md
-    held_out/
-      README.md
-  frontend/
-    index.html
-    package-lock.json
-    package.json
-    src/
-      health.ts
-      main.tsx
-      styles.css
-      vite-env.d.ts
-    tests/
-      health.test.mjs
-      smoke.mjs
-      phase1-smoke.mjs
-      phase2-smoke.mjs
-    tsconfig.json
-    vite.config.ts
-  pytest.ini
-  requirements-dev.txt
-  scripts/
-    generate_development_fixtures.py
-    render_acceptance.py
-    verify_phase0.py
-    benchmark_ingestion.py
-    benchmark_phase2.py
-    verify_phase2.py
-    verify_phase1.py
+  AGENTS.md                         standing engineering and phase scope
+  STATUS.md                         current phase and evidence summary
+  backend/app/
+    api.py                          session, replay, retrieval, investigations, Ask APIs
+    config.py                       validated limits and optional server-side provider config
+    agent/
+      manager.py                    one bounded durable investigation worker
+      runner.py                     bounded model/tool state machine and deterministic fallback
+      provider.py                   OpenAI-compatible async HTTP adapter and safe status
+      tools.py                      typed, scoped read-only retrieval allowlist
+      grounding.py                  evidence and claim validation
+      persistence.py                durable queue and independent result validation
+      answers.py                    evidence-backed deterministic answers/summary
+      fallback.py                   outage and validation fallback
+    ingestion/                      simulation, bounded replay, ordering and extraction
+    perception/simulation.py        authored simulation observation adapter; no CV claim
+    store.py                        SQLite schema, transactions, indexes, retrieval and lifecycle
+    temporal.py                     visits, supported time, policies and deterministic alerts
+  frontend/src/
+    main.tsx                        Monitor, Memory + Ask, Incident Center integration
+    AgentWorkspace.tsx              conversation, investigation trace and evidence UI
   tests/
-    integration/
-      test_api.py
-      test_ingestion.py
-      test_replay_api.py
-      test_temporal.py
-      test_temporal_api.py
-    scenarios/
-      README.md
-    unit/
-      test_catalog.py
-      test_config.py
-      test_schemas.py
-      test_simulation.py
+    integration/test_agent.py       durable worker, recovery, fallback, tool/grounding and QA contracts
+    unit/test_agent_provider.py     HTTP parsing, credentials, retry errors, timeout and response bounds
+    integration/                    ingestion, replay, temporal and API regression
+  frontend/tests/phase3-smoke.mjs   real loopback HTTP, Edge, Ask, restart and evidence smoke
+  scripts/
+    benchmark_phase3.py             SQLite/alert and test-double/fallback performance measurements
+    render_acceptance.py            render Markdown from acceptance manifest
+  evaluation/acceptance_manifest.json
+                                    source of truth for 102 acceptance and boundary cases
+  docs/
+    PHASE0_REPORT.md, PHASE1_REPORT.md, PHASE2_REPORT.md, PHASE3_REPORT.md
+    evidence/                        captured test, browser and benchmark results
 ```
 
-Local-only ignored paths also exist: `.git/` (isolated repository), `.venv/` (dependencies), `private-specs/` (the original text/PDF, preserved), `.verification/` (one-time local tooling/service logs), `frontend/node_modules/`, `frontend/dist/` and Python/pytest caches. They are not source deliverables. No real `.env`, sensitive database or model binary was created.
+Ignored local-only paths include `.git/`, `.venv/`, `private-specs/`, `.verification/`, `frontend/node_modules/`, `frontend/dist/`, and caches. Do not commit local databases, `.env`, credentials, private specifications or model files. `.env.example` contains only inert defaults and commented optional provider key names.
 
-Responsibilities: `backend/app/api.py` exposes session/replay/ingestion/retrieval routes; `store.py` owns SQLite schema, transactions, persistence and indexes; `ingestion/replay.py` handles the worker lifecycle and three timing modes; `ingestion/scenarios.py` loads allowlisted development inputs; `perception/simulation.py` extracts only supported simulation annotations/text. `frontend/src/main.tsx` renders the functional Monitor and labelled future views; `frontend/tests/phase1-smoke.mjs` owns local servers and verifies persisted replay through Edge. `tests/integration/` exercises actual storage/replay contracts. `scripts/benchmark_ingestion.py` records measured local throughput; `scripts/verify_phase1.py` captures the final regression/build/browser gate. The acceptance manifest records full passes and partial/unrun scope; future-phase cases remain NOT RUN.
-
-Explicitly **future or absent**: temporal visit/event aggregation, policy/alert engine, LLM agent/tools, real-video detector/tracker, evaluation runners and independent/held-out datasets, deployment configuration, final hiring submission and candidate recording. These do not exist in Phase 1. Public hosting is blocked by the user's local-only instruction.
+The agent supports scoped event search, event/frame/telemetry/policy/object history/alert/statistics tools; its result and tool trace are persisted. The UI renders explicit fallback status and clickable frame evidence. Automatic model output remains unverified because the provider credentials are absent. There is no real-video detector, tracker, crossing inference, biometric identity, public deployment, Scenario Lab or Phase 4 implementation.
