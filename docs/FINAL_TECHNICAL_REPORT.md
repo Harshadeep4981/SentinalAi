@@ -62,7 +62,7 @@ The Groq GPT-OSS request path was corrected after diagnostics found that tool de
 | M01/M03 mutation checks | NOT RUN | Remain NOT RUN in manifest |
 | Public deployment | BLOCKED | No host authorization; no public session authentication/authorization |
 
-JUnit output is [phase5-pytest.xml](evidence/phase5-pytest.xml). Machine-readable status is [phase5-verification.json](evidence/phase5-verification.json). The manifest remains **61 PASS / 41 NOT RUN**. Passing the broad test suite does not promote unexecuted acceptance cases.
+JUnit output is [phase5-pytest.xml](evidence/phase5-pytest.xml). Machine-readable status is [phase5-verification.json](evidence/phase5-verification.json). The manifest remains **63 PASS / 39 NOT RUN**. Passing the broad test suite does not promote unexecuted acceptance cases.
 
 ## Performance
 
@@ -90,4 +90,4 @@ Actual results are in `docs/evidence/phase5-synthetic-evaluation.json`. Fixed sp
 
 Local hardening adds bounded per-client HTTP request windows and `/ready` SQLite/schema checks. Targeted API tests pass. `scripts/run_local_demo.ps1` launches loopback-only with an isolated SQLite file and disables the provider. This does not provide authentication: session identifiers are not access control. Public exposure remains BLOCKED pending authentication, authorized host, external routing/persistence checks and browser verification. The process-local limiter is not a substitute for trusted gateway controls and can see a proxy address in hosted deployments.
 
-Current manifest remains 61 PASS / 41 NOT RUN. G07, G08, BV18, M01 and M03 remain NOT RUN; the pilot does not upgrade acceptance cases. Final Python regression, frontend tests/typecheck/production build, and Edge/API smoke have now been run; exact Python count is in `docs/evidence/phase7-pytest.xml`, frontend tests were 2/2, typecheck/build passed, and browser smoke passed with zero page errors.
+Current manifest remains 63 PASS / 39 NOT RUN. G07, G08, BV18, M01 and M03 remain NOT RUN; the pilot does not upgrade acceptance cases. Final Python regression, frontend tests/typecheck/production build, and Edge/API smoke have now been run; exact Python count is in `docs/evidence/phase7-pytest.xml`, frontend tests were 2/2, typecheck/build passed, and browser smoke passed with zero page errors.

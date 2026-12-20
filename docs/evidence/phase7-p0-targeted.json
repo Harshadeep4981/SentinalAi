@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-20",
+  "command": ".venv\\Scripts\\python.exe -m pytest tests/integration/test_ingestion.py::test_filters_same_observation_time_bounds_and_empty_results tests/integration/test_temporal.py::test_duplicate_and_late_records_do_not_extend_active_alert -q",
+  "result": "2 passed in 0.62s",
+  "cases": [
+    "BV13",
+    "K03"
+  ],
+  "remaining_p0_not_run": [
+    "A02",
+    "A07",
+    "B08",
+    "D03",
+    "E08",
+    "G07",
+    "H01",
+    "H08",
+    "K01",
+    "K07",
+    "M01",
+    "M03",
+    "BV09",
+    "BV11",
+    "BV12",
+    "BV16",
+    "BV17",
+    "BV19",
+    "BV20"
+  ]
+}

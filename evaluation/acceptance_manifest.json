@@ -1379,12 +1379,13 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/K03.json",
       "expected_behaviour": "No duplicate alert or falsely extended duration.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "PASS: Duplicate and late frames left the one alert ID and its supported duration unchanged; late ordering remained marked.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase7-p0-targeted.json",
+      "build_or_commit_identifier": "phase7-local-20261220",
+      "executed_at": "2026-12-20T07:12:00Z",
+      "command": "tests/integration/test_temporal.py::test_duplicate_and_late_records_do_not_extend_active_alert",
+      "fixture_scope": "existing synthetic development integration test; no independent video dataset"
     },
     {
       "test_id": "K04",
@@ -1947,12 +1948,13 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/BV13.json",
       "expected_behaviour": "No matching evidence; do not claim universal absence.",
-      "actual_result": null,
-      "execution_status": "NOT RUN",
-      "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
-      "command": null
+      "actual_result": "PASS: Empty combined retrieval returned zero records and the response explicitly stated that no matching evidence does not prove universal absence.",
+      "execution_status": "PASS",
+      "evidence_artifact_reference": "docs/evidence/phase7-p0-targeted.json",
+      "build_or_commit_identifier": "phase7-local-20261220",
+      "executed_at": "2026-12-20T07:12:00Z",
+      "command": "tests/integration/test_ingestion.py::test_filters_same_observation_time_bounds_and_empty_results",
+      "fixture_scope": "existing synthetic development integration test; no independent video dataset"
     },
     {
       "test_id": "BV14",
@@ -2092,10 +2094,10 @@
   "phase5_gate": {
     "status": "BLOCKED",
     "verified_at": "2026-12-20",
-    "actual_result": "Frozen synthetic pilot executed: fixed 4-case A/B/C-fallback and held-out 2-case A/B/C-fallback. Full final Python regression passed 163/163 in 53.21 s; frontend 2/2, typecheck/build, and Edge/API smoke passed. Live C not run. Acceptance totals remain 61 PASS / 41 NOT RUN. Local production preview smoke also passed: health/ready, schema v4, /api proxy and production evaluation 404; Edge reported zero page errors.",
+    "actual_result": "Frozen synthetic pilot executed: fixed 4-case A/B/C-fallback and held-out 2-case A/B/C-fallback. Full final Python regression passed 163/163 in 53.21 s; frontend 2/2, typecheck/build, and Edge/API smoke passed. Live C not run. Acceptance totals now stand at 63 PASS / 39 NOT RUN after exact empty-retrieval and duplicate/late boundary checks passed. Local production preview smoke also passed: health/ready, schema v4, /api proxy and production evaluation 404; Edge reported zero page errors.",
     "acceptance_totals": {
-      "PASS": 61,
-      "NOT RUN": 41
+      "PASS": 63,
+      "NOT RUN": 39
     },
     "not_run_cases": [
       "G07",
@@ -2104,7 +2106,7 @@
       "M01",
       "M03"
     ],
-    "evidence": "docs/evidence/phase5-verification.json; docs/evidence/phase5-evaluation-freeze.json; docs/evidence/phase5-synthetic-evaluation.json; docs/evidence/phase7-pytest.xml; docs/evidence/phase7-production-preview-smoke.json",
+    "evidence": "docs/evidence/phase5-verification.json; docs/evidence/phase5-evaluation-freeze.json; docs/evidence/phase5-synthetic-evaluation.json; docs/evidence/phase7-pytest.xml; docs/evidence/phase7-production-preview-smoke.json; docs/evidence/phase7-p0-targeted.json",
     "pilot_scope": "Synthetic pilot only; not independent validation; held-out split consumed once; no QA/abstention prompts."
   }
 }

@@ -132,8 +132,8 @@
     "aggregate": "docs/evidence/phase5-synthetic-summary.json",
     "freeze": "docs/evidence/phase5-evaluation-freeze.json",
     "acceptance_manifest": {
-      "pass": 61,
-      "not_run": 41
+      "pass": 63,
+      "not_run": 39
     }
   },
   "historical_measurements": {
@@ -191,5 +191,13 @@
       "Monitor UI loaded",
       "zero page errors"
     ]
+  },
+  "p0_targeted": {
+    "artifact": "docs/evidence/phase7-p0-targeted.json",
+    "passed": [
+      "BV13",
+      "K03"
+    ],
+    "result": "2 passed in 0.62 s"
   }
 }
