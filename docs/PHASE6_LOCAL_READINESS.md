@@ -1,7 +1,7 @@
 # Phase 6 — local deployment readiness
 
 **Date:** 20 December 2026 (IST)
-**Scope:** Local preparation only. No host was provisioned and no external deployment or remote push was performed.
+**Scope:** Local production packaging and safe deployment preparation. The user authorized Render free deployment and a push to `sentinel-release`; this report records only checks actually run locally. No Render URL has been provided or verified.
 
 ## Local build and launch
 
@@ -19,13 +19,13 @@ npm.cmd --prefix frontend run build
 npm.cmd --prefix frontend run preview
 ```
 
-Open the Vite preview address printed by the command (normally `http://127.0.0.1:4173`). The preview server forwards `/api` to the backend using the local Vite configuration. Both the development Vite/Edge Scenario Lab flow and a production Vite preview with production-mode FastAPI were browser-smoked locally. Production preview evidence: `docs/evidence/phase7-production-preview-smoke.json`; it verified the `/api` proxy, `/health`, `/ready` schema v4, production evaluation route 404, Monitor UI and zero page errors. This remains localhost evidence, not external-host verification.
+Open the Vite preview address printed by the command (normally `http://127.0.0.1:4173`). The local preview forwards `/api` to FastAPI; the public demo additionally handles `/api` at its ASGI boundary. Production preview evidence: `docs/evidence/phase7-production-preview-smoke.json`; it verified Vite proxy and direct same-origin API routing, `/health`, `/ready` schema v4, production evaluation route 404, Monitor UI, second-browser session isolation and zero page errors. This remains localhost evidence, not external-host verification.
 
 ## Configuration and persistent files
 
-`backend.app.config.Settings` reads root `.env` and process environment. For a host, set server-side values for `SENTINEL_ENVIRONMENT`, `SENTINEL_BUILD_ID`, `SENTINEL_DATABASE_PATH`, `SENTINEL_PROPERTY_TIMEZONE`, the policy and bounded-input settings in `.env.example`, and (only if live inference is intended) `SENTINEL_AGENT_PROVIDER`, `SENTINEL_AGENT_MODEL_ID`, `SENTINEL_AGENT_BASE_URL`, and `SENTINEL_AGENT_API_KEY`. Keep the API key in the host's secret store. For a local restricted demo use `powershell -ExecutionPolicy Bypass -File .\scripts\run_local_demo.ps1`; it binds 127.0.0.1, uses a separate demo database and disables the provider. Never expose it through `VITE_` variables.
+`backend.app.config.Settings` reads root `.env` and process environment. Render values are in `render.yaml`: production environment, public demo enabled, agent disabled, database `/tmp/sentinel-demo.sqlite3`, one free instance, one worker, `/ready` health path. No provider key is required. The public demo uses bundled synthetic scenarios only. Do not expose any provider key through `VITE_` variables.
 
-Mount a persistent writable volume at the parent directory of `SENTINEL_DATABASE_PATH`. Back up the SQLite database only when the application is stopped or through a SQLite-consistent backup procedure; WAL sidecar files are part of a live database state. Restore and backup procedures have not been exercised. Do not deploy with an ephemeral filesystem if evidence must survive restarts.
+Render's free plan has an ephemeral filesystem and cannot attach a persistent disk. This configuration stores SQLite at `/tmp/sentinel-demo.sqlite3`; all replay/session data may disappear on restart, redeploy or spin-down. This is restricted to ephemeral synthetic demonstration and is not a durable release.
 
 ## Readiness findings
 
@@ -34,25 +34,24 @@ Mount a persistent writable volume at the parent directory of `SENTINEL_DATABASE
 | Frontend production build and preview routing | PASS locally | `npm.cmd run build`; 18 modules; Edge preview smoke verified `/api` proxy and Monitor. |
 | Local HTTP and browser flow | PASS | Edge 159; current real replay, persisted API data, synthetic aggregate table, evidence navigation, fallback Ask/summary; 11.48 seconds, zero page errors. |
 | Backend startup and health route | PASS for local process | Existing local smoke exercises the API. The added `/ready` route executes SQLite `SELECT 1` and reads the schema version; `/health` remains process/config only. Neither route verifies model availability. |
-| API and frontend routing | PARTIALLY VERIFIED | Local Vite proxy and API routes work. Reverse-proxy behavior on an external host has not been exercised. |
+| API and frontend routing | PARTIALLY VERIFIED locally | Local Vite proxy and direct public-demo `/api` rewrite both work. External proxy behavior has not been exercised. |
 | Database persistence | PASS locally | SQLite WAL store and restart recovery covered by existing regression tests; no host-volume restore test. |
-| Session access control | BLOCKED for public exposure | API paths are session-ID scoped but there is no authentication/authorization layer. The local process limiter is not identity-based session access control. A guessable or leaked ID is not an access-control boundary. |
+| Session access control | PARTIALLY VERIFIED locally | Public-demo mode issues an opaque `Secure`, `HttpOnly`, `SameSite=Strict` owner cookie. A second browser context lists zero sessions and receives 404 for the first context's session. Ownership registry is in memory and relies on one worker; restart invalidates active session ownership. No external security review. |
 | Expensive model request abuse limits | PARTIALLY VERIFIED | Per-job six-tool/30-second limits and bounded queue are implemented; new process-local API windows cap general requests and agent POST requests. The limiter is not distributed and must be paired with trusted host/gateway controls. No public rate-limit or abuse test; live provider is currently rate-limited. |
 | Evaluation-label exclusion | PASS by source guard | Production `backend/app` cannot import/read the evaluation catalog or labels; local catalog adapter lives in `backend/local_lab.py`. |
 | Secrets and private-spec exclusion | PASS by repository checks / current ignore rules | `.env` is ignored and was not printed or added. Recheck the final deployment artifact before packaging. |
-| Public HTTPS, host health, external browser | NOT RUN / BLOCKED | No hosting account or deployment authorization exists. |
+| Public HTTPS, host health, external browser | NOT RUN | Blueprint prepared; Render service creation, assigned URL, hosted health and incognito browser checks are outstanding. |
 
 ## Required external actions before public release
 
-1. Select and authorize a host that supports one Python worker, a persistent writable SQLite volume, HTTPS termination, and the built frontend/API routing.
-2. Add authentication and authorization for session access before exposing session data publicly; session identifiers alone are insufficient.
-3. Set environment variables and provider secrets in the host secret manager. The present Groq workflow hit provider rate limiting; do not represent live investigation as available until the provider confirms quota and the full persisted workflow passes.
-4. Configure a health check that distinguishes process startup from database readiness. Add database backup/restore and external HTTP/browser smoke evidence.
-5. Build from a clean, reviewed source tree and verify the package excludes `.env`, SQLite files, `private-specs/`, `.venv`, caches, `node_modules`, and model artifacts.
-6. Re-run security, rate-limit, persistence, restart, and public-browser checks on the selected host.
+1. Import `render.yaml` as a Blueprint from `sentinel-release`: free plan, Docker runtime, root `.`, Dockerfile `./Dockerfile`, Docker context `.`, auto-deploy on commit, one instance, `/ready` health check.
+2. Confirm the Render URL then run health, routing and owner-isolation checks in a fresh/incognito browser. Local checks do not satisfy public acceptance case H08.
+3. Leave the provider disabled for the public demonstration. Configure no provider key and do not accept public model requests.
+4. Treat database/session data as disposable; free Render storage is ephemeral. Do not store private or durable evidence.
+5. Verify actual host package, restart behavior, rate limits, health and browser operation. A successful Docker build alone is not deployment verification.
 
-**Readiness decision:** local development and demonstration are runnable. Public deployment is **BLOCKED** by absent hosting authorization, absent public session access control, unverified external routing/persistence, and provider rate-limit availability. This report does not claim deployment.
+**Readiness decision:** local synthetic production preview is **PARTIALLY VERIFIED**. Render configuration is prepared, but actual deployment and public access remain **NOT RUN** pending Blueprint/service activation and a real URL. Free storage is ephemeral; model calls remain disabled.
 
 ## Release recovery verification and package boundary
 
-The new `/ready` check performs SQLite `SELECT 1` and reads the schema version; the final Python suite passed 163/163 including route and limiter tests. The synthetic A/B/C-fallback pilot and its limitations are recorded in `docs/evidence/phase5-synthetic-evaluation.json`. The evaluation summary exposed to the local dashboard omits raw per-scenario labels; production route remains unavailable. A local source archive is prepared separately and excludes `.env`, `.vscode`, `private-specs`, `evaluation/labels`, local databases, build dependencies and caches. It is not a public-deployable release because public session authentication is absent.
+The `/ready` check performs SQLite `SELECT 1` and reads the schema version. Updated local run evidence is summarized in `docs/evidence/phase8-release-verification.json`, with detailed artifacts `docs/evidence/phase8-pytest.xml` and `docs/evidence/phase7-production-preview-smoke.json`. The Docker build recipe excludes `.env`, private specs, evaluation/held-out fixtures and labels, test files, databases, caches and local verification output. Docker/Render image build has not been run locally because neither Docker nor Podman is installed in this environment.

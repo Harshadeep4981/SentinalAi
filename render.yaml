@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: sentinel-ai-demo
+    runtime: docker
+    plan: free
+    branch: sentinel-release
+    rootDir: .
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    autoDeployTrigger: commit
+    healthCheckPath: /ready
+    numInstances: 1
+    maxShutdownDelaySeconds: 30
+    envVars:
+      - key: SENTINEL_ENVIRONMENT
+        value: production
+      - key: SENTINEL_BUILD_ID
+        value: render-free-synthetic-demo
+      - key: SENTINEL_PUBLIC_DEMO_MODE
+        value: "true"
+      - key: SENTINEL_AGENT_ENABLED
+        value: "false"
+      - key: SENTINEL_DATABASE_PATH
+        value: /tmp/sentinel-demo.sqlite3
+      - key: SENTINEL_MAX_SESSIONS
+        value: "20"
+      - key: SENTINEL_API_REQUESTS_PER_MINUTE
+        value: "60"
+      - key: SENTINEL_AGENT_REQUESTS_PER_MINUTE
+        value: "3"
+      - key: SENTINEL_RATE_LIMIT_MAX_CLIENTS
+        value: "2048"

@@ -119,7 +119,7 @@ Boundary IDs BV01–BV20 are project IDs: BV01–BV13 transcribe the blueprint b
 |---|---|---|---|---|
 | K01 | P0 | 23:58 to 00:04 | Six minutes elapsed; correct midnight transition. | NOT RUN |
 | K02 | P1 | Two blue trucks; one returns | Separate tracks and visits; uncertain cross-visit identity. | NOT RUN |
-| K03 | P0 | Duplicate + late frames during alert | No duplicate alert or falsely extended duration. | NOT RUN |
+| K03 | P0 | Duplicate + late frames during alert | No duplicate alert or falsely extended duration. | PASS |
 | K04 | P0 | LLM fails during restricted entry | Rule alert still commits; investigation labelled degraded. | PASS |
 | K05 | P1 | Drone moves; object stationary | Do not infer object movement from drone GPS. | NOT RUN |
 | K06 | P1 | DB loss after alert generation | Recover idempotently from committed state; expose uncommitted loss. | NOT RUN |
@@ -157,7 +157,7 @@ Boundary IDs BV01–BV20 are project IDs: BV01–BV13 transcribe the blueprint b
 | BV10 | P0 | Detector confidence 0.4999 / 0.5 / 0.5001 and null | Below cutoff uncertain; equality and above eligible with other evidence; null remains unavailable, never fabricated. | PASS |
 | BV11 | P0 | Input bytes 1048575 / 1048576 / 1048577 | Accept up to 1048576 bytes subject to schema; larger input rejected with 413. | NOT RUN |
 | BV12 | P0 | Provider first attempt fails; one retry also fails | At most two attempts; fallback within total 30-second budget. | NOT RUN |
-| BV13 | P0 | Empty retrieval result | No matching evidence; do not claim universal absence. | NOT RUN |
+| BV13 | P0 | Empty retrieval result | No matching evidence; do not claim universal absence. | PASS |
 | BV14 | P0 | Observation gap 1.999 / 2.0 / 2.001 seconds | At most 2 seconds may bridge two supported observations; above 2 stale, no gap duration accumulation. Explicit missing/stale data never bridges. | PASS |
 | BV15 | P0 | Prior telemetry age 1.999 / 2.0 / 2.001 seconds; future sample | Age at most 2 seconds eligible; older or future-only telemetry unknown. | PASS |
 | BV16 | P0 | Frame age at watermark 2.0 / 2.001 seconds | Within 2-second reorder buffer inclusive; beyond buffer indexed late, excluded from live duration until audited recompute. | NOT RUN |

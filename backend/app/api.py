@@ -39,11 +39,19 @@ def current_frame(session_id:str,request:Request):
 
 @router.post('/sessions',status_code=201)
 def create(body:SessionCreate,request:Request):
-    return request.app.state.store.create(load_scenario(body.scenario_id),body.replay_speed,body.execution_mode)
+    created=request.app.state.store.create(load_scenario(body.scenario_id),body.replay_speed,body.execution_mode)
+    if request.app.state.settings.environment=='production' and request.app.state.settings.public_demo_mode:
+        request.app.state.session_owners.bind(created['session_id'],request.state.session_owner)
+    return created
 
 
 @router.get('/sessions')
 def sessions(request:Request,limit:Limit=100,offset:Offset=0):
+    if request.app.state.settings.environment=='production' and request.app.state.settings.public_demo_mode:
+        owner=request.state.session_owner
+        records=request.app.state.store.sessions(limit=request.app.state.settings.max_sessions,offset=0)
+        visible=[row for row in records['items'] if row['session_id'] in request.app.state.session_owners.session_ids(owner)]
+        return {'items':visible[offset:offset+limit],'total':len(visible),'limit':limit,'offset':offset,'as_of':records['as_of']}
     return request.app.state.store.sessions(limit,offset)
 
 

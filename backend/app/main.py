@@ -8,15 +8,17 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
+from starlette.staticfiles import StaticFiles
 
 from . import __version__
-from .config import Settings
+from .config import ROOT, Settings
 from .schemas import HealthResponse
 from .api import router
 from .errors import DomainError
 from .store import Store
 from .ingestion.limits import BodyLimit
 from .ingestion.rate_limit import ApiRateLimit
+from .ingestion.session_access import DemoSessionAccess, SessionOwnerRegistry
 from .ingestion.replay import DatabaseLease, ReplayManager
 from .agent.manager import AgentManager
 
@@ -50,11 +52,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             lease.release()
             logger.info(json.dumps({"event": "shutdown", "build_id": config.build_id}))
 
-    app = FastAPI(title="Sentinel AI", version=__version__, lifespan=lifespan)
+    public_demo=config.environment=='production' and config.public_demo_mode
+    app = FastAPI(title="Sentinel AI", version=__version__, lifespan=lifespan,
+        docs_url=None if public_demo else "/docs", redoc_url=None if public_demo else "/redoc",
+        openapi_url=None if public_demo else "/openapi.json")
     app.state.settings = config
+    app.state.session_owners = SessionOwnerRegistry()
     app.add_middleware(BodyLimit,max_bytes=config.max_input_bytes)
     app.add_middleware(ApiRateLimit,requests_per_minute=config.api_requests_per_minute,
         agent_requests_per_minute=config.agent_requests_per_minute,max_clients=config.rate_limit_max_clients)
+    app.add_middleware(DemoSessionAccess,registry=app.state.session_owners,enabled=public_demo)
     app.include_router(router)
 
     @app.get("/health", response_model=HealthResponse)
@@ -95,5 +102,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         logger.error(json.dumps({"event": "request_failed", "exception_type": type(exc).__name__}))
         return JSONResponse(status_code=500, content={"error": {"code": "internal_error",
             "message": "The request failed. Check server logs; no success was recorded."}})
+
+    if public_demo:
+        dist=ROOT/'frontend'/'dist'
+        if dist.is_dir():
+            app.mount('/',StaticFiles(directory=dist,html=True),name='frontend')
 
     return app

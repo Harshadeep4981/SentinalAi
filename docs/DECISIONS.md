@@ -78,3 +78,7 @@ Version sources checked during Phase 0: [Vite guide](https://vite.dev/guide/) st
 - Keep public deployment blocked while session IDs are the only access boundary. Add a bounded process-local API limiter for local/demo abuse reduction, but require host/gateway identity-aware controls before exposure.
 - Keep model requests disabled in the local demo profile and use a separate demo SQLite database; no credentials are copied into the launcher.
 - Freeze synthetic evaluation input and label hashes before running A/B/C. Keep ground truth outside runtime and label Variant C fallback separately from live inference. The held-out pilot is considered consumed after execution.
+
+| ADR-41 | Public demo sessions use a random opaque Secure/HttpOnly/SameSite=Strict owner cookie, with ownership kept in process memory and one worker. | Minimal synthetic demo isolation without adding an identity provider. Restart invalidates owner bindings; production remains ephemeral, rate-limited, provider-disabled, and not suitable for durable data. | P0-DEPLOY, H08, P0-RESILIENCE |
+| ADR-42 | Production public-demo mode rewrites `/api/` at the ASGI boundary and serves the built frontend from the same process. | Local Vite proxy otherwise masked the production path mismatch. | BP-DASH, H08 |
+| ADR-43 | Render free demo stores SQLite under `/tmp`, includes synthetic development fixtures only, and disables model requests. | No paid resource or secret is needed; ephemeral state and restricted capability must be stated explicitly. | P0-DEPLOY, P0-GROUNDING |

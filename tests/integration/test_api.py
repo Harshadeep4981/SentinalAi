@@ -59,6 +59,26 @@ def test_agent_queue_has_a_separate_tighter_http_rate_limit(tmp_path):
         assert limited.json()['error']['code']=='rate_limit_exceeded'
 
 
+def test_public_demo_owner_cookie_isolation_and_production_ground_truth_route(tmp_path):
+    settings=Settings(_env_file=None,environment='production',public_demo_mode=True,agent_enabled=False,
+        database_path=tmp_path/'public-demo.sqlite3',max_sessions=8)
+    app=create_app(settings)
+    with TestClient(app,base_url='https://testserver') as owner:
+        ready=owner.get('/api/ready')
+        assert ready.status_code==200
+        cookie=ready.headers['set-cookie']
+        created=owner.post('/api/sessions',json={'scenario_id':'normal_daytime','execution_mode':'deterministic'})
+        assert created.status_code==201
+        sid=created.json()['session_id']
+        assert 'HttpOnly' in cookie and 'Secure' in cookie and 'SameSite=Strict' in cookie
+        assert owner.get('/api/sessions').json()['total']==1
+        assert owner.get(f'/api/sessions/{sid}').status_code==200
+    with TestClient(app,base_url='https://testserver') as stranger:
+        assert stranger.get('/api/sessions').json()['total']==0
+        assert stranger.get(f'/api/sessions/{sid}').status_code==404
+        assert stranger.get('/api/evaluation/scenarios').status_code==404
+
+
 def test_demo_configuration_disables_live_provider_even_if_credentials_are_set():
     settings=Settings(_env_file=None,agent_enabled=False,agent_provider='openai_compatible',
         agent_model_id='configured-but-disabled',agent_base_url='https://provider.example/v1',agent_api_key='private-test')

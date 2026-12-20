@@ -50,19 +50,19 @@ The Groq GPT-OSS request path was corrected after diagnostics found that tool de
 
 | Check | Actual result | Scope |
 |---|---|---|
-| Python regression | **163 passed, 0 failed**, 53.21 s; one Starlette/httpx deprecation warning | `.venv\Scripts\python.exe -m pytest -q --junitxml=docs/evidence/phase7-pytest.xml` |
+| Python regression | **164 passed, 0 failed**, 95.56 s; one Starlette/httpx deprecation warning | `.venv\Scripts\python.exe -m pytest -q --junitxml=docs/evidence/phase8-pytest.xml` |
 | Frontend tests | **2 passed** | `npm.cmd test` in `frontend` |
 | Typecheck | PASS | `npm.cmd run typecheck` |
 | Production frontend build | PASS; 18 modules | `npm.cmd run build` |
 | Local Edge/API smoke | PASS; 181 frames/observations, 1 event/visit/alert, 0 duplicate inputs, 0 page errors, 11.48 s | Edge 159; current synthetic aggregate table and deterministic fallback; `docs/evidence/phase4-browser-smoke.json` |
-| Production preview routing | PASS locally | Edge 159; built Vite preview proxied to production-mode API; health/ready schema v4; evaluation route 404; zero page errors; `docs/evidence/phase7-production-preview-smoke.json` |
+| Production preview and same-origin FastAPI routing | PASS locally | Edge 159; Vite proxy plus direct API path; FastAPI served the built Monitor; health/ready schema v4; evaluation route 404; second browser denied session listing/retrieval; zero page errors; `docs/evidence/phase7-production-preview-smoke.json` |
 | Direct live Ask | PASS for one path; 1 tool execution, 3 model requests, 3.208 s | Temporary DB, one successful `get_object_history` call; no claim of general live reliability |
 | Persisted multi-path live workflow | BLOCKED | Six jobs, all rate-limited and fell back |
 | Compact synthetic A/B/C-fallback pilot | PARTIALLY VERIFIED | Fixed 4 cases and held-out challenge 2 cases; tiny synthetic scope, live C NOT RUN; see `phase5-synthetic-evaluation.json` |
 | M01/M03 mutation checks | NOT RUN | Remain NOT RUN in manifest |
-| Public deployment | BLOCKED | No host authorization; no public session authentication/authorization |
+| Public deployment | NOT RUN | Render free Blueprint prepared; actual service, URL and public incognito smoke remain unverified; see final deployment update below |
 
-JUnit output is [phase5-pytest.xml](evidence/phase5-pytest.xml). Machine-readable status is [phase5-verification.json](evidence/phase5-verification.json). The manifest remains **63 PASS / 39 NOT RUN**. Passing the broad test suite does not promote unexecuted acceptance cases.
+Latest JUnit output is [phase8-pytest.xml](evidence/phase8-pytest.xml); historical machine-readable release evidence remains in [phase5-verification.json](evidence/phase5-verification.json). The manifest remains **63 PASS / 39 NOT RUN**. Passing the broad test suite does not promote unexecuted acceptance cases.
 
 ## Performance
 
@@ -78,9 +78,9 @@ AI assistance was used to inspect and modify the provider adapter, runner, evide
 
 ## Limitations and release decision
 
-The application is simulation-only. It has no real-video detector/tracker or independent external evaluation; the small synthetic pilot does not change this. Full live workflow acceptance remains unverified and provider rate-limited. Public session access control is absent; a session ID is not authentication. External hosting, HTTPS routing, mounted-volume persistence, backup/restore and public-browser verification have not been tested. No public URL exists.
+The application is simulation-only. It has no real-video detector/tracker or independent external evaluation; the small synthetic pilot does not change this. Full live workflow acceptance remains unverified and provider rate-limited. Local production-mode session isolation is partially verified with a browser-owner cookie, but actual Render hosting, HTTPS routing, public-browser verification and hosted abuse behavior have not been tested. No public URL exists. Render free storage is ephemeral, so the prepared demo is not durable.
 
-**Decision:** safe for a local, supervised demonstration with fallback clearly labelled. **Not ready for public deployment or a claim of completed Phase 5 evaluation.**
+**Decision:** local synthetic production preview is partially verified with fallback clearly labelled. The Render deployment is prepared but not verified; do not claim public deployment or completed Phase 5 evaluation.
 
 ## 20 December release recovery addendum (12:22 IST pilot; current local changes)
 
@@ -91,3 +91,23 @@ Actual results are in `docs/evidence/phase5-synthetic-evaluation.json`. Fixed sp
 Local hardening adds bounded per-client HTTP request windows and `/ready` SQLite/schema checks. Targeted API tests pass. `scripts/run_local_demo.ps1` launches loopback-only with an isolated SQLite file and disables the provider. This does not provide authentication: session identifiers are not access control. Public exposure remains BLOCKED pending authentication, authorized host, external routing/persistence checks and browser verification. The process-local limiter is not a substitute for trusted gateway controls and can see a proxy address in hosted deployments.
 
 Current manifest remains 63 PASS / 39 NOT RUN. G07, G08, BV18, M01 and M03 remain NOT RUN; the pilot does not upgrade acceptance cases. Final Python regression, frontend tests/typecheck/production build, and Edge/API smoke have now been run; exact Python count is in `docs/evidence/phase7-pytest.xml`, frontend tests were 2/2, typecheck/build passed, and browser smoke passed with zero page errors.
+
+## Final deployment-readiness update (20 December 2026, local evidence only)
+
+The current working tree adds a Render free-plan Docker Blueprint (`render.yaml`) and production packaging. Render settings: service `sentinel-ai-demo`; Docker runtime; root directory `.`; Dockerfile `./Dockerfile`; Docker context `.`; branch `sentinel-release`; auto-deploy on commit; one instance; health check `/ready`; no paid resources. Docker builds the Vite production frontend in Node 22 and runs Python 3.12 as a non-root user. Runtime command is `sh -c 'exec uvicorn backend.app.main:create_app --factory --host 0.0.0.0 --port ${PORT:-10000} --workers 1'`. Render supplies `PORT`; the fallback is for local runs. The environment sets production mode, public demo mode, a separate `/tmp/sentinel-demo.sqlite3` database, small request/client caps, and `SENTINEL_AGENT_ENABLED=false`. No credential or provider secret is part of the package.
+
+The Docker context excludes `.env`, private specifications, tests, evaluation and held-out fixtures/labels, databases, generated verification files, caches, and local build output. Only bundled development synthetic scenarios ship. Production evaluation catalog access returns 404. The app serves the built frontend and handles same-origin `/api/...` requests directly; the local Vite proxy was not relied on for the FastAPI production-mode browser check.
+
+Production-mode local Edge verification at `docs/evidence/phase7-production-preview-smoke.json` passed. It opened Monitor through both Vite preview and the FastAPI static mount; exercised direct and proxied API paths; checked `/health`, `/ready` and SQLite schema v4; confirmed the evaluation route returns 404; created a session in one browser context; and confirmed another context sees no session and receives 404 for the session ID. Browser reported zero page errors. This is localhost evidence only.
+
+**Deployment status:** no Render Blueprint import/build, assigned URL, public HTTPS, or public incognito check has been verified. Do not submit a URL until Render assigns one and the hosted smoke completes. Reviewer access after service activation: open the actual assigned Render URL in a fresh browser; no account or API key should be required; use Monitor to create a synthetic session. Each browser receives an isolated owner cookie. Active ownership is in process memory, so a restart invalidates access to existing sessions. Render's free filesystem is ephemeral, may spin down, and has no persistent disk; all SQLite data is disposable. This configuration is for a temporary synthetic demonstration only, not durable production or confidential evidence.
+
+The actual local Docker image build was not run because Docker/Podman are unavailable here. Render startup, hosted routing, HTTPS, cold start, and public request behavior remain NOT RUN. A pushed Blueprint file alone would not prove Render created a service.
+
+### Acceptance and remaining blockers
+
+The manifest remains 63 PASS / 39 NOT RUN. Current local production browser evidence does not pass H08, which requires an actual public URL/incognito flow. The remaining 19 P0 cases are A02, A07, B08, D03, E08, G07, H01, H08, K01, K07, M01, M03, BV09, BV11, BV12, BV16, BV17, BV19 and BV20. G07 prompt-injection and G08 automatic live explanation are blocked by recent provider rate limits. BV18's six-call/seventh-call portion passed a targeted test, but exact deadline cancellation at 30 seconds was not run, so it remains NOT RUN. No isolated frame-deduplication or telemetry-validation mutant runner exists for M01/M03; no mutation result is claimed. Local ownership evidence is not a substitute for public H08.
+
+The fixed/held-out synthetic pilot remains unchanged and consumed; Variant C was fallback, not live. No new live request is claimed. The public Render profile disables model inference. The technical walkthrough is a script and must be recorded by the user in their own voice; no voice file is present.
+
+Machine-readable latest local sprint results: [`phase8-release-verification.json`](evidence/phase8-release-verification.json). The acceptance manifest's 63/39 total is unchanged; H08 now records the partial local browser evidence while remaining NOT RUN.

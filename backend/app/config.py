@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     )
     environment: Literal["local", "test", "production"] = "local"
     build_id: str = Field(default="phase3-local-20261220", pattern=r"^[A-Za-z0-9._-]{1,80}$")
+    public_demo_mode: bool = False
     agent_enabled: bool = True
     database_path: Path = ROOT / 'data' / 'sentinel.sqlite3'
     sqlite_busy_timeout_ms: int = Field(default=2000, ge=1, le=10000)

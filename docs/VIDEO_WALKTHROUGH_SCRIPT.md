@@ -70,13 +70,13 @@ If the UI shows an actual tool trace, open it and describe only the recorded too
 
 **Show:** Status panel or report summary, then point to the fallback state if visible.
 
-**Say:** “The latest verified local regression result is reported in the final release evidence (the current run will update this count), with two frontend tests, typecheck and production build. The browser smoke indexed 181 frames and observations, produced one event and alert, and had zero page errors. A later six-job live workflow was rate-limited and fell back. Public deployment is blocked because there is no session authentication and no authorized host.”
+**Say:** “The latest regression totals are in the release evidence. The production-mode Edge check served this built Monitor directly from FastAPI, verified the API, health and database readiness, hid the evaluation route, and confirmed a second browser could not access the first browser’s session. That is local evidence; there is no verified public URL yet. Render free storage is temporary and model calls are disabled.”
 
 ### 5:20–6:00 — Architecture and engineering decisions
 
 **Show:** Architecture section in `docs/FINAL_TECHNICAL_REPORT.md` or a simple source view.
 
-**Say:** “The implementation is a FastAPI modular monolith, SQLite/WAL persistence, a React/TypeScript interface, and bounded replay and investigation workers. Deterministic policies stay separate from the optional model. The next release gates are independent evaluation, remaining acceptance cases, public access control, authorized hosting and external verification.”
+**Say:** “The implementation is a FastAPI modular monolith, SQLite/WAL persistence, a React/TypeScript interface, and bounded replay and investigation workers. Deterministic policies stay separate from the optional model. The public demonstration uses synthetic scenarios, browser-owner cookies and conservative request limits; its in-memory ownership and free-plan database state do not survive a restart.”
 
 ## Recording checks
 
@@ -84,3 +84,5 @@ If the UI shows an actual tool trace, open it and describe only the recorded too
 - Never show `.env`, credentials, database contents outside the intended evidence UI, private blueprint files, or raw provider payloads.
 - Do not call the run a public deployment, independent evaluation, real-video perception, or fully verified Phase 5 release.
 - If a screen differs from the expected flow, narrate the observed state and preserve the failure rather than staging or fabricating a result.
+- If the Render service has not been activated and checked at its assigned URL, call it deployment preparation only. Do not read a placeholder URL as a real deployment.
+- The user must record their own voice; this document is a script and contains no voice recording.

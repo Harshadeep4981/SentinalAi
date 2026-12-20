@@ -1,0 +1,44 @@
+﻿{
+  "verified_at": "2026-12-20T09:20:10.592Z",
+  "scope": "local Phase 6 deployment preparation; no external deployment",
+  "source_base_commit": "f49cbaa",
+  "git_status_at_measurement": "uncommitted changes; no remote push",
+  "python_regression": {
+    "command": ".venv\\Scripts\\python.exe -m pytest -q --junitxml=docs/evidence/phase8-pytest.xml",
+    "passed": 164,
+    "failed": 0,
+    "duration_seconds": 95.56,
+    "warning": "One Starlette/httpx TestClient deprecation warning",
+    "artifact": "docs/evidence/phase8-pytest.xml"
+  },
+  "frontend": {
+    "tests": {"command": "npm.cmd test", "passed": 2, "failed": 0},
+    "typecheck": {"command": "npm.cmd run typecheck", "result": "PASS"},
+    "production_build": {"command": "npm.cmd run build", "result": "PASS", "vite_modules": 18}
+  },
+  "production_mode_browser_smoke": {
+    "command": "node.exe tests/production-preview-smoke.mjs (from frontend)",
+    "result": "PASS",
+    "browser": "Microsoft Edge 159.0.4402.72",
+    "checks": [
+      "Vite preview API proxy",
+      "direct same-origin /api route",
+      "FastAPI static frontend mount",
+      "health and ready schema v4",
+      "evaluation route hidden in production",
+      "separate browser context cannot list or retrieve another context's session",
+      "zero browser page errors"
+    ],
+    "artifact": "docs/evidence/phase7-production-preview-smoke.json"
+  },
+  "acceptance": {"registered": 102, "pass": 63, "not_run": 39, "p0_not_run": 19},
+  "render": {
+    "configuration": "prepared in render.yaml for free Docker web service, one instance/worker, PORT binding, /ready health check, synthetic fixtures, model disabled",
+    "docker_build": "NOT RUN; Docker and Podman unavailable locally",
+    "public_url": "NOT RUN",
+    "incognito_public_browser": "NOT RUN",
+    "free_filesystem": "ephemeral; SQLite state is disposable"
+  },
+  "live_provider": "No new live request; recent rate-limit failures remain the capacity evidence. Public configuration disables the provider.",
+  "evaluation": "Existing frozen tiny synthetic A/B/C-fallback results preserved; no new experiment and no live Variant C claim."
+}

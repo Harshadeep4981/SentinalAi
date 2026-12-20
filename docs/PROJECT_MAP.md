@@ -57,5 +57,12 @@ Phase 7 submission artifacts: docs/FINAL_TECHNICAL_REPORT.md, docs/VIDEO_WALKTHR
 - `scripts/run_local_demo.ps1`: isolated loopback demo settings and separate SQLite path; provider disabled.
 - `fixtures/evaluation/inputs-fixed.json`, `fixtures/held_out/inputs-held-out.json`, `evaluation/labels/`: frozen six-case synthetic pilot, labels outside runtime. Raw and hash evidence: `docs/evidence/phase5-synthetic-evaluation.json` and `phase5-evaluation-freeze.json`.
 - `EvaluationWorkspace.tsx` and local-only catalog API render aggregate pilot metrics; raw scenario outputs and labels are not returned.
-- Public deployment is still blocked: no session authentication/authorization, no authorized host, and no external routing or persistence verification.
-- `frontend/tests/production-preview-smoke.mjs`: local production-mode API + built Vite preview and Edge verification; artifact `docs/evidence/phase7-production-preview-smoke.json`. This does not represent an external deployment.
+- Public deployment is prepared but unverified: Render free Blueprint plus local per-browser session ownership exist; no actual service URL, hosted routing or public incognito evidence exists. Free filesystem is ephemeral.
+- `frontend/tests/production-preview-smoke.mjs`: production-mode FastAPI, static frontend, direct `/api` routing, Vite preview proxy, health/readiness and Edge session-isolation verification; artifact `docs/evidence/phase7-production-preview-smoke.json`. This does not represent an external deployment.
+
+## Phase 6 deployment preparation update (20 December 2026)
+
+- Added production-only browser owner cookies and fail-closed per-session checks. A local production-mode Edge smoke verifies session listing and retrieval isolation. Ownership is process memory only; one worker is required and active browser ownership is lost on restart.
+- Added `Dockerfile`, `.dockerignore` and `render.yaml` for a one-instance Render free synthetic demo. The image includes only development fixtures and excludes private specs, evaluation/held-out data, labels, tests, secrets and databases. Provider is disabled.
+- Production-mode FastAPI rewrites same-origin `/api/` paths and serves the built frontend. This fixed the mismatch that local Vite's proxy had masked.
+- Render's free filesystem is ephemeral, so `/tmp/sentinel-demo.sqlite3` is disposable. Local verification does not prove Render build, public routing, HTTPS, or H08.
