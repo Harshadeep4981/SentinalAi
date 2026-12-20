@@ -10,7 +10,6 @@ services:
     autoDeployTrigger: commit
     healthCheckPath: /ready
     numInstances: 1
-    maxShutdownDelaySeconds: 30
     envVars:
       - key: SENTINEL_ENVIRONMENT
         value: production
