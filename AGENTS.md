@@ -2,7 +2,7 @@
 
 Sole aim: build a publicly accessible, trustworthy drone security analyst that transforms video and telemetry into evidence-grounded intelligence: PERCEIVE → REMEMBER → INVESTIGATE → VERIFY → RESPOND. Optimize correctness, reliability, explainability and reproducible assignment evidence.
 
-Before modifying code, read this file, STATUS.md, the actual repository and the complete authoritative v2 blueprint. Work on only the explicitly authorized phase. Phase 1 and Phase 2 were explicitly approved on 19 December 2026. Phase 3 was explicitly authorized on 20 December 2026. Stop after the Phase 3 report; Phase 4 requires new approval.
+Before modifying code, read this file, STATUS.md, the actual repository and the complete authoritative v2 blueprint. Work on only the explicitly authorized phase. Phase 1 and Phase 2 were explicitly approved on 19 December 2026. Phase 3, Phase 4 and Phase 5 were explicitly authorized on 20 December 2026. Complete and verify Phase 4 before implementing Phase 5; stop after the Phase 5 report. Phase 6 requires new approval.
 
 ## Source hierarchy
 
@@ -31,4 +31,4 @@ Implementation statuses: PLANNED; IMPLEMENTED / UNVERIFIED; PARTIALLY VERIFIED; 
 - Index every valid source frame once, including unanalysed frames; never invent labels for skipped frames. Separate event and ingestion times. Use virtual event time in simulation. Gaps/stale observations never extend supported duration or prove an exit.
 - Fail visibly: no swallowed exceptions, silent loss or premature success. Bound input, queues, retries and agent work. Core alerts/search must survive agent failures once implemented.
 - Never print secrets or commit .env, sensitive databases, private-specs, virtual environments, caches, node_modules or model binaries. Health reports only executed checks. Localhost is not a public deployment.
-- Preserve user files; no destructive operations or unrelated project changes. Current user scope is local-only; public hosting is BLOCKED. Stop after the Phase 3 report. Do not proceed to Phase 4 without approval.
+- Preserve user files; no destructive operations or unrelated project changes. Current user scope is local-only; public hosting is BLOCKED. Stop after the Phase 5 report. Do not proceed to Phase 6 without approval.

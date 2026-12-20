@@ -1,6 +1,6 @@
 # Architecture and implemented contracts
 
-Sentinel AI is a Python/FastAPI modular monolith with SQLite WAL, one bounded replay worker, one bounded investigation worker, and a React/TypeScript/Vite client with bounded polling. Phase 1 persists source frames, telemetry, and observations. Phase 2 adds source-hint-scoped anonymous tracks, transactional temporal memory, deterministic policies, deduplicated alerts, retrieval APIs, and a functional Incident Center. Phase 3 adds a configurable OpenAI-compatible provider, bounded read-only tools, validated/persisted investigation results and traces, deterministic outage answers, and contextual Ask. Without credentials, no live model call is made. The simulation is not computer vision.
+Sentinel AI is a Python/FastAPI modular monolith with SQLite WAL, one bounded replay worker, one bounded investigation worker, and a React/TypeScript/Vite client with bounded polling. Phase 1 persists source frames, telemetry, and observations. Phase 2 adds source-hint-scoped anonymous tracks, transactional temporal memory, deterministic policies, deduplicated alerts, retrieval APIs, and a functional Incident Center. Phase 3 adds a configurable OpenAI-compatible provider, bounded read-only tools, validated/persisted investigation results and traces, deterministic outage answers, and contextual Ask. Phase 4 adds a local-only Scenario Lab over persisted sessions. Phase 5 adds isolated evaluation data and measured A/B/C runners; live model C remains blocked without credentials. The simulation is not computer vision.
 
 ```mermaid
 flowchart TD
@@ -14,8 +14,9 @@ flowchart TD
   P --> A[Deduplicated alert lifecycle + evidence]
   A --> DB
   DB --> API[Session-scoped FastAPI retrieval]
-  API --> UI[Monitor / Incidents / Memory event search]
+  API --> UI[Monitor / Incidents / Memory + Ask / Evaluation]
   DB -. Phase 3 only .-> Q[Bounded read-only LLM investigation]
+  API -. local mode only .-> EV[Scenario Lab catalog]
 ```
 
 ## Input, ordering, and temporal semantics
@@ -40,10 +41,10 @@ SQLite uses WAL, foreign keys, a bounded busy timeout, composite session-scoped 
 
 Phase 1 routes remain: scenarios, sessions, replay lifecycle/progress, frame list/detail/ingest/batch, telemetry, observations, gaps, receipts, flush, and health. Phase 2 adds bounded session-scoped retrieval for tracks and track evidence, events and event evidence, policies, alerts, alert details, and alert evidence. Event filters support time range, object class, zone, and event type; alert filters support time range, lifecycle, and severity. Pagination is bounded and chronological; responses include committed `as_of` metadata. There is no public policy mutation route.
 
-The Monitor shows actual persisted progress, tracks, visit/event summaries, and inspectable frame evidence. Memory + Ask filters persisted frames and events; conversational Ask remains explicitly pending. Incident Center displays persisted alert counts/states, policy/version, severity, timestamps, supported duration, uncertainty, explanation, and linked evidence. Evidence links open the indexed source frame. The UI has loading, error, and disconnected states and polls active replay at one-second intervals, backing off when idle.
+The Monitor shows actual persisted progress, tracks, visit/event summaries, and inspectable frame evidence. Memory + Ask filters persisted frames/events and uses durable Ask/summary jobs with explicit fallback origin. Incident Center displays persisted alerts, policy/version, severity, timestamps, supported duration, uncertainty, investigation result and linked evidence. Evaluation's Scenario Lab uses the same persisted replay path and displays separately sourced development expectations after processing; the local-only catalog route returns 404 in production. Evidence links open indexed source frames. Polling is bounded and backs off when idle.
 
 Local development uses Vite's loopback proxy. No public host or persistent hosted disk is configured or authorized. The health endpoint reports only HTTP/config checks; it does not claim the database, computer vision, or LLM provider is healthy.
 
 ## Agent boundary (Phase 3)
 
-The agent uses allowlisted, typed, server-session-scoped read-only search/event/frame/telemetry/policy/history/statistics tools, at most six executed calls and a 30-second monotonic budget. It validates evidence references and recomputes numeric claims before persistence. Retrieved text remains untrusted data. Provider access is server-side and optional; fallback is explicitly labelled. No safety diagnosis, drone command, or biometric identity is implemented. Public hosting remains blocked; Phase 4 is outside this authorization.
+The agent uses allowlisted, typed, server-session-scoped read-only search/event/frame/telemetry/policy/history/statistics tools, at most six executed calls and a 30-second monotonic budget. It validates evidence references and recomputes numeric claims before persistence. Retrieved text remains untrusted data. Provider access is server-side and optional; fallback is explicitly labelled. No safety diagnosis, drone command, or biometric identity is implemented. Public hosting remains blocked; Phase 6 requires new approval.

@@ -1,8 +1,8 @@
 # Sentinel AI
 
-Autonomous, evidence-grounded drone security intelligence — **Phase 3 local implementation**.
+Autonomous, evidence-grounded drone security intelligence — **Phase 4 local implementation**.
 
-Currently implemented locally: SQLite WAL persistence and schema migration; bounded simulation replay and observation extraction; source-hint-scoped tracks; persisted visits, zone transitions, supported duration and uncertainty; versioned deterministic policies and alerts; scoped event/alert/frame retrieval; Monitor, Memory + Ask, Incident Center, bounded read-only investigation tools, persisted traces/results and evidence validation. Simulation uses authored observations/text and does not perform computer vision. Without configured provider credentials, the application labels and uses deterministic fallback. See [STATUS.md](STATUS.md) and [Phase 3 report](docs/PHASE3_REPORT.md) for executed evidence and limitations.
+Currently implemented locally: SQLite WAL persistence; bounded simulation replay; temporal visits, policies and alerts; scoped retrieval; Monitor, Incidents, Memory + Ask and a local-only Evaluation Scenario Lab; bounded read-only investigation tools and persisted traces. The Scenario Lab runs seven development fixtures through the real replay path and labels comparisons as non-independent development contracts. Simulation uses authored observations/text and does not perform computer vision. Without configured provider credentials, the application labels deterministic fallback. See [STATUS.md](STATUS.md) and [Phase 4 report](docs/PHASE4_REPORT.md) for evidence and limits.
 
 ## Local setup (Windows PowerShell)
 
@@ -75,13 +75,21 @@ node frontend/tests/phase3-smoke.mjs
 
 They reuse installed Edge and write actual evidence to `docs/evidence/`. Phase 3 benchmark provider results use an explicitly labelled scripted test double and deterministic fallback; no live model latency is implied.
 
+The Phase 4 Scenario Lab browser gate is:
+
+```powershell
+node frontend/tests/phase4-smoke.mjs
+```
+
+It uses local Edge and loopback services, runs a real persisted scenario and records actual pipeline, incident, Ask, summary and evidence behavior. Development expectations are shown separately and are not independent evaluation results.
+
 ## Project references
 
 - [Requirements](docs/REQUIREMENTS.md), [architecture/contracts](docs/ARCHITECTURE.md), [decisions/boundaries](docs/DECISIONS.md), [implementation plan](docs/IMPLEMENTATION_PLAN.md).
 - [Acceptance tests](docs/ACCEPTANCE_TESTS.md), [machine manifest](evaluation/acceptance_manifest.json), [traceability](docs/TRACEABILITY.md), [evaluation method](docs/EVALUATION.md).
 - [Dataset boundaries](fixtures/README.md), [actual project map](docs/PROJECT_MAP.md), [AI usage](docs/AI_USAGE_LOG.md), [standing agent instructions](AGENTS.md).
 
-Render the acceptance document with `.\.venv\Scripts\python.exe scripts/render_acceptance.py`. Regenerate deterministic development inputs with `.\.venv\Scripts\python.exe scripts/generate_development_fixtures.py`. Neither command executes an intelligence pipeline. Independent evaluation and held-out datasets are still planned; labels stay outside application input. Keep private blueprints, credentials, databases, caches and model binaries out of Git.
+Render the acceptance document with `.\.venv\Scripts\python.exe scripts/render_acceptance.py`. Regenerate deterministic development inputs with `.\.venv\Scripts\python.exe scripts/generate_development_fixtures.py`. Neither command executes an intelligence pipeline. The independent fixed and held-out evaluation study is Phase 5 work; labels stay outside application processing. Keep private blueprints, credentials, databases, caches and model binaries out of Git.
 
-User requested local completion; public deployment is blocked until an authorized Python host is supplied. Deadline user-confirmed: **20 December 2026, 12:00 IST**; receipt email was not independently inspected. Phase 3 is authorized and implemented locally; Phase 4 requires new approval.
+User requested local completion; public deployment is blocked until an authorized Python host is supplied. Deadline user-confirmed: **20 December 2026, 12:00 IST**; receipt email was not independently inspected. Phase 4 is verified locally; Phase 5 is authorized; Phase 6 requires new approval.
 #

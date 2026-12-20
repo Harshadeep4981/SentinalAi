@@ -2,6 +2,7 @@ import { StrictMode, useCallback, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { fetchHealth, type Health } from './health';
 import { AgentWorkspace } from './AgentWorkspace';
+import { EvaluationWorkspace } from './EvaluationWorkspace';
 import './styles.css';
 
 type Row = Record<string, any>;
@@ -66,7 +67,7 @@ function App(){
   const visibleIncidents=incidentRows.filter(item=>(!incidentStateFilter||item.state===incidentStateFilter)&&(!incidentSeverityFilter||item.severity===incidentSeverityFilter));
   return <div className="app"><aside><a className="brand" href="#main"><span className="mark">S</span>Sentinel AI</a><p className="subtitle">Security intelligence</p>
     <nav aria-label="Workspaces">{['Monitor','Incidents','Memory + Ask','Evaluation'].map(n=><button key={n} aria-current={view===n?'page':undefined} onClick={()=>setView(n)}>{n}</button>)}</nav>
-    <div className="sidebar-note">Phase 1 · SIMULATED FRAME STREAM<br/><span>Local development</span></div></aside>
+    <div className="sidebar-note">LOCAL REPLAY · SIMULATION<br/><span>Backend-derived evidence</span></div></aside>
     <main id="main"><header><div><p className="eyebrow">{view==='Monitor'?'SIMULATED FRAME STREAM':'Engineering preview'}</p><h1>{view}</h1></div><span className={`tag ${connected?'connected':'disconnected'}`}>{connected?'Backend connected':'Backend disconnected'}</span></header>
     {notice&&<p role="alert" className="notice">{notice}</p>}
     {view==='Monitor'?<>
@@ -102,7 +103,7 @@ function App(){
       {query.object_class||query.zone?<p>Filters: {query.object_class||'any object'} · {query.zone||'any zone'}</p>:null}
       <h3>Persisted temporal events</h3><ul>{events.map(e=><li key={e.event_id}>{e.object_class} · {e.zone_id??'unknown zone'} · {e.state} · {e.supported_duration_seconds}s · {e.started_at}</li>)}</ul>
       <ul>{frames.map(f=><li key={f.frame_id}><button className="text-button" onClick={()=>selectFrame(f.frame_id)}>{f.frame_id} · {f.event_time}</button> · {f.observations?.map((o:Row)=>`${o.object_class}${o.zone_id?` @ ${o.zone_id}`:''}`).join(', ')||'No analysed observations'}</li>)}</ul>
-      <AgentWorkspace sessionId={session?.session_id} frameDetail={detail} onInspect={id=>void selectFrame(id)}/></section></>:<section className="workspace"><div className="placeholder-symbol">□</div><p className="eyebrow">Planned workspace</p><h2>{view} is not available yet</h2><p>Evaluation runs are a future phase.</p></section>}
+      <AgentWorkspace sessionId={session?.session_id} frameDetail={detail} onInspect={id=>void selectFrame(id)}/></section></>:<EvaluationWorkspace/>}
     <footer>Stored observations describe simulated text input; they are not computer vision. <span>Deterministic alerts stay operational if the AI provider is unavailable.</span></footer></main></div>;
 }
 createRoot(document.getElementById('root')!).render(<StrictMode><App/></StrictMode>);

@@ -1,0 +1,20 @@
+{
+  "measured_at": "2026-12-20T03:10:31.582Z",
+  "build_id": "phase4-local-20261220",
+  "status": "PASS",
+  "browser": "159.0.4402.72",
+  "checks": [
+    "local-only expected-value catalog is isolated from production route",
+    "implemented development scenario catalog and explicit unsupported list rendered",
+    "midnight gate executed through persisted session/replay and matched development contract",
+    "actual chronological event and linked frame evidence navigated",
+    "policy alert and investigation fallback/trace inspected",
+    "unsupported question sent through persisted Ask pipeline and clarified",
+    "one-sentence summary requested and returned with explicit fallback origin"
+  ],
+  "session_id": "afa75dd9cc2243ce95251e4583f6950f",
+  "scenario_id": "midnight_gate",
+  "run_wall_time": "9.79 s wall time",
+  "page_errors": [],
+  "provider_state": "unconfigured; deterministic fallback only"
+}

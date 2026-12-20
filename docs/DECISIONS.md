@@ -55,3 +55,10 @@ Version sources checked during Phase 0: [Vite guide](https://vite.dev/guide/) st
 | ADR-31 | One optional OpenAI-compatible provider is configured only when provider, model ID, HTTPS (or loopback HTTP) base URL, and server-side API key are all supplied. Tool use and JSON-object output are required; response bytes and each request are bounded. | No provider was supplied at Phase 0/3. Local fallback stays usable and live execution is never implied. | F01-F04, P1-AGENT |
 | ADR-32 | One bounded worker runs durable alert/manual/summary/question jobs. Results and redacted tool arguments/status/latency traces are persisted; user text and retrieved descriptions are untrusted. Structured claims must cite retrieved evidence and pass runner and transaction-level validation before persistence. | Keep deterministic rules independent and expose an auditable failure path without persisting prompts or secrets in traces. | G01-G08, K04, K09, K12, M04, BV18 |
 | ADR-33 | When no provider is configured or a provider/validation failure occurs, deterministic read-only retrieval renders the response and labels it fallback; numeric values and time scopes are calculated from committed rows. | Preserve Ask and incident continuity while being explicit that no model response occurred. | F01-F04, G01-G06, M06 |
+
+## Phase 4 decisions (20 December 2026)
+
+| ID | Decision | Reason / consequence | Requirements |
+|---|---|---|---|
+| ADR-34 | Scenario Lab's expectation catalog is a local-only read path, outside ingestion/temporal/agent modules. Production configuration returns 404. No mutation or fault-injection UI/API was added. | Keep development labels isolated from product outputs and avoid public defect controls. Development comparisons are labelled non-independent. | D-1, P1-LAB, P0-GROUNDING |
+| ADR-35 | Scenario Lab creates normal persisted sessions and uses the existing replay worker/APIs; it displays only the seven real source fixtures plus named QA checks and explicit unsupported reasons. | Avoid hardcoded results and a parallel simulation path; retain actual evidence and worker behavior. | BP-DASH, E08, H01-H02 |

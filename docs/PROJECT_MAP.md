@@ -1,45 +1,47 @@
 # Actual project map
 
-Updated 20 December 2026 from the Phase 3 working tree. Phase 0–2 evidence is preserved in their existing reports; Phase 3 status and limits are in [PHASE3_REPORT.md](PHASE3_REPORT.md). Public hosting is blocked and live provider execution is unverified.
+Updated 20 December 2026 from the Phase 4 verified working tree. Phase 0–4 evidence is in separate reports. Phase 5 is authorized; public hosting and live provider execution remain blocked.
 
 ```text
 SentinalAI/
-  AGENTS.md                         standing engineering and phase scope
-  STATUS.md                         current phase and evidence summary
+  AGENTS.md                         standing engineering and authorized-phase scope
+  STATUS.md                         implementation status and verification evidence
+  README.md                         local setup, commands and scope
   backend/app/
-    api.py                          session, replay, retrieval, investigations, Ask APIs
-    config.py                       validated limits and optional server-side provider config
-    agent/
-      manager.py                    one bounded durable investigation worker
-      runner.py                     bounded model/tool state machine and deterministic fallback
-      provider.py                   OpenAI-compatible async HTTP adapter and safe status
-      tools.py                      typed, scoped read-only retrieval allowlist
-      grounding.py                  evidence and claim validation
-      persistence.py                durable queue and independent result validation
-      answers.py                    evidence-backed deterministic answers/summary
-      fallback.py                   outage and validation fallback
-    ingestion/                      simulation, bounded replay, ordering and extraction
-    perception/simulation.py        authored simulation observation adapter; no CV claim
-    store.py                        SQLite schema, transactions, indexes, retrieval and lifecycle
-    temporal.py                     visits, supported time, policies and deterministic alerts
+    api.py                          sessions, replay, retrieval, investigation and Ask APIs
+    evaluation.py                   local-only read-only Scenario Lab catalog
+    config.py                       bounded runtime and optional server-side provider config
+    agent/                          durable worker, typed tools, provider, grounding, fallback
+    ingestion/                      simulation, frame validation and bounded replay
+    perception/simulation.py        authored/text observations; no CV claim
+    store.py                        SQLite schema, transactions, indexes and persistence
+    temporal.py                     visits, supported duration, policies and deterministic alerts
   frontend/src/
-    main.tsx                        Monitor, Memory + Ask, Incident Center integration
-    AgentWorkspace.tsx              conversation, investigation trace and evidence UI
+    main.tsx                        Monitor, Incidents, Memory + Ask and Evaluation shell
+    AgentWorkspace.tsx              investigation, Ask, summary, traces and evidence links
+    EvaluationWorkspace.tsx         real replay runs, contract checks and incident evidence
+  evaluation/
+    acceptance_manifest.json        102 registered acceptance/boundary records
+    development_expectations.json   authored development contracts; not independent labels
+    scenario_lab_catalog.json       local QA checks and explicit unsupported scenarios
+  fixtures/
+    development/                    seven deterministic source-input fixtures
+    evaluation/                     reserved for fixed independent input/label sets
+    held_out/                       reserved for untouched challenge sets
   tests/
-    integration/test_agent.py       durable worker, recovery, fallback, tool/grounding and QA contracts
-    unit/test_agent_provider.py     HTTP parsing, credentials, retry errors, timeout and response bounds
-    integration/                    ingestion, replay, temporal and API regression
-  frontend/tests/phase3-smoke.mjs   real loopback HTTP, Edge, Ask, restart and evidence smoke
+    integration/                    real storage, replay, API, temporal, agent and lab contracts
+    unit/                           schemas, config, provider and pure-function contracts
+  frontend/tests/
+    phase3-smoke.mjs                real local backend/Vite/Edge Ask, recovery and evidence
+    phase4-smoke.mjs                Scenario Lab, incident, Ask and summary browser gate
   scripts/
-    benchmark_phase3.py             SQLite/alert and test-double/fallback performance measurements
-    render_acceptance.py            render Markdown from acceptance manifest
-  evaluation/acceptance_manifest.json
-                                    source of truth for 102 acceptance and boundary cases
+    benchmark_phase3.py             ingestion, alert, test-double and fallback measurements
+    render_acceptance.py            render Markdown from the machine manifest
   docs/
-    PHASE0_REPORT.md, PHASE1_REPORT.md, PHASE2_REPORT.md, PHASE3_REPORT.md
-    evidence/                        captured test, browser and benchmark results
+    PHASE0_REPORT.md ... PHASE4_REPORT.md
+    evidence/                       raw per-phase browser, test and benchmark records
 ```
 
-Ignored local-only paths include `.git/`, `.venv/`, `private-specs/`, `.verification/`, `frontend/node_modules/`, `frontend/dist/`, and caches. Do not commit local databases, `.env`, credentials, private specifications or model files. `.env.example` contains only inert defaults and commented optional provider key names.
+Ignored local-only paths include `.git/`, `.venv/`, `private-specs/`, `.verification/`, `frontend/node_modules/`, `frontend/dist/`, and caches. Never commit `.env`, databases, credentials, private specifications, model files or generated dependencies.
 
-The agent supports scoped event search, event/frame/telemetry/policy/object history/alert/statistics tools; its result and tool trace are persisted. The UI renders explicit fallback status and clickable frame evidence. Automatic model output remains unverified because the provider credentials are absent. There is no real-video detector, tracker, crossing inference, biometric identity, public deployment, Scenario Lab or Phase 4 implementation.
+The Scenario Lab runs the seven development source fixtures through the normal persisted replay path. It reads separately stored expectations only in the local-only catalog route and does not pass labels to ingestion, temporal, policy or agent code. Its comparisons are not independent evaluation results. There are no mutation/fault controls, real-video detector/tracker, crossing inference, biometric identity, public deployment, completed fixed/held-out evaluation, or Phase 6 implementation.

@@ -1,4 +1,6 @@
-# Evaluation methodology — PLANNED, no measured product metrics
+# Evaluation methodology — Phase 4 Scenario Lab verified; independent study in progress
+
+The local Scenario Lab runs seven existing development fixtures through the normal persisted replay path and checks separately authored development expectations. These checks are diagnostic development contracts, not independent fixed-evaluation evidence. The catalog route is available only when `SENTINEL_ENVIRONMENT=local`; ingestion, temporal rules and the agent do not load expected labels. Phase 4 browser evidence is in `docs/evidence/phase4-browser-smoke.json`.
 
 Primary controlled comparison: **A** independent frame-level rules; **B** same observations/policies with tracks/temporal events; **C** identical B deterministic alerts plus a grounded tool agent. A cannot infer dwell and receives no future context. C is not expected to improve deterministic alert recall over B by design. Do not assume any variant wins. Optional P2 frame-wise/contextual/hybrid LLM comparison uses one provider/model and declared token budget; it cannot replace A/B/C.
 

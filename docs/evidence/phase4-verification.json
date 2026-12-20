@@ -1,0 +1,72 @@
+{
+  "build_id": "phase4-local-20261220",
+  "verified_at": "2026-12-20T03:10:31.582000+00:00",
+  "status": "PASS",
+  "scope": "Local Scenario Lab and product workflow; seven development fixtures, not independent evaluation.",
+  "commands": [
+    {
+      "command": ".venv\\Scripts\\python.exe -m pytest tests/integration/test_evaluation_api.py -q",
+      "exit_code": 0,
+      "passed": 3,
+      "failed": 0
+    },
+    {
+      "command": "npm.cmd run test",
+      "exit_code": 0,
+      "passed": 2,
+      "failed": 0
+    },
+    {
+      "command": "npm.cmd run typecheck",
+      "exit_code": 0
+    },
+    {
+      "command": "npm.cmd run build",
+      "exit_code": 0,
+      "modules_bundled": 18
+    },
+    {
+      "command": "node frontend/tests/phase4-smoke.mjs",
+      "exit_code": 0,
+      "artifact": "docs/evidence/phase4-browser-smoke.json"
+    }
+  ],
+  "scenario_fixtures": {
+    "count": 7,
+    "run_through": "existing session create + deterministic replay + SQLite persistence",
+    "verified_by": "tests/integration/test_evaluation_api.py",
+    "scope": "development contracts, not independent"
+  },
+  "browser": {
+    "browser": "Edge 159.0.4402.72",
+    "frames": 181,
+    "observations": 181,
+    "events": 1,
+    "visits": 1,
+    "alerts": 1,
+    "duplicate_inputs": 0,
+    "wall_seconds": 9.79,
+    "page_errors": 0,
+    "checks": [
+      "Scenario Lab catalog and unsupported listing",
+      "contract check",
+      "chronological event timeline",
+      "alert policy and investigation fallback trace",
+      "frame evidence inspection",
+      "unsupported Ask clarification",
+      "one sentence fallback summary"
+    ],
+    "artifact": "docs/evidence/phase4-browser-smoke.json"
+  },
+  "security_boundary": {
+    "catalog_route_local_only": true,
+    "production_request": "404 verified",
+    "expected_values_loaded_by": "isolated Scenario Lab catalog only",
+    "fault_injection_route_added": false
+  },
+  "external_limitations": [
+    "No live provider configured; no model call or live prompt-injection resistance test.",
+    "Simultaneous incidents, possible safety incidents, 10000-frame UI run, live video and injected provider failure are explicitly unsupported.",
+    "Development expectations are not independent fixed evaluation labels."
+  ]
+}

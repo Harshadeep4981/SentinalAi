@@ -43,8 +43,12 @@ def load_scenario(name: str):
 
 
 def list_scenarios():
-    return [{'scenario_id':name,'name':label,'source_mode':'simulation',
-             'input_frames':len(load_scenario(name)['records'])} for name,label in SCENARIOS.items()]
+    items=[]
+    for name,label in SCENARIOS.items():
+        source=load_scenario(name)
+        items.append({'scenario_id':name,'name':label,'source_mode':'simulation',
+            'input_frames':len(source['records']),'source_hash':source['source_hash']})
+    return items
 
 
 def bind_record(raw: dict, session_id: str) -> IngestionRecord:

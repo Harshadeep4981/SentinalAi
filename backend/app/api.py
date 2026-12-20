@@ -6,6 +6,7 @@ from pydantic import AwareDatetime
 
 from .errors import DomainError
 from .ingestion.scenarios import list_scenarios, load_scenario
+from .evaluation import scenario_lab_catalog
 from .schemas import GapInput, IngestionBatch, IngestionRecord, QuestionRequest, SessionCreate, TelemetrySample
 
 router=APIRouter()
@@ -15,6 +16,11 @@ Offset=Annotated[int,Query(ge=0,le=1000000)]
 
 @router.get('/scenarios')
 def scenarios(): return {'items':list_scenarios()}
+
+
+@router.get('/evaluation/scenarios')
+def evaluation_scenarios(request:Request):
+    return scenario_lab_catalog(request.app.state.settings.environment)
 
 
 @router.get('/sessions/{session_id}/current-frame')

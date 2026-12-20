@@ -3,8 +3,10 @@
 **Phase 0:** PASS WITH EXTERNAL BLOCKERS at baseline `acc385e`.
 **Phase 1:** PASS WITH EXTERNAL BLOCKERS; evidence preserved in `docs/PHASE1_REPORT.md`.
 **Phase 2:** VERIFIED locally; evidence preserved in `docs/PHASE2_REPORT.md`.
-**Phase 3:** LOCALLY VERIFIED / LIVE PROVIDER BLOCKED. User authorized Phase 3 on 20 December 2026. Stop after its report; Phase 4 needs new approval.
-**Build reference:** `phase3-local-20261220`; no remote push or hosting provisioned.
+**Phase 3:** LOCALLY VERIFIED / LIVE PROVIDER BLOCKED; evidence preserved in `docs/PHASE3_REPORT.md`.
+**Phase 4:** VERIFIED locally; evidence preserved in `docs/PHASE4_REPORT.md`.
+**Phase 5:** Authorized on 20 December 2026; experimental evaluation is in progress. Stop after its report; Phase 6 needs new approval.
+**Build reference:** `phase4-local-20261220`; no remote push or hosting provisioned.
 
 ## Phase 3 delivered
 
@@ -31,4 +33,10 @@ The benchmark in `docs/evidence/phase3-benchmark.json` ran on Windows 11, Python
 | Acceptance manifest | PARTIALLY VERIFIED | 61/102 cases PASS across prior phases and this phase; 41 remain NOT RUN. Phase 3 G08 and full BV18 boundary remain NOT RUN. |
 | Real-video perception, public hosting and held-out evaluation | BLOCKED / DEFERRED | No video/model/labels or authorized host supplied. Localhost is not public deployment. |
 
-The frontend emits one Starlette/httpx `TestClient` deprecation warning in Python tests; no failures. See `docs/PHASE3_REPORT.md` for exact test commands, pass/unrun acceptance IDs, remaining limitations and handoff.
+The Phase 3 frontend regression emitted one Starlette/httpx `TestClient` deprecation warning; there were no failures. See `docs/PHASE3_REPORT.md` for exact Phase 3 commands, acceptance IDs and limits.
+
+## Phase 4 gate
+
+The fourth workspace now runs all seven implemented development scenarios through the real session/replay/SQLite path. Separately stored expectations are only exposed by a read-only Scenario Lab catalog in local mode and do not enter ingestion, policy or agent logic. The UI shows actual progress/counts, development-contract checks, event timeline, policy and uncertainty, evidence frames, investigation origin/trace, contextual Ask and a one-sentence summary. Unsupported simultaneous incidents, safety diagnosis, 10,000-frame UI runs, live video and injected provider failure are labelled as unsupported.
+
+Phase 4 Python integration tests passed **3/3**; frontend tests passed **2/2**, typecheck and production build passed. Real Edge/API smoke passed with 181 frames/observations, 1 event/visit, 1 alert, 0 duplicate inputs and 0 browser page errors. Details: [`PHASE4_REPORT.md`](docs/PHASE4_REPORT.md), [`phase4-verification.json`](docs/evidence/phase4-verification.json), [`phase4-browser-smoke.json`](docs/evidence/phase4-browser-smoke.json). The fixture expectations are development contracts, not independent evaluation evidence.
