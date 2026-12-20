@@ -34,6 +34,34 @@ def test_error_envelopes_and_unimplemented_endpoint():
         assert client.post('/health').status_code==405
 
 
+def test_http_rate_limits_return_bounded_retry_after_and_health_remains_available(tmp_path):
+    settings=Settings(_env_file=None,database_path=tmp_path/'rate-limit.sqlite3',api_requests_per_minute=10)
+    with TestClient(create_app(settings)) as client:
+        for _ in range(10): assert client.get('/scenarios').status_code==200
+        limited=client.get('/scenarios')
+        assert limited.status_code==429
+        assert limited.json()['error']['code']=='rate_limit_exceeded'
+        assert int(limited.headers['retry-after'])>=1
+        assert client.get('/health').status_code==200
+
+
+def test_agent_queue_has_a_separate_tighter_http_rate_limit(tmp_path):
+    settings=Settings(_env_file=None,database_path=tmp_path/'agent-rate-limit.sqlite3',
+        api_requests_per_minute=20,agent_requests_per_minute=1)
+    with TestClient(create_app(settings)) as client:
+        path='/sessions/not-a-session/conversations/not-a-conversation/messages'
+        assert client.post(path,json={'question':'safe test'}).status_code==404
+        limited=client.post(path,json={'question':'safe test'})
+        assert limited.status_code==429
+        assert limited.json()['error']['code']=='rate_limit_exceeded'
+
+
+def test_demo_configuration_disables_live_provider_even_if_credentials_are_set():
+    settings=Settings(_env_file=None,agent_enabled=False,agent_provider='openai_compatible',
+        agent_model_id='configured-but-disabled',agent_base_url='https://provider.example/v1',agent_api_key='private-test')
+    assert settings.agent_provider_configured is False
+
+
 def test_validation_does_not_echo_input():
     app=create_app(Settings(_env_file=None))
     @app.get('/test-validation')

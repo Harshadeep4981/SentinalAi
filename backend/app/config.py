@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     )
     environment: Literal["local", "test", "production"] = "local"
     build_id: str = Field(default="phase3-local-20261220", pattern=r"^[A-Za-z0-9._-]{1,80}$")
+    agent_enabled: bool = True
     database_path: Path = ROOT / 'data' / 'sentinel.sqlite3'
     sqlite_busy_timeout_ms: int = Field(default=2000, ge=1, le=10000)
     max_active_replays: int = Field(default=1, ge=1, le=1)
@@ -34,6 +35,9 @@ class Settings(BaseSettings):
     confidence_cutoff: float = Field(default=0.5, ge=0, le=1)
     max_input_bytes: int = Field(default=1_048_576, ge=1024, le=10_485_760)
     max_frames_per_batch: int = Field(default=1000, ge=1, le=10000)
+    api_requests_per_minute: int = Field(default=120, ge=10, le=10000)
+    agent_requests_per_minute: int = Field(default=6, ge=1, le=1000)
+    rate_limit_max_clients: int = Field(default=4096, ge=16, le=100000)
     ingestion_queue_size: int = Field(default=256, ge=1, le=10000)
     agent_queue_size: int = Field(default=16, ge=1, le=256)
     agent_max_tool_calls: int = Field(default=6, ge=1, le=6)
@@ -87,4 +91,4 @@ class Settings(BaseSettings):
 
     @property
     def agent_provider_configured(self) -> bool:
-        return bool(self.agent_provider and self.agent_model_id and self.agent_base_url and self.agent_api_key)
+        return bool(self.agent_enabled and self.agent_provider and self.agent_model_id and self.agent_base_url and self.agent_api_key)

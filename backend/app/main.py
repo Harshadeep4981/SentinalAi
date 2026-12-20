@@ -16,6 +16,7 @@ from .api import router
 from .errors import DomainError
 from .store import Store
 from .ingestion.limits import BodyLimit
+from .ingestion.rate_limit import ApiRateLimit
 from .ingestion.replay import DatabaseLease, ReplayManager
 from .agent.manager import AgentManager
 
@@ -52,6 +53,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(title="Sentinel AI", version=__version__, lifespan=lifespan)
     app.state.settings = config
     app.add_middleware(BodyLimit,max_bytes=config.max_input_bytes)
+    app.add_middleware(ApiRateLimit,requests_per_minute=config.api_requests_per_minute,
+        agent_requests_per_minute=config.agent_requests_per_minute,max_clients=config.rate_limit_max_clients)
     app.include_router(router)
 
     @app.get("/health", response_model=HealthResponse)
