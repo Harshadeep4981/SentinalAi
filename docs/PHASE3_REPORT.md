@@ -40,7 +40,7 @@ The provider must support tool calls and JSON-object output. Supply the key only
 |---|---|---|
 | `python -m pip check` | PASS | No broken requirements. |
 | `python -m compileall -q backend scripts tests` | PASS | Python compilation. |
-| Full Python suite with JUnit output | **150 passed, 0 failed, 0 skipped** in 49.13 s | `docs/evidence/phase3-pytest.xml`; one Starlette/httpx TestClient deprecation warning. |
+| Full Python suite with JUnit output | **150 passed, 0 failed, 0 skipped** in 52.33 s | `docs/evidence/phase3-pytest.xml`; one Starlette/httpx TestClient deprecation warning. |
 | Focused agent/provider tests | 18 passed before the added grounded-history case; that case then passed individually | Final full suite includes all 19 Phase 3 agent/provider tests. |
 | Frontend tests | **2 passed, 0 failed** | `npm.cmd run test`. |
 | TypeScript | PASS | `npm.cmd run typecheck`. |
