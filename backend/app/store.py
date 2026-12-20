@@ -1,6 +1,6 @@
 """SQLite unit-of-work: immutable evidence and atomic replay checkpoints."""
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import hashlib
 import json
 import sqlite3
@@ -114,6 +114,47 @@ CREATE TABLE IF NOT EXISTS alerts(
  UNIQUE(session_id,event_id,policy_id,policy_version),FOREIGN KEY(session_id,event_id) REFERENCES temporal_events(session_id,event_id),
  FOREIGN KEY(session_id,policy_id,policy_version) REFERENCES policies(session_id,policy_id,version));
 CREATE INDEX IF NOT EXISTS alert_timeline ON alerts(session_id,triggered_at DESC,alert_id);
+CREATE TABLE IF NOT EXISTS conversations(
+ session_id TEXT NOT NULL,conversation_id TEXT NOT NULL,created_at TEXT NOT NULL,updated_at TEXT NOT NULL,
+ context_json TEXT NOT NULL DEFAULT '{}',PRIMARY KEY(session_id,conversation_id),
+ FOREIGN KEY(session_id) REFERENCES sessions(session_id));
+CREATE TABLE IF NOT EXISTS investigation_jobs(
+ job_id TEXT PRIMARY KEY,session_id TEXT NOT NULL,kind TEXT NOT NULL CHECK(kind IN ('alert','manual','question','summary')),
+ alert_id TEXT,event_id TEXT,conversation_id TEXT,evidence_revision TEXT NOT NULL,idempotency_key TEXT NOT NULL,
+ state TEXT NOT NULL CHECK(state IN ('queued','running','completed','degraded','failed','stale')),
+ input_json TEXT NOT NULL,attempt_count INTEGER NOT NULL DEFAULT 0,created_at TEXT NOT NULL,updated_at TEXT NOT NULL,
+ started_at TEXT,completed_at TEXT,last_error TEXT,
+ UNIQUE(session_id,job_id),UNIQUE(session_id,idempotency_key),
+ FOREIGN KEY(session_id) REFERENCES sessions(session_id),
+ FOREIGN KEY(session_id,alert_id) REFERENCES alerts(session_id,alert_id),
+ FOREIGN KEY(session_id,event_id) REFERENCES temporal_events(session_id,event_id),
+ FOREIGN KEY(session_id,conversation_id) REFERENCES conversations(session_id,conversation_id));
+CREATE INDEX IF NOT EXISTS investigation_queue ON investigation_jobs(state,created_at,job_id);
+CREATE INDEX IF NOT EXISTS investigation_alert ON investigation_jobs(session_id,alert_id,created_at DESC);
+CREATE TABLE IF NOT EXISTS agent_results(
+ result_id TEXT PRIMARY KEY,session_id TEXT NOT NULL,job_id TEXT NOT NULL,kind TEXT NOT NULL,
+ state TEXT NOT NULL CHECK(state IN ('current','stale')),origin TEXT NOT NULL CHECK(origin IN ('llm','deterministic_fallback')),
+ provider_id TEXT,model_id TEXT,evidence_revision TEXT NOT NULL,result_json TEXT NOT NULL,usage_json TEXT NOT NULL,
+ created_at TEXT NOT NULL,stale_at TEXT,
+ UNIQUE(session_id,job_id),UNIQUE(session_id,result_id),
+ FOREIGN KEY(session_id,job_id) REFERENCES investigation_jobs(session_id,job_id));
+CREATE INDEX IF NOT EXISTS agent_result_session ON agent_results(session_id,kind,created_at DESC);
+CREATE TABLE IF NOT EXISTS agent_traces(
+ session_id TEXT NOT NULL,job_id TEXT NOT NULL,sequence INTEGER NOT NULL,kind TEXT NOT NULL
+ CHECK(kind IN ('model_request','tool_execution','validation','provider_status')),
+ name TEXT NOT NULL,arguments_json TEXT NOT NULL DEFAULT '{}',result_summary TEXT NOT NULL DEFAULT '',
+ status TEXT NOT NULL,latency_ms REAL NOT NULL CHECK(latency_ms>=0),usage_json TEXT NOT NULL DEFAULT '{}',
+ error_code TEXT,created_at TEXT NOT NULL,PRIMARY KEY(session_id,job_id,sequence),
+ FOREIGN KEY(session_id,job_id) REFERENCES investigation_jobs(session_id,job_id));
+CREATE TABLE IF NOT EXISTS conversation_messages(
+ session_id TEXT NOT NULL,conversation_id TEXT NOT NULL,message_id TEXT NOT NULL,sequence INTEGER NOT NULL,
+ role TEXT NOT NULL CHECK(role IN ('user','assistant')),content TEXT NOT NULL,
+ state TEXT NOT NULL CHECK(state IN ('pending','completed','degraded','failed','stale')),job_id TEXT,
+ created_at TEXT NOT NULL,
+ PRIMARY KEY(session_id,conversation_id,message_id),UNIQUE(session_id,conversation_id,sequence),
+ FOREIGN KEY(session_id,conversation_id) REFERENCES conversations(session_id,conversation_id),
+ FOREIGN KEY(session_id,job_id) REFERENCES investigation_jobs(session_id,job_id));
+CREATE INDEX IF NOT EXISTS conversation_history ON conversation_messages(session_id,conversation_id,sequence DESC);
 '''
 
 
@@ -127,7 +168,7 @@ class Store:
             existing=conn.execute("SELECT name FROM sqlite_master WHERE name='schema_versions'").fetchone()
             if existing:
                 versions=[row[0] for row in conn.execute('SELECT version FROM schema_versions')]
-                if versions not in ([1],[2],[3]): raise RuntimeError('Unsupported database schema version')
+                if versions not in ([1],[2],[3],[4]): raise RuntimeError('Unsupported database schema version')
             conn.executescript(SCHEMA)
             columns={row['name'] for row in conn.execute('PRAGMA table_info(sessions)')}
             if 'execution_mode' not in columns:
@@ -135,8 +176,8 @@ class Store:
             frame_columns={row['name'] for row in conn.execute('PRAGMA table_info(frames)')}
             if 'temporal_applied' not in frame_columns:
                 conn.execute('ALTER TABLE frames ADD COLUMN temporal_applied INTEGER NOT NULL DEFAULT 0 CHECK(temporal_applied IN (0,1))')
-            conn.execute('INSERT OR IGNORE INTO schema_versions VALUES(3)')
-            conn.execute('DELETE FROM schema_versions WHERE version IN (1,2)')
+            conn.execute('INSERT OR IGNORE INTO schema_versions VALUES(4)')
+            conn.execute('DELETE FROM schema_versions WHERE version IN (1,2,3)')
             for stored in conn.execute('SELECT session_id,source_json FROM sessions WHERE NOT EXISTS (SELECT 1 FROM source_inputs WHERE source_inputs.session_id=sessions.session_id)'):
                 source=json.loads(stored['source_json'])
                 conn.executemany('INSERT INTO source_inputs VALUES(?,?,?,?)',[(stored['session_id'],i,item['frame']['frame_id'],item['frame'].get('description')) for i,item in enumerate(source['records'])])
@@ -403,6 +444,10 @@ class Store:
                     telemetry_id,telemetry_status,telemetry_age_seconds,ordering_status,released,temporal_applied)
                     VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)''',
                     (sid,frame.frame_id,stamp,utc(stored.ingested_at),canonical(stored),fingerprint,stored.analysis_status,tid,sync,age,ordering,int(stamp<=cutoff),0))
+                stale_at=now()
+                conn.execute("UPDATE agent_results SET state='stale',stale_at=? WHERE session_id=? AND kind='summary' AND state='current'",(stale_at,sid))
+                conn.execute("UPDATE investigation_jobs SET state='stale',updated_at=? WHERE session_id=? AND kind='summary' AND state IN ('completed','degraded') AND job_id IN (SELECT job_id FROM agent_results WHERE session_id=? AND kind='summary' AND state='stale')",
+                    (stale_at,sid,sid))
                 for obs in observations:
                     conn.execute('INSERT INTO observations VALUES(?,?,?,?,?,?)',(sid,obs.observation_id,frame.frame_id,obs.object_class,obs.zone_id,canonical(obs)))
                 conn.execute('UPDATE sessions SET watermark=? WHERE session_id=?',(watermark,sid))
@@ -563,6 +608,43 @@ class Store:
                     'description':frame.get('description'),'observation_id':row['observation_id'],'observation':json.loads(row['observation_json']),'role':row['role']})
             return {'items':items,'total':total,'limit':limit,'offset':offset,'as_of':now()}
 
+    def events_for_track(self,sid,track_id,limit=10):
+        with self.connection() as conn:
+            self.require_exists(conn,sid)
+            if not conn.execute('SELECT 1 FROM tracks WHERE session_id=? AND track_id=?',(sid,track_id)).fetchone():
+                raise DomainError(404,'unknown_track','Unknown track in this session')
+            rows=conn.execute('''SELECT e.*,t.object_class,t.association_provenance FROM temporal_events e JOIN tracks t USING(session_id,track_id)
+                WHERE e.session_id=? AND e.track_id=? ORDER BY e.started_at DESC,e.event_id LIMIT ?''',(sid,track_id,limit)).fetchall()
+            return {'items':[self._event_view(r) for r in rows],'as_of':now()}
+
+    def latest_track_observation(self,sid,track_id):
+        with self.connection() as conn:
+            self.require_exists(conn,sid)
+            row=conn.execute('''SELECT f.frame_id,f.event_time,te.observation_id,te.role,o.payload_json
+                FROM track_evidence te JOIN frames f USING(session_id,frame_id) JOIN observations o USING(session_id,observation_id)
+                WHERE te.session_id=? AND te.track_id=? ORDER BY f.event_time DESC,f.frame_id DESC,te.observation_id DESC LIMIT 1''',
+                (sid,track_id)).fetchone()
+            if not row: raise DomainError(404,'unknown_track','Track has no linked source observation')
+            return {'frame_id':row['frame_id'],'event_time':row['event_time'],'observation_id':row['observation_id'],
+                'role':row['role'],'observation':json.loads(row['payload_json'])}
+
+    def tracks_for_class(self,sid,object_class,limit=10):
+        with self.connection() as conn:
+            self.require_exists(conn,sid)
+            rows=conn.execute('''SELECT track_id,object_class,first_seen,last_seen,latest_zone,state,association_provenance
+                FROM tracks WHERE session_id=? AND object_class=? ORDER BY last_seen DESC,track_id LIMIT ?''',(sid,object_class,limit)).fetchall()
+            return {'items':[dict(r) for r in rows],'as_of':now()}
+
+    def session_summary_counts(self,sid):
+        with self.connection() as conn:
+            self.require_exists(conn,sid)
+            session=conn.execute('SELECT state,property_timezone,source_mode,created_at,updated_at FROM sessions WHERE session_id=?',(sid,)).fetchone()
+            frames=conn.execute('SELECT COUNT(*) FROM frames WHERE session_id=?',(sid,)).fetchone()[0]
+            events=conn.execute("SELECT COUNT(*) FROM temporal_events WHERE session_id=? AND event_type='visit'",(sid,)).fetchone()[0]
+            alerts=conn.execute('SELECT COUNT(*) FROM alerts WHERE session_id=?',(sid,)).fetchone()[0]
+            return {'session_id':sid,'state':session['state'],'source_mode':session['source_mode'],'property_timezone':session['property_timezone'],
+                'created_at':session['created_at'],'updated_at':session['updated_at'],'frame_count':frames,'visit_count':events,'alert_count':alerts,'as_of':now()}
+
     def events(self,sid,limit=100,offset=0,start=None,end=None,object_class=None,zone=None,event_type=None):
         terms=['e.session_id=?']; args=[sid]
         if start: terms.append('e.started_at>=?'); args.append(utc(start))
@@ -632,6 +714,237 @@ class Store:
             alert=conn.execute('SELECT event_id FROM alerts WHERE session_id=? AND alert_id=?',(sid,alert_id)).fetchone()
             if not alert: raise DomainError(404,'unknown_alert','Unknown alert in this session')
             return self._evidence_page(conn,sid,alert['event_id'],limit,offset)
+
+    def event_statistics(self,sid,object_class=None,zone=None):
+        clauses=['e.session_id=?','e.event_type=\'visit\'']; args=[sid]
+        if object_class: clauses.append('t.object_class=?'); args.append(object_class)
+        if zone: clauses.append('e.zone_id=?'); args.append(zone)
+        where=' AND '.join(clauses)
+        with self.connection() as conn:
+            self.require_exists(conn,sid)
+            row=conn.execute('''SELECT COUNT(*) AS visit_count,COALESCE(SUM(e.supported_duration_seconds),0) AS supported_seconds,
+                COUNT(DISTINCT t.track_id) AS track_count FROM temporal_events e JOIN tracks t USING(session_id,track_id) WHERE '''+where,args).fetchone()
+            return {'visit_count':row['visit_count'],'supported_duration_seconds':row['supported_seconds'],'track_count':row['track_count'],'as_of':now()}
+
+    @staticmethod
+    def _session_revision(conn,sid):
+        row=conn.execute('''SELECT COUNT(*) AS frames,COALESCE(MAX(event_time),'') AS latest_frame FROM frames WHERE session_id=?''',(sid,)).fetchone()
+        events=conn.execute('''SELECT COUNT(*) AS n,COALESCE(MAX(last_supported_at),'') AS latest FROM temporal_events WHERE session_id=?''',(sid,)).fetchone()
+        alerts=conn.execute('SELECT COUNT(*) FROM alerts WHERE session_id=?',(sid,)).fetchone()[0]
+        return hashlib.sha256(canonical([row['frames'],row['latest_frame'],events['n'],events['latest'],alerts]).encode()).hexdigest()
+
+    def create_conversation(self,sid):
+        cid=uuid4().hex; stamp=now()
+        with self.connection(True) as conn:
+            self.require_exists(conn,sid)
+            count=conn.execute('SELECT COUNT(*) FROM conversations WHERE session_id=?',(sid,)).fetchone()[0]
+            if count>=self.settings.max_conversations_per_session:
+                raise DomainError(429,'conversation_capacity','Conversation capacity reached for this session')
+            conn.execute('INSERT INTO conversations VALUES(?,?,?,?,?)',(sid,cid,stamp,stamp,'{}'))
+            return {'conversation_id':cid,'session_id':sid,'created_at':stamp,'updated_at':stamp,'state':'ready'}
+
+    def latest_conversation(self,sid):
+        with self.connection() as conn:
+            self.require_exists(conn,sid)
+            row=conn.execute('SELECT * FROM conversations WHERE session_id=? ORDER BY updated_at DESC LIMIT 1',(sid,)).fetchone()
+            if not row: return None
+            value=dict(row); value['context']=json.loads(value.pop('context_json'))
+            return value
+
+    def conversation(self,sid,cid):
+        with self.connection() as conn:
+            self.require_exists(conn,sid)
+            row=conn.execute('SELECT * FROM conversations WHERE session_id=? AND conversation_id=?',(sid,cid)).fetchone()
+            if not row: raise DomainError(404,'unknown_conversation','Unknown conversation in this session')
+            return {**dict(row),'context':json.loads(row['context_json'])}
+
+    def conversation_history(self,sid,cid,limit=20):
+        with self.connection() as conn:
+            self.require_exists(conn,sid)
+            if not conn.execute('SELECT 1 FROM conversations WHERE session_id=? AND conversation_id=?',(sid,cid)).fetchone():
+                raise DomainError(404,'unknown_conversation','Unknown conversation in this session')
+            rows=conn.execute('''SELECT m.message_id,m.sequence,m.role,m.content,m.state,m.job_id,m.created_at,r.result_json,r.origin,r.state AS result_state
+                FROM conversation_messages m LEFT JOIN agent_results r ON r.session_id=m.session_id AND r.job_id=m.job_id
+                WHERE m.session_id=? AND m.conversation_id=? ORDER BY m.sequence DESC LIMIT ?''',(sid,cid,limit)).fetchall()
+            items=[]
+            for row in reversed(rows):
+                item=dict(row); raw=item.pop('result_json');item['result']=json.loads(raw) if raw else None
+                item['result_origin']=item.pop('origin');item['result_state']=item.pop('result_state')
+                items.append(item)
+            return {'items':items,'as_of':now()}
+
+    def _pending_job_count(self,conn):
+        return conn.execute("SELECT COUNT(*) FROM investigation_jobs WHERE state IN ('queued','running')").fetchone()[0]
+
+    def submit_question(self,sid,cid,question):
+        jid=uuid4().hex; mid=uuid4().hex; stamp=now()
+        with self.connection(True) as conn:
+            self.require_exists(conn,sid)
+            conversation=conn.execute('SELECT context_json FROM conversations WHERE session_id=? AND conversation_id=?',(sid,cid)).fetchone()
+            if not conversation: raise DomainError(404,'unknown_conversation','Unknown conversation in this session')
+            if conn.execute("SELECT 1 FROM investigation_jobs WHERE session_id=? AND conversation_id=? AND state IN ('queued','running')",(sid,cid)).fetchone():
+                raise DomainError(409,'question_pending','Wait for the current question before submitting another')
+            if self._pending_job_count(conn)>=self.settings.max_pending_investigations:
+                raise DomainError(429,'investigation_capacity','Investigation queue is full; retry after a job completes')
+            sequence=conn.execute('SELECT COALESCE(MAX(sequence),0)+1 FROM conversation_messages WHERE session_id=? AND conversation_id=?',(sid,cid)).fetchone()[0]
+            revision=self._session_revision(conn,sid)
+            conn.execute('''INSERT INTO investigation_jobs(job_id,session_id,kind,conversation_id,evidence_revision,idempotency_key,state,input_json,created_at,updated_at)
+                VALUES(?,?, 'question',?,?,?,'queued',?,?,?)''',(jid,sid,cid,revision,'question:'+jid,canonical({'question':question}),stamp,stamp))
+            conn.execute('INSERT INTO conversation_messages VALUES(?,?,?,?,?,?,?,?,?)',(sid,cid,mid,sequence,'user',question,'pending',jid,stamp))
+            conn.execute('UPDATE conversations SET updated_at=? WHERE session_id=? AND conversation_id=?',(stamp,sid,cid))
+            return {'job_id':jid,'conversation_id':cid,'message_id':mid,'state':'queued','created_at':stamp}
+
+    def enqueue_summary(self,sid):
+        jid=uuid4().hex; stamp=now()
+        with self.connection(True) as conn:
+            self.require_exists(conn,sid)
+            revision=self._session_revision(conn,sid)
+            latest=conn.execute('''SELECT j.job_id,j.state FROM investigation_jobs j LEFT JOIN agent_results r USING(session_id,job_id)
+                WHERE j.session_id=? AND j.kind='summary' AND j.evidence_revision=? AND (j.state IN ('queued','running') OR r.state='current')
+                ORDER BY j.created_at DESC LIMIT 1''',(sid,revision)).fetchone()
+            if latest: return {'job_id':latest['job_id'],'state':latest['state'],'reused':True}
+            if self._pending_job_count(conn)>=self.settings.max_pending_investigations:
+                raise DomainError(429,'investigation_capacity','Investigation queue is full; retry after a job completes')
+            conn.execute('''INSERT INTO investigation_jobs(job_id,session_id,kind,evidence_revision,idempotency_key,state,input_json,created_at,updated_at)
+                VALUES(?,?,'summary',?,?,'queued','{}',?,?)''',(jid,sid,revision,'summary:'+revision,stamp,stamp))
+            return {'job_id':jid,'state':'queued','reused':False}
+
+    def enqueue_manual_retry(self,sid,alert_id):
+        jid=uuid4().hex; stamp=now()
+        with self.connection(True) as conn:
+            alert=conn.execute('SELECT event_id FROM alerts WHERE session_id=? AND alert_id=?',(sid,alert_id)).fetchone()
+            if not alert:
+                self.require_exists(conn,sid)
+                raise DomainError(404,'unknown_alert','Unknown alert in this session')
+            revision=hashlib.sha256(canonical([alert_id,self._event_revision(conn,sid,alert['event_id'])]).encode()).hexdigest()
+            existing=conn.execute('''SELECT job_id,state FROM investigation_jobs WHERE session_id=? AND alert_id=? AND evidence_revision=?
+                AND kind IN ('alert','manual') AND state IN ('queued','running') ORDER BY created_at DESC LIMIT 1''',(sid,alert_id,revision)).fetchone()
+            if existing: return {'job_id':existing['job_id'],'state':existing['state'],'reused':True}
+            retries=conn.execute("SELECT COUNT(*) FROM investigation_jobs WHERE session_id=? AND alert_id=? AND kind='manual' AND created_at>=?",
+                (sid,alert_id,utc(datetime.now(timezone.utc)-timedelta(hours=1)))).fetchone()[0]
+            if retries>=self.settings.max_manual_retries_per_hour:
+                raise DomainError(429,'retry_rate_limited','Manual investigation retry limit reached')
+            if self._pending_job_count(conn)>=self.settings.max_pending_investigations:
+                raise DomainError(429,'investigation_capacity','Investigation queue is full; retry after a job completes')
+            conn.execute('''INSERT INTO investigation_jobs(job_id,session_id,kind,alert_id,event_id,evidence_revision,idempotency_key,state,input_json,created_at,updated_at)
+                VALUES(?,?,'manual',?,?,?,?,'queued','{}',?,?)''',(jid,sid,alert_id,alert['event_id'],revision,'manual:'+jid,stamp,stamp))
+            return {'job_id':jid,'state':'queued','reused':False}
+
+    @staticmethod
+    def _event_revision(conn,sid,eid):
+        rows=conn.execute('SELECT frame_id,observation_id,role FROM event_evidence WHERE session_id=? AND event_id=? ORDER BY frame_id,observation_id,role',(sid,eid)).fetchall()
+        return hashlib.sha256(canonical([tuple(r) for r in rows]).encode()).hexdigest()
+
+    def claim_investigation(self):
+        with self.connection(True) as conn:
+            row=conn.execute("SELECT * FROM investigation_jobs WHERE state='queued' ORDER BY created_at,job_id LIMIT 1").fetchone()
+            if not row: return None
+            stamp=now()
+            conn.execute("UPDATE investigation_jobs SET state='running',attempt_count=attempt_count+1,started_at=?,updated_at=?,last_error=NULL WHERE job_id=? AND state='queued'",
+                (stamp,stamp,row['job_id']))
+            claimed=conn.execute('SELECT * FROM investigation_jobs WHERE job_id=?',(row['job_id'],)).fetchone()
+            return dict(claimed)
+
+    def recover_investigations(self):
+        with self.connection(True) as conn:
+            return conn.execute("UPDATE investigation_jobs SET state='queued',last_error='worker_interrupted',updated_at=? WHERE state='running'",(now(),)).rowcount
+
+    def retry_or_fail_investigation(self,jid):
+        with self.connection(True) as conn:
+            row=conn.execute('SELECT session_id,attempt_count,state FROM investigation_jobs WHERE job_id=?',(jid,)).fetchone()
+            if not row: return 'missing'
+            stamp=now()
+            if row['attempt_count']<2:
+                conn.execute("UPDATE investigation_jobs SET state='queued',last_error='worker_infrastructure_error',updated_at=? WHERE job_id=?",(stamp,jid))
+                return 'queued'
+            conn.execute("UPDATE investigation_jobs SET state='failed',last_error='worker_infrastructure_error',updated_at=?,completed_at=? WHERE job_id=?",(stamp,stamp,jid))
+            return 'failed'
+
+    def investigation_job(self,sid,jid):
+        with self.connection() as conn:
+            self.require_exists(conn,sid)
+            row=conn.execute('SELECT * FROM investigation_jobs WHERE session_id=? AND job_id=?',(sid,jid)).fetchone()
+            if not row: raise DomainError(404,'unknown_investigation','Unknown investigation in this session')
+            result=conn.execute('SELECT * FROM agent_results WHERE session_id=? AND job_id=?',(sid,jid)).fetchone()
+            traces=conn.execute('SELECT sequence,kind,name,arguments_json,result_summary,status,latency_ms,usage_json,error_code,created_at FROM agent_traces WHERE session_id=? AND job_id=? ORDER BY sequence LIMIT 64',(sid,jid)).fetchall()
+            value=dict(row); value['input']=json.loads(value.pop('input_json'))
+            value['result']=None
+            if result:
+                value['result']=dict(result);value['result']['result']=json.loads(value['result'].pop('result_json'));value['result']['usage']=json.loads(value['result'].pop('usage_json'))
+            value['trace']=[{**dict(t),'arguments':json.loads(t['arguments_json']),'usage':json.loads(t['usage_json'])} for t in traces]
+            value.pop('idempotency_key',None)
+            return value
+
+    def investigation_for_alert(self,sid,alert_id):
+        with self.connection() as conn:
+            self.require_exists(conn,sid)
+            if not conn.execute('SELECT 1 FROM alerts WHERE session_id=? AND alert_id=?',(sid,alert_id)).fetchone():
+                raise DomainError(404,'unknown_alert','Unknown alert in this session')
+            row=conn.execute('SELECT job_id FROM investigation_jobs WHERE session_id=? AND alert_id=? ORDER BY created_at DESC LIMIT 1',(sid,alert_id)).fetchone()
+        if not row: return {'state':'not_scheduled','alert_id':alert_id,'result':None,'trace':[]}
+        return self.investigation_job(sid,row['job_id'])
+
+    def alert_fallback(self,sid,alert_id,job_id,error_code):
+        from .agent.fallback import alert_fallback_from_connection
+        with self.connection() as conn:
+            self.require_exists(conn,sid)
+            return alert_fallback_from_connection(conn,sid,alert_id,job_id,error_code)
+
+    def latest_summary(self,sid):
+        with self.connection() as conn:
+            self.require_exists(conn,sid)
+            row=conn.execute('''SELECT job_id FROM investigation_jobs WHERE session_id=? AND kind='summary' ORDER BY created_at DESC LIMIT 1''',(sid,)).fetchone()
+        return self.investigation_job(sid,row['job_id']) if row else {'state':'not_requested','result':None}
+
+    def add_agent_trace(self,jid,kind,name,arguments=None,result_summary='',status='success',latency_ms=0,usage=None,error_code=None):
+        with self.connection(True) as conn:
+            job=conn.execute('SELECT session_id FROM investigation_jobs WHERE job_id=?',(jid,)).fetchone()
+            if not job: raise DomainError(404,'unknown_investigation','Unknown investigation')
+            sid=job['session_id']; seq=conn.execute('SELECT COALESCE(MAX(sequence),0)+1 FROM agent_traces WHERE session_id=? AND job_id=?',(sid,jid)).fetchone()[0]
+            conn.execute('INSERT INTO agent_traces VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',(sid,jid,seq,kind,name,canonical(arguments or {}),result_summary[:500],status,latency_ms,canonical(usage or {}),error_code,now()))
+
+    def complete_investigation(self,jid,state,result,origin,provider_id=None,model_id=None,usage=None,assistant_text=None,context_update=None):
+        result_id=uuid4().hex; stamp=now()
+        with self.connection(True) as conn:
+            job=conn.execute('SELECT * FROM investigation_jobs WHERE job_id=?',(jid,)).fetchone()
+            if not job: raise DomainError(404,'unknown_investigation','Unknown investigation')
+            sid=job['session_id']
+            if origin=='llm':
+                from .agent.persistence import validate_model_result
+                validate_model_result(conn,sid,job,result)
+            if job['kind'] in {'alert','manual'} and job['event_id']:
+                current_revision=self._event_revision(conn,sid,job['event_id'])
+                if job['kind']=='manual': current_revision=hashlib.sha256(canonical([job['alert_id'],current_revision]).encode()).hexdigest()
+            else:
+                current_revision=self._session_revision(conn,sid)
+            final_state='stale' if current_revision!=job['evidence_revision'] else state
+            stored_result=dict(result)
+            if final_state=='stale': stored_result['status']='stale'; stored_result['stale_reason']='source_evidence_changed_during_investigation'
+            conn.execute('INSERT INTO agent_results VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                (result_id,sid,jid,job['kind'],'stale' if final_state=='stale' else 'current',origin,provider_id,model_id,job['evidence_revision'],canonical(stored_result),canonical(usage or {}),stamp,stamp if final_state=='stale' else None))
+            conn.execute('UPDATE investigation_jobs SET state=?,updated_at=?,completed_at=?,last_error=? WHERE job_id=?',
+                (final_state,stamp,stamp,stored_result.get('error_code') or ('source_evidence_changed' if final_state=='stale' else None),jid))
+            if job['conversation_id']:
+                cid=job['conversation_id']
+                conn.execute("UPDATE conversation_messages SET state=? WHERE session_id=? AND conversation_id=? AND job_id=? AND role='user'",
+                    (final_state,sid,cid,jid))
+                sequence=conn.execute('SELECT COALESCE(MAX(sequence),0)+1 FROM conversation_messages WHERE session_id=? AND conversation_id=?',(sid,cid)).fetchone()[0]
+                conn.execute('INSERT INTO conversation_messages VALUES(?,?,?,?,?,?,?,?,?)',
+                    (sid,cid,uuid4().hex,sequence,'assistant',assistant_text or 'Investigation completed.',final_state,jid,stamp))
+                if context_update is not None:
+                    conn.execute('UPDATE conversations SET updated_at=?,context_json=? WHERE session_id=? AND conversation_id=?',
+                        (stamp,canonical(context_update),sid,cid))
+                else:
+                    conn.execute('UPDATE conversations SET updated_at=? WHERE session_id=? AND conversation_id=?',(stamp,sid,cid))
+            return {'result_id':result_id,'job_id':jid,'state':final_state,'created_at':stamp}
+
+    def list_investigations(self,sid,limit=50,offset=0):
+        with self.connection() as conn:
+            self.require_exists(conn,sid)
+            total=conn.execute('SELECT COUNT(*) FROM investigation_jobs WHERE session_id=?',(sid,)).fetchone()[0]
+            rows=conn.execute('''SELECT job_id,kind,alert_id,event_id,conversation_id,evidence_revision,state,attempt_count,created_at,updated_at,started_at,completed_at,last_error
+                FROM investigation_jobs WHERE session_id=? ORDER BY created_at DESC,job_id LIMIT ? OFFSET ?''',(sid,limit,offset)).fetchall()
+            return {'items':[dict(r) for r in rows],'total':total,'limit':limit,'offset':offset,'as_of':now()}
 
     @staticmethod
     def _evidence_page(conn,sid,event_id,limit,offset):

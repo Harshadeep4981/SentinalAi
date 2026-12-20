@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -16,7 +16,7 @@ class Settings(BaseSettings):
         validate_default=True, allow_inf_nan=False, hide_input_in_errors=True,
     )
     environment: Literal["local", "test", "production"] = "local"
-    build_id: str = Field(default="phase1-local-20261219", pattern=r"^[A-Za-z0-9._-]{1,80}$")
+    build_id: str = Field(default="phase3-local-20261220", pattern=r"^[A-Za-z0-9._-]{1,80}$")
     database_path: Path = ROOT / 'data' / 'sentinel.sqlite3'
     sqlite_busy_timeout_ms: int = Field(default=2000, ge=1, le=10000)
     max_active_replays: int = Field(default=1, ge=1, le=1)
@@ -40,6 +40,20 @@ class Settings(BaseSettings):
     provider_timeout_seconds: float = Field(default=10, gt=0, le=30)
     provider_max_retries: int = Field(default=1, ge=0, le=2)
     retry_backoff_seconds: float = Field(default=1, ge=0, le=5)
+    agent_provider: Literal['openai_compatible'] | None = None
+    agent_model_id: str | None = Field(default=None, min_length=1, max_length=128)
+    agent_base_url: str | None = Field(default=None, min_length=8, max_length=512)
+    agent_api_key: SecretStr | None = Field(default=None, repr=False)
+    agent_max_model_requests: int = Field(default=8, ge=1, le=8)
+    agent_max_context_chars: int = Field(default=12000, ge=1000, le=24000)
+    agent_max_output_tokens: int = Field(default=1200, ge=64, le=4000)
+    agent_max_result_bytes: int = Field(default=32768, ge=1024, le=65536)
+    max_active_investigations: int = Field(default=1, ge=1, le=1)
+    max_pending_investigations: int = Field(default=16, ge=1, le=64)
+    max_conversations_per_session: int = Field(default=32, ge=1, le=100)
+    max_conversation_messages: int = Field(default=20, ge=4, le=40)
+    max_question_chars: int = Field(default=2000, ge=64, le=4000)
+    max_manual_retries_per_hour: int = Field(default=3, ge=1, le=10)
 
     @field_validator("property_timezone")
     @classmethod
@@ -58,4 +72,10 @@ class Settings(BaseSettings):
             raise ValueError("Equal restricted window endpoints are ambiguous")
         if self.provider_timeout_seconds > self.agent_budget_seconds:
             raise ValueError("Provider timeout exceeds total agent budget")
+        if self.agent_base_url and not self.agent_base_url.startswith(('https://','http://127.0.0.1','http://localhost')):
+            raise ValueError("Agent provider URL must use HTTPS except for loopback development endpoints")
         return self
+
+    @property
+    def agent_provider_configured(self) -> bool:
+        return bool(self.agent_provider and self.agent_model_id and self.agent_base_url and self.agent_api_key)

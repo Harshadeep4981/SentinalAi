@@ -273,13 +273,23 @@ class HealthResponse(Contract):
     build_id: str
     scope: Literal["process_and_config"] = "process_and_config"
     checks: dict[str, str] = Field(default_factory=lambda: {"http_handler": "ok", "configuration": "validated"})
-    unimplemented: list[str] = Field(default_factory=lambda: ["real_video_perception", "llm_investigation"])
+    unimplemented: list[str] = Field(default_factory=lambda: ["real_video_perception", "live_model_inference"])
 
 
 class SessionCreate(Contract):
     scenario_id: Identifier
     replay_speed: float = Field(default=60, ge=1, le=1000)
     execution_mode: Literal["realtime", "accelerated", "deterministic"] = "deterministic"
+
+
+class QuestionRequest(Contract):
+    question: str = Field(min_length=1,max_length=4000)
+
+    @field_validator('question')
+    @classmethod
+    def nonblank_question(cls,value):
+        if not value.strip(): raise ValueError('Question must contain non-whitespace text')
+        return value.strip()
 
 
 class IngestionRecord(Contract):

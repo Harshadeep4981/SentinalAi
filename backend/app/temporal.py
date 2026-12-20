@@ -26,6 +26,8 @@ def _window_seconds(start, end, policy):
 
 def _evidence(conn,sid,eid,fid,oid,role='support'):
     conn.execute('INSERT OR IGNORE INTO event_evidence VALUES(?,?,?,?,?)',(sid,eid,fid,oid,role))
+    from .agent.persistence import stale_event_results
+    stale_event_results(conn,sid,eid)
 
 
 def _track_evidence(conn,sid,tid,fid,oid,role='observation'):
@@ -88,8 +90,12 @@ def _policies(conn,sid,eid,obs,interval_start,current,duration):
             conn.execute('UPDATE alerts SET updated_at=?,state=\'active\',reason=?,supported_duration_seconds=? WHERE session_id=? AND alert_id=?',
                          (utc(current),reason,supported,sid,old['alert_id']))
         else:
+            alert_id=uuid4().hex
             conn.execute('INSERT INTO alerts VALUES(?,?,?,?,?,?,?,?,?,?,?,NULL)',
-                (sid,uuid4().hex,eid,row['policy_id'],row['version'],utc(current),utc(current),policy['severity'],'active',reason,supported))
+                (sid,alert_id,eid,row['policy_id'],row['version'],utc(current),utc(current),policy['severity'],'active',reason,supported))
+            from .agent.persistence import enqueue_auto_alert
+            session=conn.execute('SELECT settings_json FROM sessions WHERE session_id=?',(sid,)).fetchone()
+            enqueue_auto_alert(conn,sid,alert_id,eid,session['settings_json'])
 
 
 def apply_observations(conn,session,frame,observations,max_gap,confidence_cutoff):

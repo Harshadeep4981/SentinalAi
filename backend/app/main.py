@@ -17,6 +17,7 @@ from .errors import DomainError
 from .store import Store
 from .ingestion.limits import BodyLimit
 from .ingestion.replay import DatabaseLease, ReplayManager
+from .agent.manager import AgentManager
 
 logger = logging.getLogger("uvicorn.error")
 
@@ -32,6 +33,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             app.state.store=Store(config)
             app.state.store.reconcile()
             app.state.replay=ReplayManager(app.state.store)
+            app.state.agents=AgentManager(app.state.store,config)
+            app.state.agents.start()
         except BaseException:
             lease.release()
             raise
@@ -42,6 +45,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             yield
         finally:
             app.state.replay.shutdown()
+            app.state.agents.shutdown()
             lease.release()
             logger.info(json.dumps({"event": "shutdown", "build_id": config.build_id}))
 

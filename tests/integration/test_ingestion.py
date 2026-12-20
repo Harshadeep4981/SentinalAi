@@ -178,7 +178,7 @@ def test_database_version_one_migrates_execution_mode_without_losing_sessions(st
     assert recovered['session_id']==existing['session_id']
     assert recovered['execution_mode']=='deterministic'
     with migrated.connection() as conn:
-        assert [row[0] for row in conn.execute('SELECT version FROM schema_versions')]==[3]
+        assert [row[0] for row in conn.execute('SELECT version FROM schema_versions')]==[4]
 
 
 def test_database_version_two_migrates_temporal_tables_without_losing_phase1_evidence(tmp_path):
@@ -203,5 +203,5 @@ def test_database_version_two_migrates_temporal_tables_without_losing_phase1_evi
     assert migrated.policies(sid)['items'][0]['policy_id']=='gate_loitering'
     assert migrated.progress(sid)['current_input_frame_id']==source['records'][0]['frame']['frame_id']
     with migrated.connection() as conn:
-        assert [row[0] for row in conn.execute('SELECT version FROM schema_versions')]==[3]
+        assert [row[0] for row in conn.execute('SELECT version FROM schema_versions')]==[4]
         assert conn.execute('PRAGMA integrity_check').fetchone()[0]=='ok'

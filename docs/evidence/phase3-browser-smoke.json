@@ -1,0 +1,32 @@
+{
+  "measured_at": "2026-12-19T21:45:41.157Z",
+  "build_id": "phase3-browser-smoke",
+  "status": "PASS",
+  "browser": "159.0.4402.72",
+  "checks": [
+    "real backend HTTP and frontend Vite proxy",
+    "deterministic midnight replay committed 181 frames and observations",
+    "one persisted 300-second policy alert with 181 frame evidence references",
+    "Incident Center displayed stored alert and policy explanation",
+    "deterministic fallback was explicitly labelled and displayed",
+    "frame evidence navigation opened the correct persisted frame",
+    "session-scoped Ask answered a persisted last-seen question and linked evidence",
+    "follow-up departure question correctly abstained without exit evidence",
+    "unauthorized-entry question explicitly declined to infer boundary crossing",
+    "one-sentence session summary requested and persisted",
+    "browser refresh preserved investigation and conversation records",
+    "backend restart preserved alerts, evidence and conversation history",
+    "narrow viewport workspace rendered"
+  ],
+  "session_id": "62c71c9784904ad2a4a9544e788f847a",
+  "alert_id": "88b3577542ea456b9151f7688613d136",
+  "persisted_frame_count": 181,
+  "persisted_observation_count": 181,
+  "persisted_event_count": 1,
+  "persisted_alert_count": 1,
+  "evidence_total": 181,
+  "progress_http_sample_count": 8,
+  "progress_http_ms_p50": 10.28,
+  "progress_http_ms_p95": 33.123,
+  "page_errors": []
+}

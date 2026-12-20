@@ -6,7 +6,7 @@ from pydantic import AwareDatetime
 
 from .errors import DomainError
 from .ingestion.scenarios import list_scenarios, load_scenario
-from .schemas import GapInput, IngestionBatch, IngestionRecord, SessionCreate, TelemetrySample
+from .schemas import GapInput, IngestionBatch, IngestionRecord, QuestionRequest, SessionCreate, TelemetrySample
 
 router=APIRouter()
 Limit=Annotated[int,Query(ge=1,le=200)]
@@ -178,3 +178,66 @@ def alert(session_id:str,alert_id:str,request:Request): return request.app.state
 @router.get('/sessions/{session_id}/alerts/{alert_id}/evidence')
 def alert_evidence(session_id:str,alert_id:str,request:Request,limit:Limit=100,offset:Offset=0):
     return request.app.state.store.alert_evidence(session_id,alert_id,limit,offset)
+
+
+@router.get('/agent/status')
+def agent_status(request:Request): return request.app.state.agents.status()
+
+
+@router.get('/sessions/{session_id}/investigations')
+def investigations(session_id:str,request:Request,limit:Limit=50,offset:Offset=0):
+    return request.app.state.store.list_investigations(session_id,limit,offset)
+
+
+@router.get('/sessions/{session_id}/alerts/{alert_id}/investigation')
+def alert_investigation(session_id:str,alert_id:str,request:Request):
+    return request.app.state.store.investigation_for_alert(session_id,alert_id)
+
+
+@router.post('/sessions/{session_id}/alerts/{alert_id}/investigation/retry',status_code=202)
+def retry_investigation(session_id:str,alert_id:str,request:Request):
+    return request.app.state.store.enqueue_manual_retry(session_id,alert_id)
+
+
+@router.get('/sessions/{session_id}/investigations/{job_id}')
+def investigation(session_id:str,job_id:str,request:Request):
+    return request.app.state.store.investigation_job(session_id,job_id)
+
+
+@router.get('/sessions/{session_id}/investigations/{job_id}/trace')
+def investigation_trace(session_id:str,job_id:str,request:Request):
+    value=request.app.state.store.investigation_job(session_id,job_id)
+    return {'job_id':job_id,'state':value['state'],'trace':value['trace'],'as_of':value['updated_at']}
+
+
+@router.post('/sessions/{session_id}/conversations',status_code=201)
+def create_conversation(session_id:str,request:Request):
+    return request.app.state.store.create_conversation(session_id)
+
+
+@router.get('/sessions/{session_id}/conversations/latest')
+def latest_conversation(session_id:str,request:Request):
+    return {'conversation':request.app.state.store.latest_conversation(session_id)}
+
+
+@router.get('/sessions/{session_id}/conversations/{conversation_id}')
+def conversation_history(session_id:str,conversation_id:str,request:Request,limit:Limit=20):
+    return {'conversation':request.app.state.store.conversation(session_id,conversation_id),
+        **request.app.state.store.conversation_history(session_id,conversation_id,min(limit,request.app.state.settings.max_conversation_messages))}
+
+
+@router.post('/sessions/{session_id}/conversations/{conversation_id}/messages',status_code=202)
+def ask(session_id:str,conversation_id:str,body:QuestionRequest,request:Request):
+    if len(body.question)>request.app.state.settings.max_question_chars:
+        raise DomainError(413,'question_too_large','Question exceeds configured character limit')
+    return request.app.state.store.submit_question(session_id,conversation_id,body.question)
+
+
+@router.post('/sessions/{session_id}/summary',status_code=202)
+def request_summary(session_id:str,request:Request):
+    return request.app.state.store.enqueue_summary(session_id)
+
+
+@router.get('/sessions/{session_id}/summary')
+def get_summary(session_id:str,request:Request):
+    return request.app.state.store.latest_summary(session_id)
