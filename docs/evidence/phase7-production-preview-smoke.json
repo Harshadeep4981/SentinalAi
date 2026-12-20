@@ -1,5 +1,5 @@
 {
-  "measured_at": "2026-12-20T09:20:10.592Z",
+  "measured_at": "2026-12-20T10:55:42.144Z",
   "status": "PASS",
   "browser": "159.0.4402.72",
   "frontend": "Vite production preview",
@@ -12,7 +12,106 @@
     "/ready verifies SQLite and schema",
     "evaluation labels route returns 404 in production",
     "browser owner cookie isolates session listing and retrieval",
-    "Monitor UI loads with backend connected"
+    "181-frame midnight replay completes",
+    "incident alert selection and frame evidence navigation",
+    "Incident card layout verified at 1440, 1280, 768 and 390px",
+    "Monitor, Incidents, Memory + Ask and restricted Evaluation workspaces load",
+    "zero browser page errors"
+  ],
+  "replay": {
+    "state": "completed",
+    "indexed": 181,
+    "total": 181
+  },
+  "incident_layout": [
+    {
+      "viewport": 1440,
+      "document": 1440,
+      "cards": [
+        {
+          "width": 256.5,
+          "height": 81.1875
+        },
+        {
+          "width": 256.5,
+          "height": 81.1875
+        },
+        {
+          "width": 256.5,
+          "height": 81.1875
+        },
+        {
+          "width": 256.5,
+          "height": 81.1875
+        }
+      ]
+    },
+    {
+      "viewport": 1280,
+      "document": 1280,
+      "cards": [
+        {
+          "width": 216.5,
+          "height": 81.1875
+        },
+        {
+          "width": 216.5,
+          "height": 81.1875
+        },
+        {
+          "width": 216.5,
+          "height": 81.1875
+        },
+        {
+          "width": 216.5,
+          "height": 81.1875
+        }
+      ]
+    },
+    {
+      "viewport": 768,
+      "document": 768,
+      "cards": [
+        {
+          "width": 225,
+          "height": 81.1875
+        },
+        {
+          "width": 225,
+          "height": 81.1875
+        },
+        {
+          "width": 225,
+          "height": 81.1875
+        },
+        {
+          "width": 225,
+          "height": 81.1875
+        }
+      ]
+    },
+    {
+      "viewport": 390,
+      "document": 390,
+      "cards": [
+        {
+          "width": 154,
+          "height": 81.1875
+        },
+        {
+          "width": 154,
+          "height": 81.1875
+        },
+        {
+          "width": 154,
+          "height": 81.1875
+        },
+        {
+          "width": 154,
+          "height": 81.1875
+        }
+      ]
+    }
   ],
   "health": {
     "status": "ok",

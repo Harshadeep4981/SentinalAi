@@ -20,19 +20,34 @@ try{
  const evalRoute=await fetch('http://127.0.0.1:8000/evaluation/scenarios');assert.equal(evalRoute.status,404);
  start(process.execPath,[vite,'preview','--host','127.0.0.1','--port','4173','--strictPort'],join(root,'frontend'));
  await ready('http://127.0.0.1:4173');browser=await chromium.launch({channel:'msedge',headless:true});
- const page=await browser.newPage();const pageErrors=[];page.on('pageerror',e=>pageErrors.push(e.message));
- await page.goto('http://127.0.0.1:4173');await page.getByRole('heading',{name:'Monitor'}).waitFor();
- const backendPage=await browser.newPage();backendPage.on('pageerror',e=>pageErrors.push(e.message));
+ const backendPage=await browser.newPage();const pageErrors=[];backendPage.on('pageerror',e=>pageErrors.push(e.message));
  await backendPage.goto('http://127.0.0.1:8000');await backendPage.getByRole('heading',{name:'Monitor'}).waitFor();
+ await backendPage.getByText('Backend connected').waitFor();
+ await backendPage.getByLabel('Development scenario').selectOption('midnight_gate');
  await backendPage.getByRole('button',{name:'Create session'}).click();
- const ownerSessions=await backendPage.evaluate(async()=>await(await fetch('/api/sessions')).json());assert.equal(ownerSessions.total,1);
+ let ownerSessions;for(let i=0;i<30;i++){ownerSessions=await backendPage.evaluate(async()=>await(await fetch('/api/sessions')).json());if(ownerSessions.total===1)break;await wait(100)}assert.equal(ownerSessions.total,1);
  const sid=ownerSessions.items[0].session_id;
  const stranger=await browser.newContext();const strangerPage=await stranger.newPage();await strangerPage.goto('http://127.0.0.1:8000');
  const strangerResult=await strangerPage.evaluate(async(id)=>({list:await(await fetch('/api/sessions')).json(),session:await fetch(`/api/sessions/${id}`).then(r=>r.status)}),sid);
  assert.equal(strangerResult.list.total,0);assert.equal(strangerResult.session,404);await stranger.close();
+ await backendPage.getByRole('button',{name:'Start replay'}).click();
+ let progress;for(let i=0;i<120;i++){progress=await backendPage.evaluate(async id=>await(await fetch(`/api/sessions/${id}/progress`)).json(),sid);if(['completed','failed'].includes(progress.state))break;await wait(250)}
+ assert.equal(progress.state,'completed');assert.equal(progress.checkpoint,181);
+ await backendPage.getByRole('button',{name:'Incidents'}).click();await backendPage.getByRole('heading',{name:'Persisted incident overview'}).waitFor();
+ await backendPage.waitForFunction(()=>{const n=document.querySelector('.incident-counts strong');return n&&n.textContent!=='—'&&n.textContent!=='â€”'});
+ const layout=[];for(const width of [1440,1280,768,390]){await backendPage.setViewportSize({width,height:1000});const size=await backendPage.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,cards:[...document.querySelectorAll('.incident-counts>div')].map(e=>{const r=e.getBoundingClientRect();return{width:r.width,height:r.height}})}));assert.ok(size.document<=size.viewport,`horizontal overflow at ${width}`);assert.ok(size.cards.length===4&&size.cards.every(c=>c.width>=125&&c.height<100),`bad incident cards at ${width}`);layout.push(size);await backendPage.screenshot({path:join(root,'docs','evidence',`phase9-incidents-${width}.png`),fullPage:true})}
+ await backendPage.setViewportSize({width:1440,height:1000});await backendPage.locator('.incident-grid>.workspace').first().locator('button.text-button').first().click();
+ await backendPage.getByRole('heading',{name:'Supporting frame evidence'}).waitFor();await backendPage.locator('.incident-evidence-list button.text-button').first().click();await backendPage.getByRole('heading',{name:/Inspected frame/}).waitFor();
+ await backendPage.screenshot({path:join(root,'docs','evidence','phase9-selected-incident.png'),fullPage:true});
+ await backendPage.getByRole('button',{name:'Monitor'}).click();await backendPage.getByRole('heading',{name:'Monitor'}).waitFor();await backendPage.screenshot({path:join(root,'docs','evidence','phase9-monitor.png'),fullPage:true});
+ await backendPage.getByRole('button',{name:'Memory + Ask'}).click();await backendPage.getByRole('heading',{name:'Persistent memory search'}).waitFor();
+ await backendPage.getByRole('button',{name:/Start or resume conversation/}).click();await backendPage.getByLabel('Question').fill('Where was the person last seen?');await backendPage.getByRole('button',{name:'Send question'}).click();await backendPage.getByText(/Deterministic fallback/).first().waitFor({timeout:15000});
+ await backendPage.screenshot({path:join(root,'docs','evidence','phase9-memory.png'),fullPage:true});
+ await backendPage.getByRole('button',{name:'Evaluation'}).click();await backendPage.getByRole('heading',{name:'Evaluation unavailable'}).waitFor();await backendPage.screenshot({path:join(root,'docs','evidence','phase9-evaluation-restricted.png'),fullPage:true});
  const previewReady=await(await fetch('http://127.0.0.1:4173/api/ready')).json();assert.equal(previewReady.status,'ready');assert.deepEqual(pageErrors,[]);
  const result={measured_at:new Date().toISOString(),status:'PASS',browser:browser.version(),frontend:'Vite production preview',backend_environment:'production',
-  checks:['production preview /api proxy reaches FastAPI','direct same-origin /api path reaches FastAPI','FastAPI serves the built frontend at /','/health responds','/ready verifies SQLite and schema','evaluation labels route returns 404 in production','browser owner cookie isolates session listing and retrieval','Monitor UI loads with backend connected'],
+  checks:['production preview /api proxy reaches FastAPI','direct same-origin /api path reaches FastAPI','FastAPI serves the built frontend at /','/health responds','/ready verifies SQLite and schema','evaluation labels route returns 404 in production','browser owner cookie isolates session listing and retrieval','181-frame midnight replay completes','incident alert selection and frame evidence navigation','Incident card layout verified at 1440, 1280, 768 and 390px','Monitor, Incidents, Memory + Ask and restricted Evaluation workspaces load','zero browser page errors'],
+  replay:{state:progress.state,indexed:progress.checkpoint,total:progress.total_inputs},incident_layout:layout,
   health,ready:readiness,evaluation_status:evalRoute.status,preview_ready:previewReady,page_errors:pageErrors,provider_enabled:false};
  writeFileSync(join(root,'docs','evidence','phase7-production-preview-smoke.json'),JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result,null,2));
 }catch(error){console.error(error);process.exitCode=1}
