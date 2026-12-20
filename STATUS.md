@@ -8,7 +8,7 @@
 **Phase 5:** PARTIALLY VERIFIED / GATE BLOCKED. Final full Python regression passed 160/160 in 93.04 seconds; frontend tests 2/2, typecheck, production build, and Edge/API smoke passed. A bounded direct live Ask completed with one successful `get_object_history` tool call, but a six-job persisted workflow subsequently hit provider rate limits on every job. Fixed/held-out datasets, A/B/C evaluation, and complete live acceptance cases remain outstanding. See `docs/PHASE5_REPORT.md`.
 **Phase 6:** Local readiness documented; public deployment blocked. No host, external deployment, or remote push was authorized or performed. See `docs/PHASE6_LOCAL_READINESS.md`.
 **Phase 7:** Submission preparation artifacts are ready for review; application release remains partial and public deployment is blocked. See `docs/FINAL_TECHNICAL_REPORT.md` and `docs/VIDEO_WALKTHROUGH_SCRIPT.md`.
-**Build reference:** phase5-local-20261220 based on Phase 4 commit `cd759a4`; working tree remains uncommitted and origin is divergent.
+**Local recovery snapshot:** commit `0e4cb39`, explicitly partial and unpushed. Branch `main` remains divergent from `origin/main`; only a pre-existing untracked `.vscode/` directory remains outside the snapshot.
 
 ## Phase 3 delivered
 
