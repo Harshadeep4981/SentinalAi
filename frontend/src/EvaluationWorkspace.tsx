@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 type Row = Record<string, any>;
-type Catalog = {dataset_version:string;provenance:string;scope:string;scenarios:Row[];checks:Row[];unsupported:Row[]};
+type Catalog = {dataset_version:string;provenance:string;scope:string;scenarios:Row[];checks:Row[];unsupported:Row[];synthetic_pilot?:Row|null};
 async function api<T=Row>(path:string,init?:RequestInit):Promise<T>{
   const response=await fetch(`/api${path}`,{...init,headers:{'content-type':'application/json',...init?.headers}});
   if(!response.ok){const body=await response.json().catch(()=>null);throw new Error(body?.error?.message??`HTTP ${response.status}`)}
@@ -81,6 +81,7 @@ export function EvaluationWorkspace(){
     visits:events.filter(e=>e.event_type==='visit').length,events:events.length,alerts:alerts.length,
     loiteringAlerts:alerts.filter(a=>a.policy_id==='gate_loitering').length,duplicates:progress?.duplicates??0};
   const comparisons=getChecks(chosen?.expectation??{},actual);const runSeconds=startedAt===null?null:progress&&['completed','failed'].includes(progress.state)?((performance.now()-startedAt)/1000).toFixed(2):null;
+  const pilotSplits:Row[]=catalog?.synthetic_pilot?.fixed_and_held_out??[];
   const selectedState=selectedAlert?.state??selectedEvent?.state;
   return <section className="evaluation-workspace" aria-label="Scenario Lab and evaluation">
     <section className="connection"><div><p className="eyebrow">Development contract · not independent evaluation</p><h2>Scenario Lab</h2>
@@ -88,6 +89,20 @@ export function EvaluationWorkspace(){
       {catalog&&<p>Dataset {catalog.dataset_version} · {catalog.scenarios.length} source scenarios · {catalog.scope}</p>}
     </div><div className="eval-provider"><strong>Provider</strong><p>{provider?.configured?'Configured · availability unverified':'Unavailable · deterministic fallback active'}</p></div></section>
     {error&&<p role="alert" className="notice">{error}</p>}
+    {pilotSplits.length>0&&<section className="eval-card" aria-label="Synthetic comparison pilot"><h3>Frozen synthetic comparison pilot</h3>
+      <p>{catalog?.synthetic_pilot?.scope}. Newly authored synthetic cases only; external validation: none. Live C: {catalog?.synthetic_pilot?.live_variant_c}.</p>
+      {pilotSplits.map(split=><div key={split.split}><h4>{split.split==='fixed'?'Fixed set':'Held-out challenge, scored once'} · {split.scenario_count} scenarios</h4>
+        <table><thead><tr><th>Variant</th><th>TP / FP / FN</th><th>Precision / recall</th><th>Visit MAE</th><th>Index completeness</th><th>Duplicate alerts</th><th>Latency p50 / p95 ms</th></tr></thead>
+        <tbody>{[
+          ['A · frame-level',split.variant_a],['B · temporal',split.variant_b],['C · deterministic fallback',split.variant_c_fallback]
+        ].map(([label,metric]:any)=><tr key={label}><td>{label}</td>
+          <td>{metric.alert_metrics.tp} / {metric.alert_metrics.fp} / {metric.alert_metrics.fn}</td>
+          <td>{metric.alert_metrics.precision===null?'n/a':metric.alert_metrics.precision} / {metric.alert_metrics.recall===null?'n/a':metric.alert_metrics.recall}</td>
+          <td>{metric.visit_count_mae??'n/a'}</td><td>{metric.indexing_completeness??'n/a'}</td>
+          <td>{metric.duplicate_alerts??'n/a'}</td><td>{metric.latency_ms_p50===undefined?'n/a':`${metric.latency_ms_p50} / ${metric.latency_ms_p95}`}</td></tr>)}</tbody></table>
+        {split.variant_c_fallback.evidence_refs!==undefined&&<p>C fallback evidence references found: {split.variant_c_fallback.evidence_refs_found}/{split.variant_c_fallback.evidence_refs}; model requests {split.variant_c_fallback.model_requests}, tool calls {split.variant_c_fallback.tool_calls}. This is fallback grounding, not model grounding.</p>}
+      </div>)}
+    </section>}
     <section className="eval-layout"><div className="eval-catalog"><h3>Implemented scenarios</h3>{catalog?.scenarios.map(item=><article className="eval-card" key={item.scenario_id}>
       <h4>{item.name}</h4><p>{item.input_frames} source frames · source {String(item.source_hash).slice(0,12)}…</p>
       <p>{JSON.stringify(item.expectation)}</p><button disabled={busy||progress?.state==='running'} onClick={()=>void run(item.scenario_id)}>Run through replay pipeline</button>

@@ -144,7 +144,7 @@ def test_replay_commit_group_failure_rolls_back_evidence_and_cursor(tmp_path,mon
 
 
 def test_realtime_respects_event_intervals_and_duplicate_start_reuses_worker(tmp_path):
-    settings=Settings(_env_file=None,database_path=tmp_path/'realtime.sqlite3')
+    settings=Settings(_env_file=None,database_path=tmp_path/'realtime.sqlite3',api_requests_per_minute=10000)
     with TestClient(create_app(settings)) as client:
         sid=client.post('/sessions',json={'scenario_id':'normal_daytime','execution_mode':'realtime'}).json()['session_id']
         second=client.post('/sessions',json={'scenario_id':'normal_daytime','execution_mode':'deterministic'}).json()['session_id']

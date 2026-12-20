@@ -1,3 +1,3 @@
-# Fixed evaluation inputs — PLANNED
+# Fixed synthetic evaluation inputs ? frozen pilot
 
-No independent evaluation inputs exist yet. Create and freeze inputs with independently authored labels outside application inputs. Full A01–H08, K01–K12 and fault coverage is still required. Use the manifest's planned fixture paths; do not relabel development examples as independent evaluation.
+`inputs-fixed.json` is a compact, synthetic four-scenario pilot. Its separate expected outcomes are in `evaluation/labels/fixed-v1.json`. Input and label hashes were frozen before execution in `docs/evidence/phase5-evaluation-freeze.json`; raw A/B/C-fallback results are in `docs/evidence/phase5-synthetic-evaluation.json`. This is not independent external validation and does not cover the complete acceptance suite. Do not silently alter frozen fixtures; version and freeze any future changes separately.

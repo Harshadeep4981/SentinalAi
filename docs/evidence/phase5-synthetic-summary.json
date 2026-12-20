@@ -1,0 +1,112 @@
+{
+  "scope": "synthetic pilot only; no external validation",
+  "fixed_and_held_out": [
+    {
+      "split": "fixed",
+      "dataset_id": "sentinel-synthetic-fixed-v1",
+      "scenario_count": 4,
+      "variant_a": {
+        "alert_metrics": {
+          "tp": 1,
+          "fp": 3,
+          "fn": 1,
+          "precision": 0.25,
+          "recall": 0.5
+        },
+        "visit_count_error": "not applicable: no temporal visit state",
+        "latency_ms_p50": 0.02,
+        "latency_ms_p95": 0.023
+      },
+      "variant_b": {
+        "alert_metrics": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "visit_count_mae": 0.0,
+        "indexing_completeness": 1.0,
+        "indexed_unique_frames": 161,
+        "expected_unique_frames": 161,
+        "duplicate_inputs_actual": 0,
+        "duplicate_inputs_expected": 0,
+        "duplicate_alerts": 0,
+        "latency_ms_p50": 63.047,
+        "latency_ms_p95": 80.587
+      },
+      "variant_c_fallback": {
+        "alert_metrics": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "visit_count_mae": 0.0,
+        "indexing_completeness": 1.0,
+        "fallback_jobs": 2,
+        "model_requests": 0,
+        "tool_calls": 0,
+        "evidence_refs": 14,
+        "evidence_refs_found": 14,
+        "abstention_quality": "not applicable: no question-answering prompts in this compact pilot"
+      }
+    },
+    {
+      "split": "held_out_once",
+      "dataset_id": "sentinel-synthetic-challenge-v1",
+      "scenario_count": 2,
+      "variant_a": {
+        "alert_metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "visit_count_error": "not applicable: no temporal visit state",
+        "latency_ms_p50": 0.012,
+        "latency_ms_p95": 0.012
+      },
+      "variant_b": {
+        "alert_metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "visit_count_mae": 0.0,
+        "indexing_completeness": 1.0,
+        "indexed_unique_frames": 7,
+        "expected_unique_frames": 7,
+        "duplicate_inputs_actual": 1,
+        "duplicate_inputs_expected": 1,
+        "duplicate_alerts": 0,
+        "latency_ms_p50": 74.174,
+        "latency_ms_p95": 74.174
+      },
+      "variant_c_fallback": {
+        "alert_metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "visit_count_mae": 0.0,
+        "indexing_completeness": 1.0,
+        "fallback_jobs": 0,
+        "model_requests": 0,
+        "tool_calls": 0,
+        "evidence_refs": 0,
+        "evidence_refs_found": 0,
+        "abstention_quality": "not applicable: no question-answering prompts in this compact pilot"
+      }
+    }
+  ],
+  "live_variant_c": "BLOCKED / NOT RUN; recent provider rate limits respected",
+  "external_validation": "none",
+  "provenance": "aggregate values copied from the frozen synthetic pilot execution; raw per-scenario file and labels are excluded from clean source archives"
+}

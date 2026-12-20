@@ -61,6 +61,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def health():
         return HealthResponse(version=__version__, build_id=config.build_id)
 
+    @app.get('/ready')
+    def ready(request:Request):
+        with request.app.state.store.connection() as conn:
+            conn.execute('SELECT 1').fetchone()
+            version=conn.execute('SELECT MAX(version) FROM schema_versions').fetchone()[0]
+        return {'status':'ready','build_id':config.build_id,'checks':{'database':'ok'},'schema_version':version}
+
     @app.exception_handler(DomainError)
     async def domain_error(request:Request,exc:DomainError):
         return JSONResponse(status_code=exc.status,content={'error':{'code':exc.code,'message':exc.message}})

@@ -50,14 +50,15 @@ The Groq GPT-OSS request path was corrected after diagnostics found that tool de
 
 | Check | Actual result | Scope |
 |---|---|---|
-| Python regression | **160 passed, 0 failed**, 93.04 s; one Starlette/httpx deprecation warning | `.venv\Scripts\python.exe -m pytest -q --junitxml=docs/evidence/phase5-pytest.xml` |
+| Python regression | **163 passed, 0 failed**, 53.21 s; one Starlette/httpx deprecation warning | `.venv\Scripts\python.exe -m pytest -q --junitxml=docs/evidence/phase7-pytest.xml` |
 | Frontend tests | **2 passed** | `npm.cmd test` in `frontend` |
 | Typecheck | PASS | `npm.cmd run typecheck` |
 | Production frontend build | PASS; 18 modules | `npm.cmd run build` |
-| Local Edge/API smoke | PASS; 181 frames/observations, 1 event/visit/alert, 0 duplicate inputs, 0 page errors, 9.87 s | Edge 159; deterministic fallback path; `docs/evidence/phase4-browser-smoke.json` |
+| Local Edge/API smoke | PASS; 181 frames/observations, 1 event/visit/alert, 0 duplicate inputs, 0 page errors, 11.48 s | Edge 159; current synthetic aggregate table and deterministic fallback; `docs/evidence/phase4-browser-smoke.json` |
+| Production preview routing | PASS locally | Edge 159; built Vite preview proxied to production-mode API; health/ready schema v4; evaluation route 404; zero page errors; `docs/evidence/phase7-production-preview-smoke.json` |
 | Direct live Ask | PASS for one path; 1 tool execution, 3 model requests, 3.208 s | Temporary DB, one successful `get_object_history` call; no claim of general live reliability |
 | Persisted multi-path live workflow | BLOCKED | Six jobs, all rate-limited and fell back |
-| Fixed/held-out A/B/C experiment | NOT RUN | No independent synthetic input/label sets or frozen experiment artifacts exist |
+| Compact synthetic A/B/C-fallback pilot | PARTIALLY VERIFIED | Fixed 4 cases and held-out challenge 2 cases; tiny synthetic scope, live C NOT RUN; see `phase5-synthetic-evaluation.json` |
 | M01/M03 mutation checks | NOT RUN | Remain NOT RUN in manifest |
 | Public deployment | BLOCKED | No host authorization; no public session authentication/authorization |
 
@@ -69,7 +70,7 @@ Historical local measurements on Windows 11, Python 3.12.1, 12 logical processor
 
 ## Evaluation
 
-The seven Scenario Lab fixtures are development fixtures, not independent evaluation data. No fixed or held-out dataset, frozen matching protocol, A/B/C raw prediction file, or independent precision/recall, visit error, unsupported-claim or abstention metric exists. A/B/C claims and winner claims are therefore withheld. The live Variant C comparison is blocked by provider rate limits.
+Seven Scenario Lab fixtures remain development contracts. A separate tiny frozen synthetic pilot was later run as described in the dated release recovery addendum; it is not external validation. Its raw input/output evidence is local and deliberately excluded from the clean source archive. Held-out precision/recall are undefined and no QA abstention measurement exists. Live Variant C remains blocked by provider limits.
 
 ## AI-assisted development process
 
@@ -77,6 +78,16 @@ AI assistance was used to inspect and modify the provider adapter, runner, evide
 
 ## Limitations and release decision
 
-The application is simulation-only. It has no real-video detector/tracker and no independent evaluation. Full live workflow acceptance remains unverified and provider rate-limited. Public session access control is absent; a session ID is not authentication. External hosting, HTTPS routing, mounted-volume persistence, backup/restore and public-browser verification have not been tested. No public URL exists.
+The application is simulation-only. It has no real-video detector/tracker or independent external evaluation; the small synthetic pilot does not change this. Full live workflow acceptance remains unverified and provider rate-limited. Public session access control is absent; a session ID is not authentication. External hosting, HTTPS routing, mounted-volume persistence, backup/restore and public-browser verification have not been tested. No public URL exists.
 
 **Decision:** safe for a local, supervised demonstration with fallback clearly labelled. **Not ready for public deployment or a claim of completed Phase 5 evaluation.**
+
+## 20 December release recovery addendum (12:22 IST pilot; current local changes)
+
+A compact frozen synthetic pilot was authored and executed. The fixed split has four scenarios and the held-out challenge split has two. Input and label hashes are recorded in `docs/evidence/phase5-evaluation-freeze.json`; labels live under `evaluation/labels/`, outside runtime application code. The held-out split was consumed once and must not be described as unseen now.
+
+Actual results are in `docs/evidence/phase5-synthetic-evaluation.json`. Fixed split: Variant A frame baseline TP/FP/FN 1/3/1 (precision 0.25, recall 0.50); Variant B temporal baseline 2/0/0 (precision/recall 1.0/1.0), visit MAE 0, unique indexing 161/161, zero duplicate alerts, latency p50/p95 63.047/80.587 ms. Variant C was deterministic fallback, not live model: same deterministic alerts, two fallback jobs, zero model requests/tool calls, and 14/14 evidence references found. Held-out two-scenario split had no positive alerts, so precision/recall are undefined; B indexed 7/7 unique frames, visit MAE 0, one duplicate input and zero duplicate alerts. Its B latency p50/p95 was 74.174 ms. No question-answer prompts were included, so abstention quality was not measured. Live C remains BLOCKED / NOT RUN due recent provider limits. These tiny synthetic results are a pilot only and do not establish independent accuracy or satisfy full evaluation gates.
+
+Local hardening adds bounded per-client HTTP request windows and `/ready` SQLite/schema checks. Targeted API tests pass. `scripts/run_local_demo.ps1` launches loopback-only with an isolated SQLite file and disables the provider. This does not provide authentication: session identifiers are not access control. Public exposure remains BLOCKED pending authentication, authorized host, external routing/persistence checks and browser verification. The process-local limiter is not a substitute for trusted gateway controls and can see a proxy address in hosted deployments.
+
+Current manifest remains 61 PASS / 41 NOT RUN. G07, G08, BV18, M01 and M03 remain NOT RUN; the pilot does not upgrade acceptance cases. Final Python regression, frontend tests/typecheck/production build, and Edge/API smoke have now been run; exact Python count is in `docs/evidence/phase7-pytest.xml`, frontend tests were 2/2, typecheck/build passed, and browser smoke passed with zero page errors.

@@ -1,0 +1,379 @@
+{
+  "protocol": "docs\\evidence\\phase5-evaluation-freeze.json",
+  "fixture_hashes_verified": true,
+  "measured_at": "2026-12-20T12:22:44.662370+05:30",
+  "scope": "synthetic pilot only; no external validation",
+  "fixed": {
+    "split": "fixed",
+    "dataset_id": "sentinel-synthetic-fixed-v1",
+    "scenario_count": 4,
+    "variant_a": {
+      "alert_metrics": {
+        "tp": 1,
+        "fp": 3,
+        "fn": 1,
+        "precision": 0.25,
+        "recall": 0.5
+      },
+      "visit_count_error": "not applicable: no temporal visit state",
+      "latency_ms_p50": 0.02,
+      "latency_ms_p95": 0.023
+    },
+    "variant_b": {
+      "alert_metrics": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "visit_count_mae": 0.0,
+      "indexing_completeness": 1.0,
+      "indexed_unique_frames": 161,
+      "expected_unique_frames": 161,
+      "duplicate_inputs_actual": 0,
+      "duplicate_inputs_expected": 0,
+      "duplicate_alerts": 0,
+      "latency_ms_p50": 63.047,
+      "latency_ms_p95": 80.587
+    },
+    "variant_c_fallback": {
+      "alert_metrics": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "visit_count_mae": 0.0,
+      "indexing_completeness": 1.0,
+      "fallback_jobs": 2,
+      "model_requests": 0,
+      "tool_calls": 0,
+      "evidence_refs": 14,
+      "evidence_refs_found": 14,
+      "abstention_quality": "not applicable: no question-answering prompts in this compact pilot"
+    },
+    "live_variant_c": "BLOCKED / NOT RUN; recent provider rate limits respected",
+    "raw_scenarios": [
+      {
+        "scenario_id": "fixed-daytime-gate",
+        "expected": {
+          "valid_unique_frames": 3,
+          "duplicates": 0,
+          "visits": 1,
+          "alerts": []
+        },
+        "variant_a": {
+          "alerts": [],
+          "latency_ms": 0.02,
+          "index_count": 3
+        },
+        "variant_b": {
+          "alerts": [],
+          "latency_ms": 63.047,
+          "visit_count": 1,
+          "indexed_unique_frames": 3,
+          "duplicate_inputs": 0
+        },
+        "variant_c_fallback": {
+          "alerts": [],
+          "origins": [],
+          "fallback_jobs": 0,
+          "model_requests": 0,
+          "tool_calls": 0,
+          "evidence_refs": 0,
+          "evidence_refs_found": 0,
+          "visit_count": 1,
+          "label": "deterministic fallback; no live model claimed"
+        }
+      },
+      {
+        "scenario_id": "fixed-brief-night-gate",
+        "expected": {
+          "valid_unique_frames": 3,
+          "duplicates": 0,
+          "visits": 1,
+          "alerts": []
+        },
+        "variant_a": {
+          "alerts": [],
+          "latency_ms": 0.013,
+          "index_count": 3
+        },
+        "variant_b": {
+          "alerts": [],
+          "latency_ms": 53.232,
+          "visit_count": 1,
+          "indexed_unique_frames": 3,
+          "duplicate_inputs": 0
+        },
+        "variant_c_fallback": {
+          "alerts": [],
+          "origins": [],
+          "fallback_jobs": 0,
+          "model_requests": 0,
+          "tool_calls": 0,
+          "evidence_refs": 0,
+          "evidence_refs_found": 0,
+          "visit_count": 1,
+          "label": "deterministic fallback; no live model claimed"
+        }
+      },
+      {
+        "scenario_id": "fixed-supported-midnight-loiter",
+        "expected": {
+          "valid_unique_frames": 151,
+          "duplicates": 0,
+          "visits": 1,
+          "alerts": [
+            {
+              "policy_id": "gate_loitering",
+              "object_class": "person",
+              "zone_id": "gate",
+              "trigger_offset_seconds": 300
+            }
+          ]
+        },
+        "variant_a": {
+          "alerts": [],
+          "latency_ms": 0.389,
+          "index_count": 151
+        },
+        "variant_b": {
+          "alerts": [
+            {
+              "policy_id": "gate_loitering",
+              "object_class": "person",
+              "zone_id": "gate",
+              "trigger_offset_seconds": 300.0
+            }
+          ],
+          "latency_ms": 3480.746,
+          "visit_count": 1,
+          "indexed_unique_frames": 151,
+          "duplicate_inputs": 0
+        },
+        "variant_c_fallback": {
+          "alerts": [
+            {
+              "policy_id": "gate_loitering",
+              "object_class": "person",
+              "zone_id": "gate",
+              "trigger_offset_seconds": 300.0
+            }
+          ],
+          "origins": [
+            "deterministic_fallback"
+          ],
+          "fallback_jobs": 1,
+          "model_requests": 0,
+          "tool_calls": 0,
+          "evidence_refs": 10,
+          "evidence_refs_found": 10,
+          "visit_count": 1,
+          "label": "deterministic fallback; no live model claimed"
+        }
+      },
+      {
+        "scenario_id": "fixed-restricted-zone-presence",
+        "expected": {
+          "valid_unique_frames": 4,
+          "duplicates": 0,
+          "visits": 1,
+          "alerts": [
+            {
+              "policy_id": "restricted_zone_presence",
+              "object_class": "person",
+              "zone_id": "secure_yard",
+              "trigger_offset_seconds": 0
+            }
+          ]
+        },
+        "variant_a": {
+          "alerts": [
+            {
+              "policy_id": "restricted_zone_presence",
+              "object_class": "person",
+              "zone_id": "secure_yard",
+              "trigger_offset_seconds": 0
+            },
+            {
+              "policy_id": "restricted_zone_presence",
+              "object_class": "person",
+              "zone_id": "secure_yard",
+              "trigger_offset_seconds": 2
+            },
+            {
+              "policy_id": "restricted_zone_presence",
+              "object_class": "person",
+              "zone_id": "secure_yard",
+              "trigger_offset_seconds": 4
+            },
+            {
+              "policy_id": "restricted_zone_presence",
+              "object_class": "person",
+              "zone_id": "secure_yard",
+              "trigger_offset_seconds": 6
+            }
+          ],
+          "latency_ms": 0.023,
+          "index_count": 4
+        },
+        "variant_b": {
+          "alerts": [
+            {
+              "policy_id": "restricted_zone_presence",
+              "object_class": "person",
+              "zone_id": "secure_yard",
+              "trigger_offset_seconds": 0.0
+            }
+          ],
+          "latency_ms": 80.587,
+          "visit_count": 1,
+          "indexed_unique_frames": 4,
+          "duplicate_inputs": 0
+        },
+        "variant_c_fallback": {
+          "alerts": [
+            {
+              "policy_id": "restricted_zone_presence",
+              "object_class": "person",
+              "zone_id": "secure_yard",
+              "trigger_offset_seconds": 0.0
+            }
+          ],
+          "origins": [
+            "deterministic_fallback"
+          ],
+          "fallback_jobs": 1,
+          "model_requests": 0,
+          "tool_calls": 0,
+          "evidence_refs": 4,
+          "evidence_refs_found": 4,
+          "visit_count": 1,
+          "label": "deterministic fallback; no live model claimed"
+        }
+      }
+    ]
+  },
+  "held_out": {
+    "split": "held_out_once",
+    "dataset_id": "sentinel-synthetic-challenge-v1",
+    "scenario_count": 2,
+    "variant_a": {
+      "alert_metrics": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null
+      },
+      "visit_count_error": "not applicable: no temporal visit state",
+      "latency_ms_p50": 0.012,
+      "latency_ms_p95": 0.012
+    },
+    "variant_b": {
+      "alert_metrics": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null
+      },
+      "visit_count_mae": 0.0,
+      "indexing_completeness": 1.0,
+      "indexed_unique_frames": 7,
+      "expected_unique_frames": 7,
+      "duplicate_inputs_actual": 1,
+      "duplicate_inputs_expected": 1,
+      "duplicate_alerts": 0,
+      "latency_ms_p50": 74.174,
+      "latency_ms_p95": 74.174
+    },
+    "variant_c_fallback": {
+      "alert_metrics": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null
+      },
+      "visit_count_mae": 0.0,
+      "indexing_completeness": 1.0,
+      "fallback_jobs": 0,
+      "model_requests": 0,
+      "tool_calls": 0,
+      "evidence_refs": 0,
+      "evidence_refs_found": 0,
+      "abstention_quality": "not applicable: no question-answering prompts in this compact pilot"
+    },
+    "live_variant_c": "BLOCKED / NOT RUN; recent provider rate limits respected",
+    "raw_scenarios": [
+      {
+        "scenario_id": "challenge-observation-gap",
+        "expected": {
+          "valid_unique_frames": 4,
+          "duplicates": 0,
+          "visits": 2,
+          "alerts": []
+        },
+        "variant_a": {
+          "alerts": [],
+          "latency_ms": 0.012,
+          "index_count": 4
+        },
+        "variant_b": {
+          "alerts": [],
+          "latency_ms": 74.174,
+          "visit_count": 2,
+          "indexed_unique_frames": 4,
+          "duplicate_inputs": 0
+        },
+        "variant_c_fallback": {
+          "alerts": [],
+          "origins": [],
+          "fallback_jobs": 0,
+          "model_requests": 0,
+          "tool_calls": 0,
+          "evidence_refs": 0,
+          "evidence_refs_found": 0,
+          "visit_count": 2,
+          "label": "deterministic fallback; no live model claimed"
+        }
+      },
+      {
+        "scenario_id": "challenge-duplicate-short-presence",
+        "expected": {
+          "valid_unique_frames": 3,
+          "duplicates": 1,
+          "visits": 1,
+          "alerts": []
+        },
+        "variant_a": {
+          "alerts": [],
+          "latency_ms": 0.015,
+          "index_count": 3
+        },
+        "variant_b": {
+          "alerts": [],
+          "latency_ms": 102.762,
+          "visit_count": 1,
+          "indexed_unique_frames": 3,
+          "duplicate_inputs": 1
+        },
+        "variant_c_fallback": {
+          "alerts": [],
+          "origins": [],
+          "fallback_jobs": 0,
+          "model_requests": 0,
+          "tool_calls": 0,
+          "evidence_refs": 0,
+          "evidence_refs_found": 0,
+          "visit_count": 1,
+          "label": "deterministic fallback; no live model claimed"
+        }
+      }
+    ]
+  }
+}

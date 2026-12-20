@@ -1,0 +1,48 @@
+{
+  "measured_at": "2026-12-20T07:10:06.864Z",
+  "status": "PASS",
+  "browser": "159.0.4402.72",
+  "frontend": "Vite production preview",
+  "backend_environment": "production",
+  "checks": [
+    "production preview /api proxy reaches FastAPI",
+    "/health responds",
+    "/ready verifies SQLite and schema",
+    "evaluation labels route returns 404 in production",
+    "Monitor UI loads with backend connected"
+  ],
+  "health": {
+    "status": "ok",
+    "application": "Sentinel AI",
+    "version": "0.1.0",
+    "build_id": "phase7-production-preview",
+    "scope": "process_and_config",
+    "checks": {
+      "http_handler": "ok",
+      "configuration": "validated"
+    },
+    "unimplemented": [
+      "real_video_perception",
+      "live_model_inference"
+    ]
+  },
+  "ready": {
+    "status": "ready",
+    "build_id": "phase7-production-preview",
+    "checks": {
+      "database": "ok"
+    },
+    "schema_version": 4
+  },
+  "evaluation_status": 404,
+  "preview_ready": {
+    "status": "ready",
+    "build_id": "phase7-production-preview",
+    "checks": {
+      "database": "ok"
+    },
+    "schema_version": 4
+  },
+  "page_errors": [],
+  "provider_enabled": false
+}

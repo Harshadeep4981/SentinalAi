@@ -1,5 +1,5 @@
 {
-  "measured_at": "2026-12-20T04:18:30.782Z",
+  "measured_at": "2026-12-20T06:59:52.077Z",
   "build_id": "phase4-local-20261220",
   "status": "PASS",
   "browser": "159.0.4402.72",
@@ -9,12 +9,13 @@
     "midnight gate executed through persisted session/replay and matched development contract",
     "actual chronological event and linked frame evidence navigated",
     "policy alert and investigation fallback/trace inspected",
+    "frozen synthetic A/B/C-fallback aggregate metrics rendered separately from development contracts",
     "unsupported question sent through persisted Ask pipeline and clarified",
     "one-sentence summary requested and returned with explicit fallback origin"
   ],
-  "session_id": "8a835890367f460ca0871ce9f673c3ff",
+  "session_id": "21fa8a236d3a424b919af2416baa9596",
   "scenario_id": "midnight_gate",
-  "run_wall_time": "9.87 s wall time",
+  "run_wall_time": "11.48 s wall time",
   "page_errors": [],
   "provider_state": "unconfigured; deterministic fallback only"
 }

@@ -1,0 +1,19 @@
+{
+  "dataset_id": "sentinel-synthetic-challenge-v1",
+  "dataset_type": "separately authored final synthetic challenge; consumed once, not externally validated",
+  "property_timezone": "Asia/Kolkata",
+  "scenarios": [
+    {
+      "scenario_id": "challenge-observation-gap",
+      "start": "2026-12-18T23:10:00+05:30",
+      "segments": [{"track_id":"person-gap","object_class":"person","zone_id":"gate","offsets":[0,2,20,22]}],
+      "duplicates": []
+    },
+    {
+      "scenario_id": "challenge-duplicate-short-presence",
+      "start": "2026-12-18T23:20:00+05:30",
+      "segments": [{"track_id":"person-duplicate","object_class":"person","zone_id":"gate","offsets":[0,2,4]}],
+      "duplicates": ["frame-002000"]
+    }
+  ]
+}

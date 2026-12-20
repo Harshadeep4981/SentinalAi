@@ -49,3 +49,13 @@ The Scenario Lab runs the seven development source fixtures through the normal p
 Recovery update (20 December 2026): one direct live Ask verified one get_object_history call; six persisted jobs then fell back after rate limiting. Fixed/held-out evaluation and M01/M03 remain unrun. Phase 6 local readiness is in docs/PHASE6_LOCAL_READINESS.md; public access remains blocked by absent session authentication and host authorization.
 
 Phase 7 submission artifacts: docs/FINAL_TECHNICAL_REPORT.md, docs/VIDEO_WALKTHROUGH_SCRIPT.md, and sanitized one-run live tool metadata docs/evidence/phase5-live-ask-trace.json. These do not upgrade the 61/102 acceptance result or indicate public deployment.
+
+## Release recovery additions (20 December 2026)
+
+- `backend/app/ingestion/rate_limit.py`: bounded process-local per-client API limiter; test with integration tests, not proof of distributed/public abuse resistance.
+- `backend/app/main.py`: `/ready` runs SQLite readiness/schema checks.
+- `scripts/run_local_demo.ps1`: isolated loopback demo settings and separate SQLite path; provider disabled.
+- `fixtures/evaluation/inputs-fixed.json`, `fixtures/held_out/inputs-held-out.json`, `evaluation/labels/`: frozen six-case synthetic pilot, labels outside runtime. Raw and hash evidence: `docs/evidence/phase5-synthetic-evaluation.json` and `phase5-evaluation-freeze.json`.
+- `EvaluationWorkspace.tsx` and local-only catalog API render aggregate pilot metrics; raw scenario outputs and labels are not returned.
+- Public deployment is still blocked: no session authentication/authorization, no authorized host, and no external routing or persistence verification.
+- `frontend/tests/production-preview-smoke.mjs`: local production-mode API + built Vite preview and Edge verification; artifact `docs/evidence/phase7-production-preview-smoke.json`. This does not represent an external deployment.

@@ -1,5 +1,7 @@
 # Phase 5 execution report
 
+> **Recovery addendum below supersedes the earlier ?fixtures absent / evaluation not run? baseline paragraphs.** The baseline provider and browser evidence remains historical; later pilot and release checks are dated separately.
+
 **Date:** 20 December 2026 (IST)
 **Build reference:** `phase5-local-20261220`, based on Phase 4 commit `cd759a4`
 **Readiness:** **NOT READY — Phase 5 evaluation gate blocked**
@@ -56,4 +58,14 @@ A persisted six-job workflow then exercised automatic committed-alert investigat
 
 The complete Python regression was rerun after the provider changes: **159 passed, 0 failed** in **66.46 seconds**, then a run with JUnit output also passed **159/159** in **53.27 seconds**. After adding bounded Retry-After handling and the runner-level delay assertion, the final full suite passed **160/160** in **93.04 seconds**. The final full run has one Starlette/httpx deprecation warning; its JUnit file is `docs/evidence/phase5-pytest.xml`. Frontend tests passed **2/2**, TypeScript typecheck passed, Vite production build passed (18 modules), and Edge 159 local HTTP/browser smoke passed in **9.87 seconds** with zero page errors. Browser flow used deterministic fallback. The browser result is in `docs/evidence/phase4-browser-smoke.json`.
 
-Phase 5 still fails its required experimental gate: fixed and held-out inputs/labels and A/B/C raw results are absent; M01 and M03 have not been run in isolation; BV18 and live G07/G08 are incomplete. The acceptance total remains **61 PASS / 41 NOT RUN**. The report therefore remains **PARTIALLY VERIFIED / BLOCKED**, not complete. Phase 6 local readiness was prepared separately; public deployment is blocked by absent host authorization and missing public session authentication/authorization.
+At this baseline, Phase 5 still failed its required experimental gate. The recovery addendum below later adds a compact synthetic A/B/C-fallback pilot, while M01 and M03 have not been run in isolation; BV18 and live G07/G08 are incomplete. The acceptance total remains **61 PASS / 41 NOT RUN**. The report therefore remains **PARTIALLY VERIFIED / BLOCKED**, not complete. Phase 6 local readiness was prepared separately; public deployment is blocked by absent host authorization and missing public session authentication/authorization.
+
+## 20 December release recovery addendum (12:22 IST pilot; current local changes)
+
+A compact frozen synthetic pilot was authored and executed. The fixed split has four scenarios and the held-out challenge split has two. Input and label hashes are recorded in `docs/evidence/phase5-evaluation-freeze.json`; labels live under `evaluation/labels/`, outside runtime application code. The held-out split was consumed once and must not be described as unseen now.
+
+Actual results are in `docs/evidence/phase5-synthetic-evaluation.json`. Fixed split: Variant A frame baseline TP/FP/FN 1/3/1 (precision 0.25, recall 0.50); Variant B temporal baseline 2/0/0 (precision/recall 1.0/1.0), visit MAE 0, unique indexing 161/161, zero duplicate alerts, latency p50/p95 63.047/80.587 ms. Variant C was deterministic fallback, not live model: same deterministic alerts, two fallback jobs, zero model requests/tool calls, and 14/14 evidence references found. Held-out two-scenario split had no positive alerts, so precision/recall are undefined; B indexed 7/7 unique frames, visit MAE 0, one duplicate input and zero duplicate alerts. Its B latency p50/p95 was 74.174 ms. No question-answer prompts were included, so abstention quality was not measured. Live C remains BLOCKED / NOT RUN due recent provider limits. These tiny synthetic results are a pilot only and do not establish independent accuracy or satisfy full evaluation gates.
+
+Local hardening adds bounded per-client HTTP request windows and `/ready` SQLite/schema checks. Targeted API tests pass. `scripts/run_local_demo.ps1` launches loopback-only with an isolated SQLite file and disables the provider. This does not provide authentication: session identifiers are not access control. Public exposure remains BLOCKED pending authentication, authorized host, external routing/persistence checks and browser verification. The process-local limiter is not a substitute for trusted gateway controls and can see a proxy address in hosted deployments.
+
+Current manifest remains 61 PASS / 41 NOT RUN. G07, G08, BV18, M01 and M03 remain NOT RUN; the pilot does not upgrade acceptance cases. Final release regression passed Python 163/163 in 53.21 seconds; frontend tests 2/2, typecheck, production build and Edge/API smoke passed. Detailed evidence is in `docs/evidence/phase5-verification.json` and `phase7-pytest.xml`.

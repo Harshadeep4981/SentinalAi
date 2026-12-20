@@ -1,15 +1,18 @@
 {
   "verified_at": "2026-12-20",
-  "build_id": "phase5-local-20261220",
+  "build_id": "phase7-local-20261220",
   "base_commit": "cd759a4",
-  "phase_status": "PARTIALLY VERIFIED",
+  "phase_status": "PARTIALLY VERIFIED / RELEASE GATE BLOCKED",
   "gate": "BLOCKED",
   "python_regression": {
-    "command": ".venv\\Scripts\\python.exe -m pytest -q --junitxml=docs/evidence/phase5-pytest.xml",
-    "passed": 160,
+    "command": ".venv\\Scripts\\python.exe -m pytest -q --junitxml=docs/evidence/phase7-pytest.xml",
+    "passed": 163,
     "failed": 0,
-    "duration_seconds": 93.04,
-    "warnings": ["Starlette/httpx TestClient deprecation"]
+    "duration_seconds": 53.21,
+    "warnings": [
+      "Starlette/httpx TestClient deprecation"
+    ],
+    "artifact": "docs/evidence/phase7-pytest.xml"
   },
   "targeted_ground_truth_guard_and_scenario_lab": {
     "command": ".venv\\Scripts\\python.exe -m pytest tests/unit/test_catalog.py tests/integration/test_evaluation_api.py -q",
@@ -18,7 +21,7 @@
     "fix": "Moved local-only presentation adapter from backend/app/evaluation.py to backend/local_lab.py."
   },
   "frontend": {
-    "tests_command": "npm.cmd run test",
+    "tests_command": "npm.cmd test (from frontend)",
     "tests_passed": 2,
     "typecheck_command": "npm.cmd run typecheck",
     "typecheck": "PASS",
@@ -30,56 +33,163 @@
     "command": "node tests/phase4-smoke.mjs (from frontend)",
     "status": "PASS",
     "browser": "Edge 159.0.4402.72",
-    "frames": 181,
-    "observations": 181,
-    "events": 1,
-    "visits": 1,
-    "alerts": 1,
-    "duplicates": 0,
+    "checks": [
+      "Scenario Lab synthetic aggregate rendered",
+      "midnight persisted replay completed",
+      "linked event/frame evidence inspected",
+      "fallback Ask and summary shown",
+      "no page errors"
+    ],
     "page_errors": 0,
-    "wall_seconds": 9.87,
-    "artifact": "docs/evidence/phase4-browser-smoke.json"
+    "artifact": "docs/evidence/phase4-browser-smoke.json",
+    "measured_at": "2026-12-20T06:59:52Z",
+    "wall_seconds": 11.48
   },
   "provider_probe": {
     "command": ".venv\\Scripts\\python.exe scripts/phase5_live_probe.py",
     "configuration_fields_nonempty": true,
     "http_status": 202,
     "result_origin": "llm for one bounded direct Ask; six-job persisted workflow rate-limited and fell back",
-    "direct_probe": {"http_status": 202, "tool_names": ["get_object_history"], "tool_calls": 1,
-      "model_requests": 3, "end_to_end_seconds": 3.208, "trace_statuses": ["success", "success", "success", "success"]},
-    "persisted_workflow": {"jobs": 6, "live_model_jobs": 0, "fallback_jobs": 6,
-      "categories": ["provider_rate_limited"], "paths": ["automatic_alert", "supported_ask", "follow_up", "unsupported_query", "summary", "instruction_like_input"]},
+    "direct_probe": {
+      "http_status": 202,
+      "tool_names": [
+        "get_object_history"
+      ],
+      "tool_calls": 1,
+      "model_requests": 3,
+      "end_to_end_seconds": 3.208,
+      "trace_statuses": [
+        "success",
+        "success",
+        "success",
+        "success"
+      ]
+    },
+    "persisted_workflow": {
+      "jobs": 6,
+      "live_model_jobs": 0,
+      "fallback_jobs": 6,
+      "categories": [
+        "provider_rate_limited"
+      ],
+      "paths": [
+        "automatic_alert",
+        "supported_ask",
+        "follow_up",
+        "unsupported_query",
+        "summary",
+        "instruction_like_input"
+      ]
+    },
     "live_model_verified": "single direct Ask only; complete workflow not verified",
     "trace_artifact": "docs/evidence/phase5-live-ask-trace.json",
     "secret_values_read_or_logged": false
   },
   "evaluation": {
-    "development_scenarios": 7,
-    "fixed_independent_inputs_present": false,
-    "fixed_independent_labels_present": false,
-    "held_out_inputs_present": false,
-    "held_out_labels_present": false,
-    "ab_comparison": "NOT RUN",
-    "live_c_comparison": "BLOCKED; request fell back",
-    "independent_metrics": "NOT MEASURED",
-    "manifest": {"pass": 61, "not_run": 41}
+    "scope": "small synthetic pilot only; not external validation",
+    "fixed_scenarios": 4,
+    "held_out_scenarios": 2,
+    "held_out_consumed_once": true,
+    "fixed_variant_a": {
+      "tp": 1,
+      "fp": 3,
+      "fn": 1,
+      "precision": 0.25,
+      "recall": 0.5
+    },
+    "fixed_variant_b": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "visit_mae": 0.0,
+      "unique_indexed": 161,
+      "unique_expected": 161,
+      "duplicate_alerts": 0,
+      "latency_p50_p95_ms": [
+        63.047,
+        80.587
+      ]
+    },
+    "variant_c": "deterministic fallback; two jobs; zero model requests/tool calls; 14/14 evidence references found",
+    "held_out_variant_b": {
+      "positive_alert_labels": 0,
+      "precision": null,
+      "recall": null,
+      "visit_mae": 0.0,
+      "unique_indexed": 7,
+      "unique_expected": 7,
+      "duplicate_inputs": 1,
+      "duplicate_alerts": 0,
+      "latency_p50_p95_ms": [
+        74.174,
+        74.174
+      ]
+    },
+    "live_variant_c": "BLOCKED / NOT RUN due recent provider rate limits",
+    "raw": "docs/evidence/phase5-synthetic-evaluation.json",
+    "aggregate": "docs/evidence/phase5-synthetic-summary.json",
+    "freeze": "docs/evidence/phase5-evaluation-freeze.json",
+    "acceptance_manifest": {
+      "pass": 61,
+      "not_run": 41
+    }
   },
   "historical_measurements": {
     "source": "docs/evidence/phase3-benchmark.json",
     "hardware": "Windows 11, Python 3.12.1, 12 logical processors; fresh local SQLite WAL/FULL databases",
-    "ingestion_10_frames_fps": [77.58, 86.91],
-    "ingestion_181_frames_fps": [52.22, 67.91],
+    "ingestion_10_frames_fps": [
+      77.58,
+      86.91
+    ],
+    "ingestion_181_frames_fps": [
+      52.22,
+      67.91
+    ],
     "ingestion_1000_frames_fps": 43.18,
-    "test_double_runner_p50_p95_ms": [54.08, 65.39],
-    "fallback_p50_p95_ms": [9.09, 13.36],
-    "get_alert_p50_p95_ms": [8.61, 12.26]
+    "test_double_runner_p50_p95_ms": [
+      54.08,
+      65.39
+    ],
+    "fallback_p50_p95_ms": [
+      9.09,
+      13.36
+    ],
+    "get_alert_p50_p95_ms": [
+      8.61,
+      12.26
+    ]
   },
   "deployment": {
-    "local_production_bundle": "PASS",
-    "phase6_local_readiness_document": "docs/PHASE6_LOCAL_READINESS.md",
+    "local_demo_launcher": "scripts/run_local_demo.ps1",
+    "api_rate_limit": "process-local per-client fixed windows; not a public auth boundary",
+    "readiness": "/ready performs SQLite query and schema-version read",
     "public_session_authentication": "not implemented; public deployment blocked",
     "public_host_authorized": false,
     "public_deployment": "BLOCKED",
-    "remote_push": "NOT DONE"
+    "remote_push": "NOT DONE",
+    "source_archive": "release/sentinel-ai-demo-source-20261220.zip"
+  },
+  "http_hardening": {
+    "per_client_process_local_limiter": "targeted integration tests passed in final full suite",
+    "general_limit_default_per_minute": 120,
+    "agent_post_limit_default_per_minute": 6,
+    "forwarded_headers_trusted": false,
+    "ready_route": "SQLite SELECT 1 and schema version",
+    "public_authentication": "absent; deployment blocked"
+  },
+  "production_preview_smoke": {
+    "status": "PASS",
+    "artifact": "docs/evidence/phase7-production-preview-smoke.json",
+    "browser": "Edge 159.0.4402.72",
+    "checks": [
+      "built Vite preview /api proxy",
+      "FastAPI health",
+      "SQLite /ready and schema v4",
+      "production evaluation route 404",
+      "Monitor UI loaded",
+      "zero page errors"
+    ]
   }
 }

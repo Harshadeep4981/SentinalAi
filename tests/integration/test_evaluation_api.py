@@ -15,6 +15,11 @@ def test_scenario_lab_lists_only_real_fixtures_and_separate_development_expectat
         result=catalog.json()
         assert result['dataset_version']=='development-v1'
         assert result['scope'].startswith('development fixtures only')
+        assert result['synthetic_pilot']['external_validation']=='none'
+        assert len(result['synthetic_pilot']['fixed_and_held_out'])==2
+        assert 'raw_scenarios' not in result['synthetic_pilot']
+        assert result['synthetic_pilot']['fixed_and_held_out'][0]['variant_b']['alert_metrics']['tp']==2
+        assert result['synthetic_pilot']['fixed_and_held_out'][0]['variant_c_fallback']['evidence_refs_found']==14
         assert len(result['scenarios'])==7
         for item in result['scenarios']:
             assert item['source_hash']==load_scenario(item['scenario_id'])['source_hash']

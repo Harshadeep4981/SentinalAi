@@ -16,6 +16,8 @@ def test_health_reports_only_implemented_checks_and_logs_startup(caplog):
         assert body['version']=='0.1.0'
         assert body['scope']=='process_and_config'
         assert body['checks']=={'http_handler':'ok','configuration':'validated'}
+        ready=client.get('/ready')
+        assert ready.status_code==200 and ready.json()['checks']=={'database':'ok'}
         assert {'real_video_perception','live_model_inference'}==set(body['unimplemented'])
         assert 'persistence' not in body['unimplemented']
         assert '/ask' not in client.get('/openapi.json').json()['paths']
@@ -43,6 +45,7 @@ def test_http_rate_limits_return_bounded_retry_after_and_health_remains_availabl
         assert limited.json()['error']['code']=='rate_limit_exceeded'
         assert int(limited.headers['retry-after'])>=1
         assert client.get('/health').status_code==200
+        assert client.get('/ready').status_code==200
 
 
 def test_agent_queue_has_a_separate_tighter_http_rate_limit(tmp_path):

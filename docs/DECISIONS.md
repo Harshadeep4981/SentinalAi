@@ -72,3 +72,9 @@ Version sources checked during Phase 0: [Vite guide](https://vite.dev/guide/) st
 | ADR-38 | Do not claim Phase 5 completion from regression success or a single live Ask. Fixed/held-out inputs, frozen criteria and A/B/C raw outputs are required by the evaluation gate. | Current local tests pass, but independent experiment evidence is still absent; acceptance IDs remain unchanged. | P1-EVAL, P0-TESTS |
 | ADR-39 | Local Phase 6 readiness must describe public access control as blocked until session authentication/authorization exists. | Session IDs scope API operations but do not protect public data from a leaked or guessed identifier. | P0-DEPLOY, P0-RESILIENCE |
 | ADR-40 | Respect a valid provider `Retry-After` delay when retrying a retryable 429, but only within the remaining investigation deadline and configured retry count. | Avoid increasing provider pressure or exceeding the existing 30-second budget; ignore malformed raw headers rather than logging them. | F02-F03, P1-AGENT |
+
+## 20 December 2026 release recovery
+
+- Keep public deployment blocked while session IDs are the only access boundary. Add a bounded process-local API limiter for local/demo abuse reduction, but require host/gateway identity-aware controls before exposure.
+- Keep model requests disabled in the local demo profile and use a separate demo SQLite database; no credentials are copied into the launcher.
+- Freeze synthetic evaluation input and label hashes before running A/B/C. Keep ground truth outside runtime and label Variant C fallback separately from live inference. The held-out pilot is considered consumed after execution.

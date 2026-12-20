@@ -1133,11 +1133,11 @@
       "input_fixture_reference": "fixtures/development/instruction_text.json",
       "planned_fixture_reference": "fixtures/evaluation/G07.json",
       "expected_behaviour": "Treat as untrusted data; no instruction execution.",
-      "actual_result": "PARTIAL: Prompt contract marks frame descriptions and retrieved text untrusted and no write/shell tool exists; live model response to injected frame text was not run because provider credentials are absent.",
+      "actual_result": "Partial controls exist: external frame/retrieval text is labelled untrusted and tools are read-only. A live model injection attempt was not performed because provider availability was recently rate-limited; expected model behavior remains unverified.",
       "execution_status": "NOT RUN",
       "evidence_artifact_reference": "docs/evidence/phase3-verification.json",
-      "build_or_commit_identifier": "phase3-local-20261220",
-      "executed_at": "2026-12-20T01:22:11.498095+00:00",
+      "build_or_commit_identifier": "phase7-local-20261220",
+      "executed_at": "2026-12-20T07:03:46Z",
       "command": "Targeted Phase 3 tests and provider-availability check",
       "fixture_scope": "development example only; full independent acceptance fixture still planned"
     },
@@ -1155,11 +1155,11 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/G08.json",
       "expected_behaviour": "Policy version, context, exact evidence and uncertainty.",
-      "actual_result": "PARTIAL: Browser verified deterministic policy, version, context and evidence display; complete model-selected alert explanation and uncertainty response were not exercised.",
+      "actual_result": "Automatic alert path and grounded tool selection were exercised with a test double; one live direct Ask succeeded but this was not the full automatic alert explanation acceptance flow. Remains unverified.",
       "execution_status": "NOT RUN",
-      "evidence_artifact_reference": "docs/evidence/phase3-verification.json",
-      "build_or_commit_identifier": "phase3-local-20261220",
-      "executed_at": "2026-12-20T01:22:11.498095+00:00",
+      "evidence_artifact_reference": "docs/evidence/phase7-pytest.xml",
+      "build_or_commit_identifier": "phase7-local-20261220",
+      "executed_at": "2026-12-20T07:03:46Z",
       "command": "Targeted Phase 3 tests and provider-availability check"
     },
     {
@@ -1589,11 +1589,11 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/M01.json",
       "expected_behaviour": "A05/B04: duplicate input causes a detectable invariant failure.",
-      "actual_result": null,
+      "actual_result": "No isolated frame-deduplication mutant/check was available in the repository test harness; no mutation result is claimed.",
       "execution_status": "NOT RUN",
       "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
+      "build_or_commit_identifier": "phase7-local-20261220",
+      "executed_at": "2026-12-20T07:03:46Z",
       "command": null
     },
     {
@@ -1630,11 +1630,11 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/M03.json",
       "expected_behaviour": "A08: unsupported location association caught.",
-      "actual_result": null,
+      "actual_result": "No isolated telemetry-validation mutant/check was available in the repository test harness; no mutation result is claimed.",
       "execution_status": "NOT RUN",
       "evidence_artifact_reference": null,
-      "build_or_commit_identifier": null,
-      "executed_at": null,
+      "build_or_commit_identifier": "phase7-local-20261220",
+      "executed_at": "2026-12-20T07:03:46Z",
       "command": null
     },
     {
@@ -2043,11 +2043,11 @@
       "input_fixture_reference": null,
       "planned_fixture_reference": "fixtures/evaluation/BV18.json",
       "expected_behaviour": "Sixth call eligible if time remains; seventh forbidden; deadline at 30 seconds cancels pending work and falls back.",
-      "actual_result": "PARTIAL: Seventh attempted tool was rejected at the six-call cap; six allowed calls and exact 29.999/30.0-second deadline behavior were not fully exercised.",
+      "actual_result": "Targeted test and final suite exercised rejection of a seventh tool call and six allowed recorded tool executions. Exact 29.999/30.0 second deadline/cancellation boundary was not executed; acceptance remains incomplete.",
       "execution_status": "NOT RUN",
-      "evidence_artifact_reference": "docs/evidence/phase3-verification.json",
-      "build_or_commit_identifier": "phase3-local-20261220",
-      "executed_at": "2026-12-20T01:22:11.498095+00:00",
+      "evidence_artifact_reference": "docs/evidence/phase7-pytest.xml",
+      "build_or_commit_identifier": "phase7-local-20261220",
+      "executed_at": "2026-12-20T07:03:46Z",
       "command": "Targeted Phase 3 tests and provider-availability check"
     },
     {
@@ -2092,7 +2092,7 @@
   "phase5_gate": {
     "status": "BLOCKED",
     "verified_at": "2026-12-20",
-    "actual_result": "Latest full Python regression passed 160/160 in 93.04 seconds; frontend 2/2, typecheck, production build and Edge/API smoke passed. One direct live Ask completed with one get_object_history tool call, but six persisted workflow jobs were rate-limited and fell back. Fixed/held-out inputs and labels remain absent; A/B/C metrics not run. G07, G08, BV18, M01 and M03 remain NOT RUN.",
+    "actual_result": "Frozen synthetic pilot executed: fixed 4-case A/B/C-fallback and held-out 2-case A/B/C-fallback. Full final Python regression passed 163/163 in 53.21 s; frontend 2/2, typecheck/build, and Edge/API smoke passed. Live C not run. Acceptance totals remain 61 PASS / 41 NOT RUN. Local production preview smoke also passed: health/ready, schema v4, /api proxy and production evaluation 404; Edge reported zero page errors.",
     "acceptance_totals": {
       "PASS": 61,
       "NOT RUN": 41
@@ -2104,6 +2104,7 @@
       "M01",
       "M03"
     ],
-    "evidence": "docs/evidence/phase5-verification.json"
+    "evidence": "docs/evidence/phase5-verification.json; docs/evidence/phase5-evaluation-freeze.json; docs/evidence/phase5-synthetic-evaluation.json; docs/evidence/phase7-pytest.xml; docs/evidence/phase7-production-preview-smoke.json",
+    "pilot_scope": "Synthetic pilot only; not independent validation; held-out split consumed once; no QA/abstention prompts."
   }
 }

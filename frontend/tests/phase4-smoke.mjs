@@ -22,6 +22,9 @@ try{
   const page=await browser.newPage({viewport:{width:1280,height:900}});const pageErrors=[];page.on('pageerror',e=>pageErrors.push(e.message));
   await page.goto('http://127.0.0.1:5173');await page.getByRole('button',{name:'Evaluation'}).click();
   await page.getByRole('heading',{name:'Scenario Lab'}).waitFor();await page.getByText(/development fixtures only/).waitFor();
+  await page.getByRole('heading',{name:'Frozen synthetic comparison pilot'}).waitFor();
+  await page.getByText('Fixed set · 4 scenarios',{exact:true}).waitFor();
+  await page.getByText(/0\.25 \/ 0\.5/).waitFor();
   assert.ok(await page.getByText(/No authored independent multi-incident/).count());
   const midnight=page.getByRole('button',{name:'Run through replay pipeline'}).nth(1);await midnight.click();
   await page.getByText('181 / 181',{exact:true}).waitFor({timeout:25000});
@@ -44,7 +47,8 @@ try{
   const report={measured_at:new Date().toISOString(),build_id:'phase4-local-20261220',status:'PASS',browser:browser.version(),
     checks:['local-only expected-value catalog is isolated from production route','implemented development scenario catalog and explicit unsupported list rendered',
       'midnight gate executed through persisted session/replay and matched development contract','actual chronological event and linked frame evidence navigated',
-      'policy alert and investigation fallback/trace inspected','unsupported question sent through persisted Ask pipeline and clarified',
+      'policy alert and investigation fallback/trace inspected','frozen synthetic A/B/C-fallback aggregate metrics rendered separately from development contracts',
+      'unsupported question sent through persisted Ask pipeline and clarified',
       'one-sentence summary requested and returned with explicit fallback origin'],
     session_id:sid,scenario_id:'midnight_gate',run_wall_time:duration,page_errors:pageErrors,
     provider_state:'unconfigured; deterministic fallback only'};

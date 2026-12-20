@@ -1,0 +1,10 @@
+{
+  "dataset_id": "sentinel-synthetic-challenge-v1",
+  "authored_before_execution": true,
+  "label_basis": "independently reasoned from the frozen maximum two-second continuity gap and idempotent frame indexing requirements",
+  "matching_tolerance_seconds": 2,
+  "scenarios": {
+    "challenge-observation-gap": {"valid_unique_frames":4,"duplicates":0,"visits":2,"alerts":[]},
+    "challenge-duplicate-short-presence": {"valid_unique_frames":3,"duplicates":1,"visits":1,"alerts":[]}
+  }
+}

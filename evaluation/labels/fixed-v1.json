@@ -1,0 +1,12 @@
+{
+  "dataset_id": "sentinel-synthetic-fixed-v1",
+  "authored_before_execution": true,
+  "label_basis": "independently reasoned from the frozen 300-second supported-presence and immediate restricted-zone-presence requirements",
+  "matching_tolerance_seconds": 2,
+  "scenarios": {
+    "fixed-daytime-gate": {"valid_unique_frames":3,"duplicates":0,"visits":1,"alerts":[]},
+    "fixed-brief-night-gate": {"valid_unique_frames":3,"duplicates":0,"visits":1,"alerts":[]},
+    "fixed-supported-midnight-loiter": {"valid_unique_frames":151,"duplicates":0,"visits":1,"alerts":[{"policy_id":"gate_loitering","object_class":"person","zone_id":"gate","trigger_offset_seconds":300}]},
+    "fixed-restricted-zone-presence": {"valid_unique_frames":4,"duplicates":0,"visits":1,"alerts":[{"policy_id":"restricted_zone_presence","object_class":"person","zone_id":"secure_yard","trigger_offset_seconds":0}]}
+  }
+}

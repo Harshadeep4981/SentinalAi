@@ -2,11 +2,11 @@
 
 Sole aim: build a publicly accessible, trustworthy drone security analyst that transforms video and telemetry into evidence-grounded intelligence: PERCEIVE → REMEMBER → INVESTIGATE → VERIFY → RESPOND. Optimize correctness, reliability, explainability and reproducible assignment evidence.
 
-Before modifying code, read this file, STATUS.md, the actual repository and the complete authoritative v2 blueprint. Work on only the explicitly authorized phase. Phase 1 and Phase 2 were explicitly approved on 19 December 2026. Phase 3, Phase 4 and Phase 5 were explicitly authorized on 20 December 2026. Phase 6 local deployment preparation and Phase 7 submission preparation were explicitly authorized on 20 December 2026. Public deployment/provisioning is not authorized.
+Before modifying code, read this file, STATUS.md, the actual repository and the complete authoritative v2 blueprint. Work on only the explicitly authorized phase. Phase 1 and Phase 2 were explicitly approved on 19 December 2026. Phases 3 through 7 were explicitly authorized on 20 December 2026. Public deployment/provisioning is not authorized.
 
 ## Source hierarchy
 
-Follow applicable system/developer instructions, then explicit user instructions. Official assignment requirements take precedence over project choices; the frozen v2 blueprint is the authoritative project specification, not implementation evidence. Local sources: `private-specs/Sentinel_AI_Master_Blueprint_v2_Final.pdf` (16 pages) and `private-specs/Sentinel_AI_Blueprint_v2_Codex_Reference (1).txt` (actual filename). The original assignment PDF and receipt email are not available here. Official requirements are transcribed from the blueprint; do not claim independent review. Deadline user-confirmed: 20 December 2026, 12:00 IST (06:30 UTC); email not independently inspected. Preserve private source files and never commit or publish them.
+Follow applicable system/developer instructions, then explicit user instructions. Official assignment requirements take precedence over project choices; the frozen v2 blueprint is the authoritative project specification, not implementation evidence. Local sources: `private-specs/Sentinel_AI_Master_Blueprint_v2_Final.pdf` (16 pages) and `private-specs/Sentinel_AI_Blueprint_v2_Codex_Reference (1).txt` (actual filename). The original assignment PDF and receipt email are not available here. Official requirements are transcribed from the blueprint; do not claim independent review. Deadline user-confirmed: 20 December 2026, 14:00 IST (08:30 UTC); email not independently inspected. Preserve private source files and never commit or publish them.
 
 ## Architecture and scope
 

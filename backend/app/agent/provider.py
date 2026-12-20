@@ -51,6 +51,8 @@ class OpenAICompatibleProvider:
 
     def status(self):
         configured=self.settings.agent_provider_configured
+        if not self.settings.agent_enabled:
+            return ProviderStatus(self.provider_id,False,self.settings.agent_model_id,'disabled_by_configuration')
         missing=[]
         if not self.settings.agent_provider: missing.append('provider')
         if not self.settings.agent_model_id: missing.append('model')

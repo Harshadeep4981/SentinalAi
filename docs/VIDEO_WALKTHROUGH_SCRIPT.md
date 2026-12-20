@@ -64,13 +64,13 @@ If the UI shows an actual tool trace, open it and describe only the recorded too
 
 **Do:** Open one of the seven development scenarios, show the actual run state and expected contract comparison separately, then show one explicitly unsupported scenario/capability.
 
-**Say:** “These seven cases are development contracts, not an independent evaluation set. The fixed and held-out A/B/C experiment is still incomplete, so I am not claiming model or alert-accuracy improvement.”
+**Say:** “These seven cases are development contracts, not an independent evaluation set. A tiny frozen synthetic pilot is shown separately: fixed A scored 0.25 precision/0.50 recall, temporal B scored 1.0/1.0 on four cases, and C used fallback with zero model calls. The two-case held-out split had no positive alerts, so its precision/recall are undefined. This is not independent validation or a live-model comparison.”
 
 ### 4:45–5:20 — Reliability and current test evidence
 
 **Show:** Status panel or report summary, then point to the fallback state if visible.
 
-**Say:** “The latest local regression passed 159 Python tests, two frontend tests, typecheck and production build. The browser smoke indexed 181 frames and observations, produced one event and alert, and had zero page errors. A later six-job live workflow was rate-limited and fell back. Public deployment is blocked because there is no session authentication and no authorized host.”
+**Say:** “The latest verified local regression result is reported in the final release evidence (the current run will update this count), with two frontend tests, typecheck and production build. The browser smoke indexed 181 frames and observations, produced one event and alert, and had zero page errors. A later six-job live workflow was rate-limited and fell back. Public deployment is blocked because there is no session authentication and no authorized host.”
 
 ### 5:20–6:00 — Architecture and engineering decisions
 

@@ -1,0 +1,34 @@
+{
+  "status": "FROZEN BEFORE EXECUTION",
+  "dataset_scope": "small synthetic pilot; not external or real-video validation",
+  "files_sha256": {
+    "fixtures\\evaluation\\inputs-fixed.json": "8b1153e3a3a3e9c8eb59669cd03d6a69c75359292b21d70ff587e20d5cb7de72",
+    "fixtures\\held_out\\inputs-held-out.json": "b08606e279edce0193b6aef7aa8f9a665553c587e5ace7faf80a3db791c68a3b",
+    "evaluation\\labels\\fixed-v1.json": "95d0533f665b2f5242e534bf1b631cc1a7a5a7694fb8e30b56de5a087dc54033",
+    "evaluation\\labels\\held-out-v1.json": "d61a54e09b98558ead2edba8d20274c98d4d2a289d1e9192521838c9be68e657"
+  },
+  "policy": {
+    "timezone": "Asia/Kolkata",
+    "gate_window": "22:00 inclusive to 06:00 exclusive",
+    "supported_seconds": 300,
+    "max_observation_gap_seconds": 2,
+    "restricted_zone_id": "secure_yard",
+    "frame_match_tolerance_seconds": 2
+  },
+  "variants": {
+    "A": "Independent frame-level rule. It emits an immediate restricted-zone presence candidate for every qualifying observation; it cannot infer 300-second loitering and does not temporally deduplicate.",
+    "B": "Existing SQLite temporal engine with the same inputs and policy snapshots.",
+    "C_fallback": "Same B alerts plus the actual bounded InvestigationRunner with provider disabled; reports deterministic fallback separately.",
+    "C_live": "BLOCKED unless a live provider result is available; no request is made by this runner."
+  },
+  "metrics": {
+    "event_match": "one-to-one same policy, class and zone within inclusive 2 seconds",
+    "precision": "TP/(TP+FP), null if denominator is zero",
+    "recall": "TP/(TP+FN), null if denominator is zero",
+    "visit_error": "absolute predicted minus expected visits; A is not applicable",
+    "index_completeness": "unique persisted frame IDs / independently labelled unique valid frame IDs",
+    "duplicate_alerts": "unmatched predicted alerts sharing an expected policy/class/zone key",
+    "latency": "wall time per scenario for rule evaluation and B storage/temporal processing"
+  },
+  "held_out_disclosure": "The held-out challenge set is scored once after the fixed set and protocol are frozen; it is then consumed and is not claimed unseen for later tuning."
+}

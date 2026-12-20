@@ -1,0 +1,31 @@
+{
+  "dataset_id": "sentinel-synthetic-fixed-v1",
+  "dataset_type": "newly authored synthetic inputs; not externally collected",
+  "property_timezone": "Asia/Kolkata",
+  "scenarios": [
+    {
+      "scenario_id": "fixed-daytime-gate",
+      "start": "2026-12-18T11:00:00+05:30",
+      "segments": [{"track_id":"person-day","object_class":"person","zone_id":"main_gate","offsets":[0,2,4]}],
+      "duplicates": []
+    },
+    {
+      "scenario_id": "fixed-brief-night-gate",
+      "start": "2026-12-18T23:10:00+05:30",
+      "segments": [{"track_id":"person-brief","object_class":"person","zone_id":"gate","offsets":[0,2,4]}],
+      "duplicates": []
+    },
+    {
+      "scenario_id": "fixed-supported-midnight-loiter",
+      "start": "2026-12-18T23:50:00+05:30",
+      "segments": [{"track_id":"person-loiter","object_class":"person","zone_id":"gate","range":{"start":0,"end":300,"step":2}}],
+      "duplicates": []
+    },
+    {
+      "scenario_id": "fixed-restricted-zone-presence",
+      "start": "2026-12-18T23:10:00+05:30",
+      "segments": [{"track_id":"person-secure","object_class":"person","zone_id":"secure_yard","offsets":[0,2,4,6]}],
+      "duplicates": []
+    }
+  ]
+}
