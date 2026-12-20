@@ -16,6 +16,12 @@ def stale_event_results(conn,sid,event_id):
 
 def validate_model_result(conn,sid,job,result):
     """Independent persistence guard for structured model claims, even if the runner validator regresses."""
+    if result.get('status')=='abstained':
+        if (job['kind']!='question' or result.get('origin')!='llm' or result.get('answer_type') not in
+                {'clarification','no_matching_evidence'} or result.get('recommendation')!='clarification_required'
+                or result.get('facts') or result.get('validated_claims') or result.get('evidence')):
+            raise ValueError('model_abstention_contract_invalid')
+        return
     claims=result.get('validated_claims')
     if not isinstance(claims,list) or not claims or len(claims)>20 or len(claims)!=len(result.get('facts',[])):
         raise ValueError('model_result_claim_contract_invalid')

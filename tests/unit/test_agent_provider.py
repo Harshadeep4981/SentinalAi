@@ -31,6 +31,57 @@ def test_provider_parses_tool_calls_and_keeps_credential_server_side():
     assert settings.agent_api_key.get_secret_value() not in repr(settings)
 
 
+def test_provider_separates_tool_selection_from_json_object_output():
+    payloads=[]
+    def handler(request):
+        payloads.append(__import__('json').loads(request.read()))
+        return httpx.Response(200,json={'choices':[{'message':{'content':'{"facts":[],"recommendation":"human_review"}'}}]})
+    provider=OpenAICompatibleProvider(configured(),client_factory=lambda **kw:httpx.AsyncClient(
+        transport=httpx.MockTransport(handler),**kw))
+    definitions=[{'type':'function','function':{'name':'get_event','parameters':{'type':'object','properties':{}}}}]
+    provider.request([{'role':'user','content':'select a read only tool'}],definitions,2)
+    provider.request([{'role':'user','content':'return a JSON object'}],[],2)
+    provider.request([{'role':'user','content':'return a validated JSON draft'}],None,2)
+    assert 'tools' in payloads[0] and payloads[0]['parallel_tool_calls'] is False
+    assert 'response_format' not in payloads[0]
+    assert 'tools' not in payloads[1] and 'tool_choice' not in payloads[1]
+    assert payloads[1]['response_format']=={'type':'json_object'}
+    assert 'tools' not in payloads[2] and 'tool_choice' not in payloads[2] and 'response_format' not in payloads[2]
+
+
+def test_groq_gpt_oss_suppresses_reasoning_metadata_for_safe_tool_history():
+    captured={}
+    def handler(request):
+        captured.update(__import__('json').loads(request.read()))
+        return httpx.Response(200,json={'choices':[{'message':{'tool_calls':[{'id':'c1','type':'function',
+            'function':{'name':'get_event','arguments':'{}'}}]}}]})
+    settings=configured()
+    settings.agent_model_id='openai/gpt-oss-120b'
+    settings.agent_base_url='https://api.groq.com/openai/v1'
+    provider=OpenAICompatibleProvider(settings,client_factory=lambda **kw:httpx.AsyncClient(
+        transport=httpx.MockTransport(handler),**kw))
+    provider.request([{'role':'user','content':'select a read only tool'}],[{'type':'function'}],2)
+    assert captured['include_reasoning'] is False
+    assert captured['reasoning_effort']=='low'
+    assert captured['parallel_tool_calls'] is False
+    assert captured['temperature']==0.2
+
+
+def test_provider_rejection_records_http_status_without_response_body():
+    provider=OpenAICompatibleProvider(configured(),client_factory=lambda **kw:httpx.AsyncClient(
+        transport=httpx.MockTransport(lambda _:httpx.Response(400,json={'error':{
+            'type':'invalid_request_error','code':'private_provider_detail',
+            'failed_generation':{'reason':'Tool call arguments are not valid JSON','attempted_arguments':'private'},
+            'message':'private body'}})),**kw))
+    with pytest.raises(ProviderError) as captured:
+        provider.request([],[],2)
+    assert captured.value.code=='provider_request_rejected'
+    assert captured.value.http_status==400
+    assert captured.value.provider_code=='private_provider_detail'
+    assert captured.value.provider_detail=='tool_arguments_invalid_json'
+    assert 'private body' not in str(captured.value)
+
+
 @pytest.mark.parametrize(('status','code'),[(401,'provider_authentication_failed'),(429,'provider_rate_limited'),(503,'provider_server_error')])
 def test_provider_errors_are_typed_and_do_not_echo_response_bodies(status,code):
     provider=OpenAICompatibleProvider(configured(),client_factory=lambda **kw:httpx.AsyncClient(
@@ -39,6 +90,17 @@ def test_provider_errors_are_typed_and_do_not_echo_response_bodies(status,code):
         provider.request([],[],2)
     assert captured.value.code==code
     assert 'secret-like-body' not in str(captured.value)
+
+
+def test_rate_limit_captures_bounded_retry_after_seconds_without_echoing_header():
+    provider=OpenAICompatibleProvider(configured(),client_factory=lambda **kw:httpx.AsyncClient(
+        transport=httpx.MockTransport(lambda _:httpx.Response(429,headers={'Retry-After':'3'},text='private-body')),**kw))
+    with pytest.raises(ProviderError) as captured:
+        provider.request([],[],2)
+    assert captured.value.code=='provider_rate_limited'
+    assert captured.value.retryable is True and captured.value.http_status==429
+    assert captured.value.retry_after_seconds==3
+    assert 'private-body' not in str(captured.value)
 
 
 def test_provider_enforces_absolute_deadline_and_streaming_response_bound():

@@ -87,3 +87,9 @@ The 102-case manifest currently has **61 PASS and 41 NOT RUN** across the projec
 ## Git and handoff
 
 This Phase 3 work was uncommitted at handoff start. No remote push or provisioning was performed. Final commit and working-tree status are reported in the execution handoff; private specifications, `.env`, local databases, virtual environments, caches, `node_modules` and generated frontend output must remain untracked/ignored. Phase 4 has not started and requires new approval.
+
+## Corrective live-provider addendum (20 December 2026)
+
+The earlier report's provider-unavailable finding describes the Phase 3 baseline and remains historically accurate for that run. In the later Phase 5 recovery, configuration fields were confirmed present without reading or printing their values. Groq diagnostics isolated an incompatibility: tool definitions combined with JSON-object response mode were rejected. The provider flow now separates sequential tool-selection calls from the final tool-free JSON request.
+
+A genuine bounded Ask subsequently completed with `origin=llm`, one successful `get_object_history` tool execution, three model requests, and 3.208 seconds end-to-end. A separate persisted workflow covering automatic alert investigation, Ask/follow-up, summary, unsupported query and instruction-like input was then rate-limited across all six jobs; those results were deterministic fallback. Thus live connectivity and one grounded tool path were observed, but complete Phase 3 live workflow, prompt-injection and alert-explanation acceptance remain unverified. No model text or credential value was recorded. See `docs/PHASE5_REPORT.md` and `docs/evidence/phase5-verification.json` for current evidence.

@@ -1,6 +1,6 @@
 # Actual project map
 
-Updated 20 December 2026 from the Phase 4 verified working tree. Phase 0–4 evidence is in separate reports. Phase 5 is authorized; public hosting and live provider execution remain blocked.
+Updated 20 December 2026 from the Phase 5 verified working tree. Phase 0–4 evidence is in separate reports. Phase 5 is partially verified; independent evaluation and live provider evidence remain blocked.
 
 ```text
 SentinalAI/
@@ -9,13 +9,13 @@ SentinalAI/
   README.md                         local setup, commands and scope
   backend/app/
     api.py                          sessions, replay, retrieval, investigation and Ask APIs
-    evaluation.py                   local-only read-only Scenario Lab catalog
     config.py                       bounded runtime and optional server-side provider config
     agent/                          durable worker, typed tools, provider, grounding, fallback
     ingestion/                      simulation, frame validation and bounded replay
     perception/simulation.py        authored/text observations; no CV claim
     store.py                        SQLite schema, transactions, indexes and persistence
     temporal.py                     visits, supported duration, policies and deterministic alerts
+  backend/local_lab.py              local-only read-only Scenario Lab catalog
   frontend/src/
     main.tsx                        Monitor, Incidents, Memory + Ask and Evaluation shell
     AgentWorkspace.tsx              investigation, Ask, summary, traces and evidence links
@@ -38,10 +38,14 @@ SentinalAI/
     benchmark_phase3.py             ingestion, alert, test-double and fallback measurements
     render_acceptance.py            render Markdown from the machine manifest
   docs/
-    PHASE0_REPORT.md ... PHASE4_REPORT.md
+    PHASE0_REPORT.md ... PHASE5_REPORT.md
     evidence/                       raw per-phase browser, test and benchmark records
 ```
 
 Ignored local-only paths include `.git/`, `.venv/`, `private-specs/`, `.verification/`, `frontend/node_modules/`, `frontend/dist/`, and caches. Never commit `.env`, databases, credentials, private specifications, model files or generated dependencies.
 
-The Scenario Lab runs the seven development source fixtures through the normal persisted replay path. It reads separately stored expectations only in the local-only catalog route and does not pass labels to ingestion, temporal, policy or agent code. Its comparisons are not independent evaluation results. There are no mutation/fault controls, real-video detector/tracker, crossing inference, biometric identity, public deployment, completed fixed/held-out evaluation, or Phase 6 implementation.
+The Scenario Lab runs the seven development source fixtures through the normal persisted replay path. It reads separately stored expectations only in the local-only catalog route and does not pass labels to ingestion, temporal, policy or agent code. Its comparisons are not independent evaluation results. The configured provider probe returned deterministic fallback, so live inference remains unverified. No independent fixed/held-out inputs or labels are present. There are no mutation/fault controls, real-video detector/tracker, crossing inference, biometric identity, public deployment, completed fixed/held-out evaluation, or Phase 6 implementation.
+
+Recovery update (20 December 2026): one direct live Ask verified one get_object_history call; six persisted jobs then fell back after rate limiting. Fixed/held-out evaluation and M01/M03 remain unrun. Phase 6 local readiness is in docs/PHASE6_LOCAL_READINESS.md; public access remains blocked by absent session authentication and host authorization.
+
+Phase 7 submission artifacts: docs/FINAL_TECHNICAL_REPORT.md, docs/VIDEO_WALKTHROUGH_SCRIPT.md, and sanitized one-run live tool metadata docs/evidence/phase5-live-ask-trace.json. These do not upgrade the 61/102 acceptance result or indicate public deployment.

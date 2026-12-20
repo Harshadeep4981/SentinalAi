@@ -1,7 +1,7 @@
 """Typed model/tool contracts. Session scope is deliberately supplied by the server."""
 from typing import Literal
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
 
 class StrictInput(BaseModel):
@@ -35,7 +35,14 @@ class GetPolicy(StrictInput):
 
 
 class GetObjectHistory(StrictInput):
-    track_id: str=Field(min_length=1,max_length=96,pattern=r'^[A-Za-z0-9._-]+$')
+    track_id: str|None=Field(default=None,min_length=1,max_length=96,pattern=r'^[A-Za-z0-9._-]+$')
+    object_class: Literal['person','car','truck','vehicle','unknown']|None=None
+
+    @model_validator(mode='after')
+    def one_target(self):
+        if (self.track_id is None)==(self.object_class is None):
+            raise ValueError('Provide exactly one session track ID or observed object class')
+        return self
 
 
 class GetAlert(StrictInput):

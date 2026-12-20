@@ -1,6 +1,6 @@
 {
   "build_id": "phase4-local-20261220",
-  "verified_at": "2026-12-20T03:10:31.582000+00:00",
+  "verified_at": "2026-12-20T03:16:02.318000+00:00",
   "status": "PASS",
   "scope": "Local Scenario Lab and product workflow; seven development fixtures, not independent evaluation.",
   "commands": [
@@ -45,7 +45,7 @@
     "visits": 1,
     "alerts": 1,
     "duplicate_inputs": 0,
-    "wall_seconds": 9.79,
+    "wall_seconds": 9.27,
     "page_errors": 0,
     "checks": [
       "Scenario Lab catalog and unsupported listing",

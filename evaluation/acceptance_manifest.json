@@ -2088,5 +2088,22 @@
       "executed_at": null,
       "command": null
     }
-  ]
+  ],
+  "phase5_gate": {
+    "status": "BLOCKED",
+    "verified_at": "2026-12-20",
+    "actual_result": "Latest full Python regression passed 160/160 in 93.04 seconds; frontend 2/2, typecheck, production build and Edge/API smoke passed. One direct live Ask completed with one get_object_history tool call, but six persisted workflow jobs were rate-limited and fell back. Fixed/held-out inputs and labels remain absent; A/B/C metrics not run. G07, G08, BV18, M01 and M03 remain NOT RUN.",
+    "acceptance_totals": {
+      "PASS": 61,
+      "NOT RUN": 41
+    },
+    "not_run_cases": [
+      "G07",
+      "G08",
+      "BV18",
+      "M01",
+      "M03"
+    ],
+    "evidence": "docs/evidence/phase5-verification.json"
+  }
 }

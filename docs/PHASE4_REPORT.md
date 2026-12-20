@@ -20,7 +20,7 @@ The local-only catalog lists the seven actual fixtures with source hashes and ex
 | `npm.cmd run build` | Passed; 18 modules bundled. Generated output remains ignored. |
 | `node frontend/tests/phase4-smoke.mjs` | PASS in Edge `159.0.4402.72`; local API + Vite + browser. |
 
-The browser scenario executed `midnight_gate`: 181/181 frames indexed, 181 observations, one event/visit, one alert, no duplicates, and 9.79 seconds measured browser wall time. Development contract checks passed. The browser then opened the event and evidence frame, inspected alert policy/fallback trace, submitted an unsupported question and observed clarification, and requested a one-sentence deterministic summary. There were zero page errors. Machine-readable evidence: `docs/evidence/phase4-browser-smoke.json`; screenshot: `docs/evidence/phase4-scenario-lab.png`.
+The browser scenario executed `midnight_gate`: 181/181 frames indexed, 181 observations, one event/visit, one alert, no duplicates, and 9.27 seconds measured browser wall time in the latest regression check. Development contract checks passed. The browser then opened the event and evidence frame, inspected alert policy/fallback trace, submitted an unsupported question and observed clarification, and requested a one-sentence deterministic summary. There were zero page errors. Machine-readable evidence: `docs/evidence/phase4-browser-smoke.json`; screenshot: `docs/evidence/phase4-scenario-lab.png`.
 
 ## Supported and unsupported scope
 
@@ -30,7 +30,7 @@ The UI identifies simultaneous multi-incident input, possible safety events, 10,
 
 ## Changes
 
-- Added `backend/app/evaluation.py` for a local-only, read-only catalog adapter; ingestion and agent modules do not import it.
+- Added `backend/local_lab.py` for a local-only, read-only catalog adapter; core ingestion and agent modules do not import it.
 - Added `evaluation/scenario_lab_catalog.json` for supported auxiliary checks and explicit unsupported reasons.
 - Added `frontend/src/EvaluationWorkspace.tsx` and integrated the fourth workspace without replacing existing workspaces.
 - Added `tests/integration/test_evaluation_api.py` and `frontend/tests/phase4-smoke.mjs`.

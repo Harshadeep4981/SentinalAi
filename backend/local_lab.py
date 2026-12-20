@@ -1,9 +1,9 @@
-"""Local-only Scenario Lab catalog. Evaluation labels never enter ingestion/agent paths."""
+"""Local-only Scenario Lab presentation adapter; never part of core processing."""
 import json
 
-from .config import ROOT
-from .errors import DomainError
-from .ingestion.scenarios import list_scenarios
+from backend.app.config import ROOT
+from backend.app.errors import DomainError
+from backend.app.ingestion.scenarios import list_scenarios
 
 
 def scenario_lab_catalog(environment: str):

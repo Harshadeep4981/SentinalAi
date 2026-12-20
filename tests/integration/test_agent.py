@@ -6,7 +6,7 @@ from datetime import datetime,timedelta,timezone
 
 from fastapi.testclient import TestClient
 
-from backend.app.agent.contracts import ProviderTurn, ToolCall
+from backend.app.agent.contracts import FactClaim, InvestigationDraft, ProviderTurn, ToolCall
 from backend.app.agent.provider import ProviderError,ProviderStatus
 from backend.app.config import Settings
 from backend.app.main import create_app
@@ -56,10 +56,11 @@ class OutageProvider:
 
 class RetryableFailureProvider:
     provider_id='labelled_retry_test_double'
-    def __init__(self,code):self.code=code;self.calls=0
+    def __init__(self,code,retry_after_seconds=None):self.code=code;self.calls=0;self.retry_after_seconds=retry_after_seconds;self.call_times=[]
     def status(self):return ProviderStatus(self.provider_id,True,'retry-script','test_double_only')
     def request(self,messages,tools,timeout_seconds):
-        self.calls+=1;raise ProviderError(self.code,True)
+        self.calls+=1;self.call_times.append(time.monotonic())
+        raise ProviderError(self.code,True,retry_after_seconds=self.retry_after_seconds)
 
 
 class MalformedOutputProvider:
@@ -89,6 +90,29 @@ class GroundedQuestionProvider:
             return ProviderTurn(tool_calls=[ToolCall(call_id='history-1',name='get_object_history',
                 arguments_json=json.dumps({'track_id':self.track_id}))])
         history=json.loads(messages[-1]['content']);evidence=history['evidence'][0];event=history['events'][0]
+        return ProviderTurn(final_json=json.dumps({'answer_type':'last_observation','target_id':event['event_id'],
+            'facts':[{'fact_type':'object_class','value':'person','evidence_ids':[evidence['observation_id']]}],
+            'recommendation':'human_review'}))
+
+
+class FinalizingQuestionProvider(GroundedQuestionProvider):
+    """Checks a separate tool-free structured response after an invalid tool-enabled final."""
+    def __init__(self,store,sid):
+        super().__init__(store,sid);self.store=store;self.sid=sid;self.modes=[]
+    def request(self,messages,tools,timeout_seconds):
+        self.calls+=1;self.modes.append(bool(tools))
+        if self.calls==1:
+            return ProviderTurn(tool_calls=[ToolCall(call_id='history-1',name='get_object_history',
+                arguments_json=json.dumps({'track_id':self.track_id}))])
+        if self.calls==2:
+            replies=[message for message in messages if message.get('role')=='tool']
+            assert replies and replies[-1].get('name')=='get_object_history'
+            return ProviderTurn(final_json='not valid structured output')
+        assert not any(message.get('role')=='tool' or message.get('tool_calls') for message in messages)
+        assert 'No tools are available or permitted' in messages[0]['content']
+        assert 'completed_read_only_tool_results' in json.loads(messages[-1]['content'])
+        event=self.store.events(self.sid,limit=100)['items'][0]
+        evidence=self.store.track_evidence(self.sid,self.track_id,limit=10)['items'][0]
         return ProviderTurn(final_json=json.dumps({'answer_type':'last_observation','target_id':event['event_id'],
             'facts':[{'fact_type':'object_class','value':'person','evidence_ids':[evidence['observation_id']]}],
             'recommendation':'human_review'}))
@@ -156,6 +180,51 @@ def test_grounded_model_question_selects_history_tool_and_returns_linked_evidenc
         assert outcome.result['evidence'] and outcome.result['evidence'][0]['observation_id']
         assert any(row['kind']=='tool_execution' and row['name']=='get_object_history' and row['status']=='success'
             for row in client.app.state.store.investigation_job(sid,job['job_id'])['trace'])
+
+
+def test_invalid_tool_enabled_final_uses_separate_validated_json_request(tmp_path):
+    settings=Settings(_env_file=None,database_path=tmp_path/'final-json.sqlite3',agent_provider='openai_compatible',
+        agent_model_id='test-script',agent_base_url='https://model.example/v1',agent_api_key='test-only')
+    with TestClient(create_app(settings)) as client:
+        sid=start_midnight(client);provider=FinalizingQuestionProvider(client.app.state.store,sid)
+        client.app.state.agents.shutdown()
+        conversation=client.post(f'/sessions/{sid}/conversations').json()['conversation_id']
+        queued=client.post(f'/sessions/{sid}/conversations/{conversation}/messages',json={'question':'Where was the person last seen?'})
+        job=client.app.state.store.investigation_job(sid,queued.json()['job_id'])
+        from backend.app.agent.runner import InvestigationRunner
+        outcome=InvestigationRunner(client.app.state.store,settings,provider).run(job)
+        assert outcome.state=='completed' and outcome.origin=='llm'
+        assert provider.calls==3 and provider.modes==[True,True,False]
+        assert outcome.result['evidence'] and outcome.result['validated_claims']
+        trace=client.app.state.store.investigation_job(sid,job['job_id'])['trace']
+        assert any(row['kind']=='model_request' and row['name']=='final_json' and row['status']=='success' for row in trace)
+
+
+def test_event_claim_expands_to_committed_frame_evidence(tmp_path):
+    from backend.app.agent.grounding import validate_draft
+    settings=Settings(_env_file=None,database_path=tmp_path/'event-evidence.sqlite3')
+    with TestClient(create_app(settings)) as client:
+        sid=start_midnight(client)
+        stats=client.app.state.store.event_statistics(sid)
+        events=client.app.state.store.events(sid,limit=10)
+        event=events['items'][0]
+        draft=InvestigationDraft(facts=[FactClaim(fact_type='visit_count',value=stats['visit_count'],
+            evidence_ids=[event['event_id']])],recommendation='human_review')
+        grounded=validate_draft(client.app.state.store,sid,{'event_id':None,'alert_id':None},draft,
+            [('get_event_statistics',stats),('search_events',events)])
+        assert grounded['evidence']
+        assert grounded['evidence'][0]['frame_id'] in {
+            row['frame_id'] for row in client.app.state.store.event_evidence(sid,event['event_id'],limit=200)['items']}
+
+
+def test_history_tool_resolves_observed_class_to_one_latest_track(tmp_path):
+    from backend.app.agent.tools import ToolRegistry
+    settings=Settings(_env_file=None,database_path=tmp_path/'history-class.sqlite3')
+    with TestClient(create_app(settings)) as client:
+        sid=start_midnight(client)
+        result,status,_=ToolRegistry(client.app.state.store,8192).invoke(sid,'get_object_history','{"object_class":"person"}')
+        assert status=='success' and result['track']['object_class']=='person'
+        assert result['evidence'] and result['evidence'][0]['observation']['object_class']=='person'
 
 
 def test_unconfigured_provider_falls_back_and_persists_contextual_conversation(tmp_path):
@@ -292,13 +361,15 @@ def test_F02_F03_retry_bounds_and_F04_malformed_output_degrade_explicitly(tmp_pa
             agent_model_id='retry-script',agent_base_url='https://model.example/v1',agent_api_key='test-only',
             provider_max_retries=1,retry_backoff_seconds=0)
         with TestClient(create_app(settings)) as client:
-            double=RetryableFailureProvider(error_code);client.app.state.agents.provider=double
+            delay=.03 if error_code=='provider_rate_limited' else None
+            double=RetryableFailureProvider(error_code,retry_after_seconds=delay);client.app.state.agents.provider=double
             sid=start_midnight(client);alert=client.get(f'/sessions/{sid}/alerts').json()['items'][0]
             value=wait_until(lambda:client.get(f"/sessions/{sid}/alerts/{alert['alert_id']}/investigation").json(),
                 lambda result:result['state'] in {'stale','degraded','completed','failed'})
             assert value['result']['origin']=='deterministic_fallback'
             assert value['result']['result']['error_code']==error_code
             assert double.calls==2
+            if delay is not None: assert double.call_times[1]-double.call_times[0]>=delay
             assert len([row for row in value['trace'] if row['kind']=='model_request' and row['name']=='chat_completion' and row['error_code']==error_code])==2
     settings=Settings(_env_file=None,database_path=tmp_path/'malformed.sqlite3',agent_provider='openai_compatible',
         agent_model_id='malformed-script',agent_base_url='https://model.example/v1',agent_api_key='test-only')

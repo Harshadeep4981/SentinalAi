@@ -6,7 +6,7 @@ from pydantic import AwareDatetime
 
 from .errors import DomainError
 from .ingestion.scenarios import list_scenarios, load_scenario
-from .evaluation import scenario_lab_catalog
+from backend.local_lab import scenario_lab_catalog
 from .schemas import GapInput, IngestionBatch, IngestionRecord, QuestionRequest, SessionCreate, TelemetrySample
 
 router=APIRouter()

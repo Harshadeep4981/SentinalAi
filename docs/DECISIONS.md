@@ -62,3 +62,13 @@ Version sources checked during Phase 0: [Vite guide](https://vite.dev/guide/) st
 |---|---|---|---|
 | ADR-34 | Scenario Lab's expectation catalog is a local-only read path, outside ingestion/temporal/agent modules. Production configuration returns 404. No mutation or fault-injection UI/API was added. | Keep development labels isolated from product outputs and avoid public defect controls. Development comparisons are labelled non-independent. | D-1, P1-LAB, P0-GROUNDING |
 | ADR-35 | Scenario Lab creates normal persisted sessions and uses the existing replay worker/APIs; it displays only the seven real source fixtures plus named QA checks and explicit unsupported reasons. | Avoid hardcoded results and a parallel simulation path; retain actual evidence and worker behavior. | BP-DASH, E08, H01-H02 |
+
+## Phase 5 decisions (20 December 2026)
+
+| ID | Decision | Reason / consequence | Requirements |
+|---|---|---|---|
+| ADR-36 | Keep development fixtures and expectations out of fixed/held-out evaluation. Do not compute independent A/B/C metrics until isolated scenario-level inputs and labels are supplied and frozen. | Existing expectations are not independent ground truth. A correctly blocked experiment is safer than relabelling development examples or reporting invented metrics. | P1-EVAL, P0-GROUNDING, acceptance manifest |
+| ADR-37 | Treat nonempty provider configuration as configuration presence only. A result labelled `deterministic_fallback` is not live inference, even if a provider request was queued. | The first bounded local probe fell back. Later one direct Ask used a live model and one tool, while a six-job persisted workflow was rate-limited and fell back. Full live workflow quality remains unverified. | F01-F04, G07-G08, BV18 |
+| ADR-38 | Do not claim Phase 5 completion from regression success or a single live Ask. Fixed/held-out inputs, frozen criteria and A/B/C raw outputs are required by the evaluation gate. | Current local tests pass, but independent experiment evidence is still absent; acceptance IDs remain unchanged. | P1-EVAL, P0-TESTS |
+| ADR-39 | Local Phase 6 readiness must describe public access control as blocked until session authentication/authorization exists. | Session IDs scope API operations but do not protect public data from a leaked or guessed identifier. | P0-DEPLOY, P0-RESILIENCE |
+| ADR-40 | Respect a valid provider `Retry-After` delay when retrying a retryable 429, but only within the remaining investigation deadline and configured retry count. | Avoid increasing provider pressure or exceeding the existing 30-second budget; ignore malformed raw headers rather than logging them. | F02-F03, P1-AGENT |

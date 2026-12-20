@@ -84,10 +84,29 @@ class ToolRegistry:
         items=[p for p in page['items'] if (policy_id is None or p['policy_id']==policy_id) and (version is None or p['version']==version)]
         return {'items':items,'as_of':page['as_of']}
 
-    def _get_object_history(self,sid,track_id):
-        track=self.store.track(sid,track_id)
-        events=self.store.events_for_track(sid,track_id,limit=10)['items']
-        return {'track':track,'events':events,'evidence':self.store.track_evidence(sid,track_id,limit=10)['items']}
+    def _get_object_history(self,sid,track_id=None,object_class=None):
+        if object_class is not None:
+            candidates=self.store.tracks_for_class(sid,object_class,limit=10)['items']
+            if not candidates:
+                return {'track':None,'events':[],'evidence':[],'message':'No matching session-scoped track was retrieved.'}
+            latest=candidates[0]['last_seen']
+            tied=[item for item in candidates if item['last_seen']==latest]
+            if len(tied)!=1:
+                return {'track':None,'events':[],'evidence':[],
+                    'ambiguous_tracks':[{'track_id':item['track_id'],'object_class':item['object_class'],
+                        'last_seen':item['last_seen'],'latest_zone':item['latest_zone']} for item in tied],
+                    'message':'Multiple tracks share the latest observation time; clarify which one to inspect.'}
+            track_id=tied[0]['track_id']
+        raw=self.store.track(sid,track_id)
+        track={key:raw.get(key) for key in
+            ('track_id','object_class','association_provenance','first_seen','last_seen','latest_zone','state','evidence_total')}
+        events=self.store.events_for_track(sid,track_id,limit=5)['items']
+        evidence=[self.store.latest_track_observation(sid,track_id)]
+        for event in events:
+            page=self.store.event_evidence(sid,event['event_id'],limit=1)
+            if page['items']: evidence.extend(page['items'])
+        unique={(item.get('frame_id'),item.get('observation_id')):item for item in evidence}
+        return {'track':track,'events':events,'evidence':list(unique.values())[:6]}
 
     def _get_alert(self,sid,alert_id):
         alert=self.store.alert(sid,alert_id)

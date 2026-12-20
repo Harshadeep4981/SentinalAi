@@ -1,0 +1,21 @@
+{
+  "evidence_type": "sanitized live-provider trace metadata",
+  "verified_at": "2026-12-20",
+  "source": "console output from scripts/phase5_live_probe.py",
+  "result": {
+    "http_status": 202,
+    "state": "completed",
+    "origin": "llm",
+    "provider_error_code": null,
+    "model_requests": 3,
+    "tool_calls": 1,
+    "elapsed_seconds": 3.208
+  },
+  "trace": [
+    {"kind": "model_request", "name": "chat_completion", "status": "success"},
+    {"kind": "tool_execution", "name": "get_object_history", "status": "success"},
+    {"kind": "model_request", "name": "chat_completion", "status": "success"},
+    {"kind": "model_request", "name": "final_json", "status": "success"}
+  ],
+  "limitations": "The probe used a temporary database. The original trace had no persisted arguments or full provider payload. This artifact preserves only metadata printed by the actual successful probe; it is not a replayable raw trace. No prompt, answer, tool arguments, observation text, credentials, or provider response body is included."
+}

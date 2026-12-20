@@ -1,6 +1,6 @@
 # Phased implementation plan
 
-Phase 0–4 are complete locally to their documented scope. Phase 5 was explicitly authorized on 20 December 2026 and is in progress. See `docs/PHASE4_REPORT.md` for the completed Phase 4 gate. User-confirmed deadline: 20 December 2026, 12:00 IST; receipt email was not inspected. Stop after the Phase 5 report. Phase 6 requires new approval. Public hosting remains blocked because no authorized host/account is available.
+Phase 0–4 are complete locally to their documented scope. Phase 5 was explicitly authorized on 20 December 2026 and is partially verified with its evaluation gate blocked. See `docs/PHASE4_REPORT.md` for the completed Phase 4 gate. User-confirmed deadline: 20 December 2026, 12:00 IST; receipt email was not inspected. Stop after the Phase 5 report. Phase 6 requires new approval. Public hosting remains blocked because no authorized host/account is available.
 
 | Phase / blueprint allocation | Work | Verification gate |
 |---|---|---|
@@ -9,7 +9,7 @@ Phase 0–4 are complete locally to their documented scope. Phase 5 was explicit
 | 2 / 5–8h | Temporal engine, policies, deduplicated alerts and monitor. | Locally verified; 131 Python tests, frontend checks/build, real browser, replay recovery and actual 10/181/1,000-frame measurements in `docs/PHASE2_REPORT.md` and `docs/evidence/`. |
 | 3 / 8–11h | Bounded tool agent, evidence validation, Ask and summary. | Locally verified tool selection, evidence validation, persistence, deterministic fallback and browser UI; live model requires credentials. |
 | 4 / 11–14h | Evidence views, Scenario Lab and coverage. | Complete; local replay/evidence/Ask/summary gate passed. See Phase 4 report. |
-| 5 / 14–17h | A/B/C experiment, P0/corner regression, mutations; disclose P1/P2 gaps. | In progress; independent fixtures, raw results, and live C blocked without provider. |
+| 5 / 14–17h | A/B/C experiment, P0/corner regression, mutations; disclose P1/P2 gaps. | Partial verification; full local regression passed but independent fixed/held-out data is absent, no A/B/C metrics exist, and live C fell back. |
 | 6 / 17–20h | Four-view polish, authorized deployment, clean-browser verification, feature freeze. | Public scenario and current build verified; no new features afterward. |
 | 7 / 20–24h | Concise report, 5–8 minute own-voice demo, three public links and portal submission. | All links open without sign-in; app stays available for review. |
 

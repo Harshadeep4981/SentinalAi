@@ -30,7 +30,14 @@ def _collect(tool_results):
                 if isinstance(policy,dict): policies[(policy.get('policy_id'),policy.get('version'))]=policy
         for item in result.get('evidence',[]) if isinstance(result.get('evidence'),list) else []:
             add_frame(item)
-            if isinstance(item,dict): add_observation(item.get('observation'))
+            if isinstance(item,dict):
+                observation=item.get('observation')
+                if isinstance(observation,dict):
+                    observation.setdefault('frame_id',item.get('frame_id'))
+                    add_observation(observation)
+                    frame=frames.get(item.get('frame_id'))
+                    if frame is not None:
+                        frame.setdefault('observations',[]).append(observation)
         for item in result.get('items',[]) if isinstance(result.get('items'),list) else []:
             if isinstance(item,dict) and 'observations' in item:
                 add_frame(item)
@@ -56,6 +63,16 @@ def validate_draft(store,sid,job,draft,tool_results):
         alert=store.alert(sid,job['alert_id']);alerts.setdefault(alert['alert_id'],alert)
     primary_alert=next(iter(alerts.values()),None)
     if primary_alert and not primary_event: primary_event=store.event(sid,primary_alert['event_id'])
+    if not primary_event and events:
+        cited_ids={ref for claim in draft.facts for ref in claim.evidence_ids}
+        matched=[]
+        for event_id,event in events.items():
+            if event_id in cited_ids:
+                matched.append(event);continue
+            linked=store.event_evidence(sid,event_id,limit=200)['items']
+            if any(ref in cited_ids for item in linked for ref in (item.get('frame_id'),item.get('observation_id'))):
+                matched.append(event)
+        if len(matched)==1: primary_event=matched[0]
     cited=set(); rendered=[];validated_claims=[]
     for claim in draft.facts:
         if not claim.evidence_ids or any(ref not in retrieved_ids for ref in claim.evidence_ids):
@@ -118,6 +135,14 @@ def validate_draft(store,sid,job,draft,tool_results):
             frame=next((f for f in frames.values() if any(x.get('observation_id')==ref for x in f.get('observations') or [])),None)
             evidence.append({'session_id':sid,'frame_id':obs.get('frame_id') or (frame or {}).get('frame_id'),'observation_id':ref,
                 'event_time':(frame or {}).get('event_time')})
+        elif ref in events or ref in alerts:
+            event_id=ref if ref in events else alerts[ref].get('event_id')
+            if event_id:
+                page=store.event_evidence(sid,event_id,limit=1)
+                if page['items']:
+                    item=page['items'][0]
+                    evidence.append({'session_id':sid,'frame_id':item['frame_id'],
+                        'observation_id':item.get('observation_id'),'event_time':item.get('event_time')})
     if not evidence: raise ValueError('no_frame_evidence')
     for item in evidence:
         if not item.get('frame_id'): raise ValueError('invalid_evidence_reference')

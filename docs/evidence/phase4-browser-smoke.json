@@ -1,5 +1,5 @@
 {
-  "measured_at": "2026-12-20T03:10:31.582Z",
+  "measured_at": "2026-12-20T04:18:30.782Z",
   "build_id": "phase4-local-20261220",
   "status": "PASS",
   "browser": "159.0.4402.72",
@@ -12,9 +12,9 @@
     "unsupported question sent through persisted Ask pipeline and clarified",
     "one-sentence summary requested and returned with explicit fallback origin"
   ],
-  "session_id": "afa75dd9cc2243ce95251e4583f6950f",
+  "session_id": "8a835890367f460ca0871ce9f673c3ff",
   "scenario_id": "midnight_gate",
-  "run_wall_time": "9.79 s wall time",
+  "run_wall_time": "9.87 s wall time",
   "page_errors": [],
   "provider_state": "unconfigured; deterministic fallback only"
 }

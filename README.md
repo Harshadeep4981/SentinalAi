@@ -2,7 +2,7 @@
 
 Autonomous, evidence-grounded drone security intelligence — **Phase 4 local implementation**.
 
-Currently implemented locally: SQLite WAL persistence; bounded simulation replay; temporal visits, policies and alerts; scoped retrieval; Monitor, Incidents, Memory + Ask and a local-only Evaluation Scenario Lab; bounded read-only investigation tools and persisted traces. The Scenario Lab runs seven development fixtures through the real replay path and labels comparisons as non-independent development contracts. Simulation uses authored observations/text and does not perform computer vision. Without configured provider credentials, the application labels deterministic fallback. See [STATUS.md](STATUS.md) and [Phase 4 report](docs/PHASE4_REPORT.md) for evidence and limits.
+Currently implemented locally: SQLite WAL persistence; bounded simulation replay; temporal visits, policies and alerts; scoped retrieval; Monitor, Incidents, Memory + Ask and a local-only Evaluation Scenario Lab; bounded read-only investigation tools and persisted traces. The Scenario Lab runs seven development fixtures through the real replay path and labels comparisons as non-independent development contracts. Simulation uses authored observations/text and does not perform computer vision. When provider inference fails or is unavailable, the application labels deterministic fallback. See [STATUS.md](STATUS.md) and [Phase 4 report](docs/PHASE4_REPORT.md) and [Phase 5 report](docs/PHASE5_REPORT.md) for evidence and limits.
 
 ## Local setup (Windows PowerShell)
 
@@ -91,5 +91,5 @@ It uses local Edge and loopback services, runs a real persisted scenario and rec
 
 Render the acceptance document with `.\.venv\Scripts\python.exe scripts/render_acceptance.py`. Regenerate deterministic development inputs with `.\.venv\Scripts\python.exe scripts/generate_development_fixtures.py`. Neither command executes an intelligence pipeline. The independent fixed and held-out evaluation study is Phase 5 work; labels stay outside application processing. Keep private blueprints, credentials, databases, caches and model binaries out of Git.
 
-User requested local completion; public deployment is blocked until an authorized Python host is supplied. Deadline user-confirmed: **20 December 2026, 12:00 IST**; receipt email was not independently inspected. Phase 4 is verified locally; Phase 5 is authorized; Phase 6 requires new approval.
+Public deployment remains blocked: no host is authorized and session authentication/authorization is not implemented. Current state and incomplete acceptance gates are in [STATUS.md](STATUS.md). Evaluator-facing technical report: [docs/FINAL_TECHNICAL_REPORT.md](docs/FINAL_TECHNICAL_REPORT.md). Local walkthrough: [docs/VIDEO_WALKTHROUGH_SCRIPT.md](docs/VIDEO_WALKTHROUGH_SCRIPT.md). Phase 6 readiness: [docs/PHASE6_LOCAL_READINESS.md](docs/PHASE6_LOCAL_READINESS.md). Deadline user-confirmed: **20 December 2026, 12:00 IST**; receipt email was not independently inspected.
 #
