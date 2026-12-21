@@ -1,0 +1,384 @@
+{
+  "measured_at": "2026-12-21T08:32:45.170Z",
+  "status": "PASS",
+  "browser": "159.0.4402.72",
+  "frontend": "Vite production preview",
+  "backend_environment": "production",
+  "checks": [
+    "production preview /api proxy reaches FastAPI",
+    "direct same-origin /api path reaches FastAPI",
+    "FastAPI serves built frontend and sanitized aggregate summary",
+    "/health responds",
+    "/ready verifies SQLite and schema",
+    "internal Scenario Lab route returns 404 in production",
+    "browser owner cookie isolates session listing and retrieval",
+    "181-frame midnight gate replay completes",
+    "normal daytime replay completes with all inputs indexed",
+    "incident selection and frame evidence navigation",
+    "Memory + Ask fallback and one-sentence summary",
+    "all four workspaces checked at 1440, 1280, 768 and 390px for overflow/clipped controls in populated and no-session states",
+    "public Evaluation shows aggregates without scenario labels or execution controls",
+    "zero browser page errors"
+  ],
+  "replay": {
+    "midnight": {
+      "state": "completed",
+      "indexed": 181,
+      "total": 181
+    },
+    "normal_daytime": {
+      "scenario_id": "normal_daytime",
+      "state": "completed",
+      "indexed": 10,
+      "total": 10
+    }
+  },
+  "incident_layout": [
+    {
+      "viewport": 1440,
+      "document": 1440,
+      "cards": [
+        {
+          "width": 256.5,
+          "height": 81.1875
+        },
+        {
+          "width": 256.5,
+          "height": 81.1875
+        },
+        {
+          "width": 256.5,
+          "height": 81.1875
+        },
+        {
+          "width": 256.5,
+          "height": 81.1875
+        }
+      ]
+    },
+    {
+      "viewport": 1280,
+      "document": 1280,
+      "cards": [
+        {
+          "width": 216.5,
+          "height": 81.1875
+        },
+        {
+          "width": 216.5,
+          "height": 81.1875
+        },
+        {
+          "width": 216.5,
+          "height": 81.1875
+        },
+        {
+          "width": 216.5,
+          "height": 81.1875
+        }
+      ]
+    },
+    {
+      "viewport": 768,
+      "document": 768,
+      "cards": [
+        {
+          "width": 225,
+          "height": 81.1875
+        },
+        {
+          "width": 225,
+          "height": 81.1875
+        },
+        {
+          "width": 225,
+          "height": 81.1875
+        },
+        {
+          "width": 225,
+          "height": 81.1875
+        }
+      ]
+    },
+    {
+      "viewport": 390,
+      "document": 390,
+      "cards": [
+        {
+          "width": 154,
+          "height": 81.1875
+        },
+        {
+          "width": 154,
+          "height": 81.1875
+        },
+        {
+          "width": 154,
+          "height": 81.1875
+        },
+        {
+          "width": 154,
+          "height": 81.1875
+        }
+      ]
+    }
+  ],
+  "workspace_layout": [
+    {
+      "workspace": "Incidents populated",
+      "viewport": 1440,
+      "document": 1440,
+      "clipped": 0
+    },
+    {
+      "workspace": "Incidents populated",
+      "viewport": 1280,
+      "document": 1280,
+      "clipped": 0
+    },
+    {
+      "workspace": "Incidents populated",
+      "viewport": 768,
+      "document": 768,
+      "clipped": 0
+    },
+    {
+      "workspace": "Incidents populated",
+      "viewport": 390,
+      "document": 390,
+      "clipped": 0
+    },
+    {
+      "workspace": "Monitor populated",
+      "viewport": 1440,
+      "document": 1440,
+      "clipped": 0
+    },
+    {
+      "workspace": "Monitor populated",
+      "viewport": 1280,
+      "document": 1280,
+      "clipped": 0
+    },
+    {
+      "workspace": "Monitor populated",
+      "viewport": 768,
+      "document": 768,
+      "clipped": 0
+    },
+    {
+      "workspace": "Monitor populated",
+      "viewport": 390,
+      "document": 390,
+      "clipped": 0
+    },
+    {
+      "workspace": "Memory + Ask populated",
+      "viewport": 1440,
+      "document": 1440,
+      "clipped": 0
+    },
+    {
+      "workspace": "Memory + Ask populated",
+      "viewport": 1280,
+      "document": 1280,
+      "clipped": 0
+    },
+    {
+      "workspace": "Memory + Ask populated",
+      "viewport": 768,
+      "document": 768,
+      "clipped": 0
+    },
+    {
+      "workspace": "Memory + Ask populated",
+      "viewport": 390,
+      "document": 390,
+      "clipped": 0
+    },
+    {
+      "workspace": "Public Evaluation",
+      "viewport": 1440,
+      "document": 1440,
+      "clipped": 0
+    },
+    {
+      "workspace": "Public Evaluation",
+      "viewport": 1280,
+      "document": 1280,
+      "clipped": 0
+    },
+    {
+      "workspace": "Public Evaluation",
+      "viewport": 768,
+      "document": 768,
+      "clipped": 0
+    },
+    {
+      "workspace": "Public Evaluation",
+      "viewport": 390,
+      "document": 390,
+      "clipped": 0
+    }
+  ],
+  "empty_workspace_layout": [
+    {
+      "workspace": "Monitor empty",
+      "viewport": 1440,
+      "document": 1440,
+      "clipped": 0
+    },
+    {
+      "workspace": "Monitor empty",
+      "viewport": 1280,
+      "document": 1280,
+      "clipped": 0
+    },
+    {
+      "workspace": "Monitor empty",
+      "viewport": 768,
+      "document": 768,
+      "clipped": 0
+    },
+    {
+      "workspace": "Monitor empty",
+      "viewport": 390,
+      "document": 390,
+      "clipped": 0
+    },
+    {
+      "workspace": "Incidents empty",
+      "viewport": 1440,
+      "document": 1440,
+      "clipped": 0
+    },
+    {
+      "workspace": "Incidents empty",
+      "viewport": 1280,
+      "document": 1280,
+      "clipped": 0
+    },
+    {
+      "workspace": "Incidents empty",
+      "viewport": 768,
+      "document": 768,
+      "clipped": 0
+    },
+    {
+      "workspace": "Incidents empty",
+      "viewport": 390,
+      "document": 390,
+      "clipped": 0
+    },
+    {
+      "workspace": "Memory + Ask empty",
+      "viewport": 1440,
+      "document": 1440,
+      "clipped": 0
+    },
+    {
+      "workspace": "Memory + Ask empty",
+      "viewport": 1280,
+      "document": 1280,
+      "clipped": 0
+    },
+    {
+      "workspace": "Memory + Ask empty",
+      "viewport": 768,
+      "document": 768,
+      "clipped": 0
+    },
+    {
+      "workspace": "Memory + Ask empty",
+      "viewport": 390,
+      "document": 390,
+      "clipped": 0
+    },
+    {
+      "workspace": "Evaluation with no session",
+      "viewport": 1440,
+      "document": 1440,
+      "clipped": 0
+    },
+    {
+      "workspace": "Evaluation with no session",
+      "viewport": 1280,
+      "document": 1280,
+      "clipped": 0
+    },
+    {
+      "workspace": "Evaluation with no session",
+      "viewport": 768,
+      "document": 768,
+      "clipped": 0
+    },
+    {
+      "workspace": "Evaluation with no session",
+      "viewport": 390,
+      "document": 390,
+      "clipped": 0
+    }
+  ],
+  "empty_monitor_layout": [
+    {
+      "workspace": "Monitor empty",
+      "viewport": 1440,
+      "document": 1440,
+      "clipped": 0
+    },
+    {
+      "workspace": "Monitor empty",
+      "viewport": 1280,
+      "document": 1280,
+      "clipped": 0
+    },
+    {
+      "workspace": "Monitor empty",
+      "viewport": 768,
+      "document": 768,
+      "clipped": 0
+    },
+    {
+      "workspace": "Monitor empty",
+      "viewport": 390,
+      "document": 390,
+      "clipped": 0
+    }
+  ],
+  "health": {
+    "status": "ok",
+    "application": "Sentinel AI",
+    "version": "0.1.0",
+    "build_id": "phase7-production-preview",
+    "scope": "process_and_config",
+    "checks": {
+      "http_handler": "ok",
+      "configuration": "validated"
+    },
+    "unimplemented": [
+      "real_video_perception",
+      "live_model_inference"
+    ]
+  },
+  "ready": {
+    "status": "ready",
+    "build_id": "phase7-production-preview",
+    "checks": {
+      "database": "ok"
+    },
+    "schema_version": 4
+  },
+  "evaluation_status": 404,
+  "preview_ready": {
+    "status": "ready",
+    "build_id": "phase7-production-preview",
+    "checks": {
+      "database": "ok"
+    },
+    "schema_version": 4
+  },
+  "page_errors": [],
+  "request_failures": [],
+  "internal_evaluation_requests": [],
+  "provider_enabled": false
+}

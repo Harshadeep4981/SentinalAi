@@ -66,3 +66,10 @@ Phase 7 submission artifacts: docs/FINAL_TECHNICAL_REPORT.md, docs/VIDEO_WALKTHR
 - Added `Dockerfile`, `.dockerignore` and `render.yaml` for a one-instance Render free synthetic demo. The image includes only development fixtures and excludes private specs, evaluation/held-out data, labels, tests, secrets and databases. Provider is disabled.
 - Production-mode FastAPI rewrites same-origin `/api/` paths and serves the built frontend. This fixed the mismatch that local Vite's proxy had masked.
 - Render's free filesystem is ephemeral, so `/tmp/sentinel-demo.sqlite3` is disposable. Local verification does not prove Render build, public routing, HTTPS, or H08.
+
+## Product UI and public aggregate results update (21 December 2026)
+
+- `frontend/src/main.tsx` gives Monitor distinct replay controls, progress, real receipt/stat cards, temporal context and frame evidence; Memory + Ask now has bounded result panels and empty states. `frontend/src/AgentWorkspace.tsx` labels fallback and separates conversation roles/evidence.
+- `frontend/src/EvaluationWorkspace.tsx` renders a public read-only dashboard from `frontend/public/evaluation-summary.json`. It never calls internal Scenario Lab execution for public results; production `/evaluation/scenarios` remains 404. The public file contains aggregate metrics and limitations only, no scenario-level labels or raw evaluation records.
+- `frontend/src/styles.css` defines the shared dashboard tokens, teal action/status components and responsive workspace layouts.
+- Production-mode Edge evidence: `docs/evidence/phase10-public-product-smoke.json`; current screenshots use `docs/evidence/phase10-*.png`. This is local production-preview evidence, not hosted Render verification.

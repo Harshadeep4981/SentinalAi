@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "summary_id": "sentinel-synthetic-pilot-2026-12-20-v1",
+  "scope": "Historical local synthetic pilot; not real-world model accuracy or independent validation.",
+  "measured_at": "2026-12-20",
+  "datasets": {
+    "fixed_synthetic_scenarios": 4,
+    "held_out_challenge_scenarios": 2,
+    "held_out_consumed_once": true
+  },
+  "variants": [
+    {
+      "id": "A",
+      "name": "Frame-level deterministic baseline",
+      "precision": 0.25,
+      "recall": 0.5,
+      "visit_mae": null,
+      "indexing": null,
+      "duplicate_alerts": null,
+      "latency_p50_ms": 0.02,
+      "latency_p95_ms": 0.023,
+      "interpretation": "No temporal visit state; visit error, indexing completeness and duplicate-alert comparison are not applicable."
+    },
+    {
+      "id": "B",
+      "name": "Temporal deterministic baseline",
+      "precision": 1.0,
+      "recall": 1.0,
+      "visit_mae": 0.0,
+      "indexed_unique_frames": 161,
+      "expected_unique_frames": 161,
+      "duplicate_alerts": 0,
+      "latency_p50_ms": 63.047,
+      "latency_p95_ms": 80.587,
+      "interpretation": "Fixed synthetic pilot measurements from the local Windows test environment."
+    },
+    {
+      "id": "C-fallback",
+      "name": "Temporal baseline + deterministic fallback",
+      "precision": 1.0,
+      "recall": 1.0,
+      "visit_mae": 0.0,
+      "indexed_unique_frames": 161,
+      "expected_unique_frames": 161,
+      "evidence_references_found": 14,
+      "evidence_references_total": 14,
+      "model_requests": 0,
+      "tool_calls": 0,
+      "interpretation": "Fallback grounding only; not a live model evaluation."
+    }
+  ],
+  "engineering_verification": {
+    "python_regression": {"passed": 164, "failed": 0, "measured_at": "2026-12-20", "scope": "historical local full regression"},
+    "frontend_regression": {"passed": 2, "failed": 0, "measured_at": "2026-12-20"},
+    "acceptance_manifest": {"registered": 102, "passed": 63, "not_run": 39, "p0_not_run": 19, "measured_at": "2026-12-20"}
+  },
+  "provider_evidence": {
+    "live_groq_ask_seconds": 3.208,
+    "subsequent_rate_limited_jobs_using_fallback": 6,
+    "live_variant_c": "not evaluated",
+    "public_provider_enabled": false
+  },
+  "limitations": [
+    "Small synthetic pilot only; no real-world or independent validation.",
+    "Held-out challenge contained no positive alert labels, so held-out precision and recall are undefined.",
+    "Variant C was deterministic fallback with zero model requests and zero tool calls.",
+    "The one live Groq request and six fallback jobs are historical local observations, not current hosted measurements.",
+    "Local timing is hardware and environment dependent; the report records its test conditions."
+  ],
+  "sources": [
+    "docs/evidence/phase5-synthetic-summary.json",
+    "docs/evidence/phase5-verification.json",
+    "docs/evidence/phase8-release-verification.json"
+  ]
+}
