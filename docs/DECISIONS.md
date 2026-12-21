@@ -85,3 +85,6 @@ Version sources checked during Phase 0: [Vite guide](https://vite.dev/guide/) st
 # 21 December 2026 — public evaluation is a static aggregate artifact
 
 The public Evaluation workspace reads a versioned, sanitized frontend summary generated from the frozen pilot and release-verification evidence. It publishes aggregate metrics, dates, provenance and limitations only. The interactive Scenario Lab remains on its existing local-only API; production execution and label routes continue returning 404. Reason: expose evaluator-facing results without expanding production authority or shipping per-scenario ground truth. Verification: frontend aggregate/privacy tests and local production-mode Edge smoke; Render deployment must be checked separately.
+
+
+| ADR-44 | During replay, the Monitor polls only progress every three seconds; completed/idle state refreshes every 15 seconds, and HTTP 429 honors Retry-After. AgentWorkspace does one initial refresh and polls at 15 seconds only for an active selected alert or conversation. | The public API limit is a shared per-IP 60 requests/minute window. Full frame/track/event queries every second can exhaust it; reducing requests preserves the configured abuse boundary. The local production-preview run stayed under budget with no 429. | P0-RESILIENCE, P0-REPLAY, E04, E32 |

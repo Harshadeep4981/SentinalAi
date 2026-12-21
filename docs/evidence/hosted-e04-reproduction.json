@@ -1,0 +1,29 @@
+{
+  "release": "6db45d1",
+  "host": "https://sentinel-ai-demo-za5i.onrender.com",
+  "audit_date": "2026-12-21",
+  "initial_harness_observation": {
+    "observed": "UI generic replay complete text; progress 104/181; alerts empty",
+    "qualification": "The harness did not wait for the specific new session ID and exact terminal count. This is not valid proof of a completed replay missing frames/alert."
+  },
+  "corrected_session_specific_ui_observation": {
+    "fresh_edge_context": true,
+    "scenario": "midnight_gate",
+    "execution_mode": "deterministic",
+    "session_id": "da8496a9ba3e47f49f2e572c06bc94dd",
+    "wait_predicate": "session id matches and UI says Replay complete and 181 / 181",
+    "observed_ui": "Replay complete; 181 / 181 frames indexed; virtual event time 2026-12-18T18:34:00.000000+00:00",
+    "alert_and_evidence_api_read": "Not completed: the script used Node fetch without the browser owner cookie; API returned unknown_session 404."
+  },
+  "second_attempt": {
+    "result": "BLOCKED",
+    "reason": "per-IP request limiter returned HTTP 429 on session creation after the preceding audit traffic",
+    "retry_after_seconds": null
+  },
+  "conclusion": "No backend incomplete-replay defect is established by the 104/181 observation. Exact hosted UI completion at 181/181 was observed once. Hosted alert/evidence for that owner-scoped session remains unverified.",
+  "limitations": [
+    "No hosted SQLite access was available.",
+    "No hosted alert/evidence assertion was completed for the successful session.",
+    "The local historical Phase 10 smoke is not hosted evidence."
+  ]
+}

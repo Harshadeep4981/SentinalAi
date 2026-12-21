@@ -1,0 +1,22 @@
+{
+  "provider_enabled": true,
+  "provider_configured": true,
+  "provider_id": "openai_compatible",
+  "probe": "one duration question against a fresh midnight session",
+  "http_status": 202,
+  "session_id": "3350a6036554427ea2b2b775f1923f8b",
+  "session_state": "completed",
+  "assistant_state": "degraded",
+  "origin": "deterministic_fallback",
+  "fallback_error_code": "provider_request_rejected_http_400_tool_use_failed_tool_arguments_invalid_json",
+  "answer": "The event has 6 minutes (360 seconds) of supported presence through 2026-12-18T18:34:00.000000+00:00 UTC; unsupported gaps are not counted.",
+  "evidence_count": 4,
+  "trace": [
+    {"kind":"model_request","name":"chat_completion","status":"error","error_code":"provider_rate_limited_http_429"},
+    {"kind":"model_request","name":"chat_completion","status":"success","error_code":null},
+    {"kind":"tool_execution","name":"get_event_statistics","status":"success","error_code":null},
+    {"kind":"model_request","name":"chat_completion","status":"error","error_code":"provider_rate_limited_http_429"},
+    {"kind":"model_request","name":"chat_completion","status":"error","error_code":"provider_request_rejected_http_400_tool_use_failed_tool_arguments_invalid_json"}
+  ],
+  "status": "PARTIALLY VERIFIED: one genuine model-selected read-only tool executed; final model requests failed and deterministic fallback answered"
+}

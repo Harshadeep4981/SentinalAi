@@ -7,6 +7,7 @@ from datetime import datetime,timedelta,timezone
 from fastapi.testclient import TestClient
 
 from backend.app.agent.contracts import FactClaim, InvestigationDraft, ProviderTurn, ToolCall
+from backend.app.agent.answers import answer_question
 from backend.app.agent.provider import ProviderError,ProviderStatus
 from backend.app.config import Settings
 from backend.app.main import create_app
@@ -452,3 +453,39 @@ def test_conversation_and_tool_session_scope_and_untrusted_tool_arguments(tmp_pa
         unknown,status,_=registry.invoke(first,'shell','{}')
         assert status=='rejected' and unknown['error']=='unsupported_tool'
         assert client.get('/agent/status').json()['configured'] is False
+
+
+def test_deterministic_fallback_routes_object_zone_event_and_contextual_queries(tmp_path):
+    settings=Settings(_env_file=None,database_path=tmp_path/'fallback-routing.sqlite3')
+    with TestClient(create_app(settings)) as client:
+        sid=start_midnight(client);store=client.app.state.store
+        objects=answer_question(store,sid,'What objects were observed during this session?')
+        assert objects['answer_type']=='object_observations'
+        assert 'person' in objects['answer'] and 'distinct session-scoped object tracks' in objects['answer']
+        assert objects['evidence'] and objects['evidence'][0]['frame_id']=='f0000'
+        object_class=answer_question(store,sid,'What is the object class?')
+        assert object_class['answer_type']=='object_observations' and 'person' in object_class['answer']
+        event=answer_question(store,sid,'Show all person events')
+        assert event['answer_type']=='event_list' and '1 temporal events' in event['answer']
+        zone=answer_question(store,sid,'Show all observations in the gate zone')
+        assert zone['answer_type']=='object_observations' and 'zone gate' in zone['answer']
+        assert '181 indexed frames' in zone['answer']
+        duration=answer_question(store,sid,'How long was the person near the gate?')
+        assert '6 minutes (360 seconds)' in duration['answer']
+        assert len(duration['evidence'])==5
+        assert duration['evidence'][0]['source_offset_seconds']==0
+        assert duration['evidence'][-1]['source_offset_seconds']==360
+        assert 300 in [item['source_offset_seconds'] for item in duration['evidence']]
+        explanation=answer_question(store,sid,'Why was the gate-loitering alert generated?')
+        assert explanation['answer_type']=='alert_explanation'
+        assert 300 in [item['source_offset_seconds'] for item in explanation['evidence']]
+        follow=answer_question(store,sid,'Which zone did you mean in your previous answer?',duration['context_update'])
+        assert 'in gate' in follow['answer'] and follow['evidence']
+        first=answer_question(store,sid,'When was the person first observed?',duration['context_update'])
+        assert '2026-12-18T18:28:00' in first['answer'] and first['evidence'][0]['frame_id']=='f0000'
+        same=answer_question(store,sid,'Was the same temporary track observed more than once?')
+        assert '181 linked observation records' in same['answer']
+        entry=answer_question(store,sid,'Did the person enter the property?',duration['context_update'])
+        assert 'do not establish a boundary crossing' in entry['answer']
+        grounded=answer_question(store,sid,'What evidence supports that?',entry['context_update'])
+        assert grounded['answer_type']=='evidence_list' and grounded['evidence']

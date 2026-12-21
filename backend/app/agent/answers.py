@@ -13,10 +13,24 @@ def _object_class(question):
     return {'people':'person','trucks':'truck','vehicles':'vehicle','cars':'car'}.get(match.group(1),match.group(1))
 
 
-def _evidence(store,sid,event_id):
-    page=store.event_evidence(sid,event_id,limit=10)
-    return [{'frame_id':r['frame_id'],'observation_id':r['observation_id'],'event_time':r['event_time'],'source_offset_seconds':r['source_offset_seconds']}
-        for r in page['items']]
+def _evidence(store,sid,event_id,threshold_seconds=None):
+    page=store.event_evidence(sid,event_id,limit=1)
+    if not page['total']: return []
+    count=page['total'];offsets=sorted({0,count//3,(2*count)//3,count-1})
+    if threshold_seconds is not None:
+        event=store.event(sid,event_id);duration=event['supported_duration_seconds']
+        if duration>0: offsets=sorted(set(offsets)|{round((count-1)*min(1,max(0,threshold_seconds/duration)))})
+    selected=[store.event_evidence(sid,event_id,limit=1,offset=offset)['items'][0] for offset in offsets]
+    return [{'frame_id':r['frame_id'],'observation_id':r['observation_id'],'event_time':r['event_time'],
+        'source_offset_seconds':r['source_offset_seconds'],'role':r['role']} for r in selected]
+
+
+def _duration(seconds):
+    seconds=float(seconds)
+    if seconds>=60 and seconds%60==0:
+        minutes=seconds/60
+        return f"{minutes:g} minute{'s' if minutes!=1 else ''} ({seconds:g} seconds)"
+    return f"{seconds:g} second{'s' if seconds!=1 else ''}"
 
 
 def _track_context(store,sid,track):
@@ -24,13 +38,36 @@ def _track_context(store,sid,track):
     return observation
 
 
+def _zone_from_question(question):
+    match=re.search(r'\b(?:in|at|near)\s+(?:the\s+)?([a-z][a-z0-9_-]*)(?:\s+zone)?\b',question.lower())
+    return match.group(1) if match and match.group(1) not in {'this','that','a','the','your','my'} else None
+
+
+def _observed_objects(store,sid,object_class=None,zone=None):
+    tracks=store.tracks(sid,limit=100,object_class=object_class,zone=zone)
+    frames=store.frames(sid,object_class=object_class,zone=zone,limit=500)
+    counts={}
+    for frame in frames['items']:
+        for observation in frame.get('observations',[]):
+            if (object_class is None or observation.get('object_class')==object_class) and (zone is None or observation.get('zone_id')==zone):
+                key=observation.get('object_class','unknown');counts[key]=counts.get(key,0)+1
+    classes=sorted({row['object_class'] for row in tracks['items']})
+    evidence=[{'frame_id':frame['frame_id'],'event_time':frame['event_time'],
+        'observation_ids':[item['observation_id'] for item in frame.get('observations',[])
+            if (object_class is None or item.get('object_class')==object_class) and (zone is None or item.get('zone_id')==zone)]}
+        for frame in frames['items'] if any((object_class is None or item.get('object_class')==object_class)
+            and (zone is None or item.get('zone_id')==zone) for item in frame.get('observations',[]))]
+    return tracks,frames,counts,classes,evidence
+
+
 def session_summary(store,sid):
     totals=store.session_summary_counts(sid)
     total=store.events(sid,limit=1)
     page=store.events(sid,limit=1,offset=max(0,total['total']-1)) if total['total'] else total
     latest=page['items'][0] if page['items'] else None
-    message=(f"Processed {totals['frame_count']} simulated source frames and persisted {totals['visit_count']} supported visits and "
-        f"{totals['alert_count']} deterministic policy alerts as of {totals['as_of']}")
+    visits='visit' if totals['visit_count']==1 else 'visits';alerts='alert' if totals['alert_count']==1 else 'alerts'
+    message=(f"Processed {totals['frame_count']} simulated source frames and persisted {totals['visit_count']} supported {visits} and "
+        f"{totals['alert_count']} deterministic policy {alerts} as of {totals['as_of']}")
     if latest:
         message+=f"; latest visit is {latest['object_class']} at {latest['zone_id'] or 'an unknown zone'}, last supported at {latest['last_supported_at']}"
     if totals['state']!='completed': message+=f"; processing state is {totals['state']} and this summary may be incomplete"
@@ -84,6 +121,81 @@ def answer_question(store,sid,question,context=None,selection=None):
             'uncertainties':['restricted_zone_crossing_not_implemented'],'missing_information':['A configured boundary and supported crossing observations.'],
             'recommendation':'Review source frames and site authorization records before drawing an entry conclusion.',
             'as_of':store.session_summary_counts(sid)['as_of'],'context_update':context}
+    if any(phrase in lower for phrase in ('which zone','what zone','where was it','where was the person','where was the object')) and context.get('last_event_id'):
+        event=store.event(sid,context['last_event_id']);zone=event.get('zone_id')
+        evidence=_evidence(store,sid,event['event_id'])
+        return {'answer_type':'last_observation','answer':f"The referenced {event['object_class']} visit was in {zone or 'an unknown zone'}; it was last supported at {event['last_supported_at']} UTC.",
+            'facts':[f"zone={zone or 'unknown'}",f"last_supported_at={event['last_supported_at']}"],
+            'evidence':evidence,'uncertainties':event['uncertainties'],'missing_information':[] if zone else ['Observed zone is unknown.'],
+            'recommendation':'This is a session-scoped observation, not a boundary-crossing or authorization finding.',
+            'as_of':store.session_summary_counts(sid)['as_of'],'context_update':context}
+    if any(phrase in lower for phrase in ('what evidence supports','which evidence supports','show supporting evidence')):
+        event_id=context.get('last_event_id');alert_id=context.get('last_alert_id')
+        if alert_id:
+            alert=store.alert(sid,alert_id);event_id=alert['event_id']
+        if event_id:
+            event=store.event(sid,event_id);evidence=_evidence(store,sid,event_id)
+            return {'answer_type':'evidence_list','answer':f"The referenced record is supported by {len(evidence)} stored frame-observation references for a {event['object_class']} visit in {event['zone_id'] or 'an unknown zone'}. These references support recorded observations; they do not prove property entry or identity.",
+                'facts':[f"event_id={event_id}",f"supported_duration_seconds={event['supported_duration_seconds']:g}"],
+                'evidence':evidence,'uncertainties':event['uncertainties'],'missing_information':[],
+                'recommendation':'Review the linked frames and the temporal record together.','as_of':store.session_summary_counts(sid)['as_of'],'context_update':context}
+        return {'answer_type':'clarification','answer':'No prior event or alert is selected in this conversation. Ask about a specific recorded observation or alert.',
+            'facts':[],'evidence':[],'uncertainties':['no_contextual_event'],'missing_information':['A referenced session event or alert.'],
+            'recommendation':'Clarify the event to inspect.','as_of':store.session_summary_counts(sid)['as_of'],'context_update':context}
+    if any(phrase in lower for phrase in ('same track','same temporary track','observed more than once','repeated observation')):
+        tracks=store.tracks(sid,limit=100,object_class=object_class)['items']
+        if not tracks:
+            return {'answer_type':'no_matching_evidence','answer':'No session-scoped track is recorded for that object class. This does not prove an object was absent.',
+                'facts':[],'evidence':[],'uncertainties':[],'missing_information':[],'recommendation':'None.',
+                'as_of':store.session_summary_counts(sid)['as_of'],'context_update':context}
+        if len(tracks)>1 and not context.get('last_track_id'):
+            return {'answer_type':'track_history','answer':f"The session contains {len(tracks)} distinct session-scoped tracks. Their associations are based on source track identifiers; I cannot claim they represent the same physical person.",
+                'facts':[f"distinct_tracks={len(tracks)}"],
+                'evidence':[{'track_id':row['track_id'],'first_seen':row['first_seen'],'last_seen':row['last_seen'],'evidence_total':row['evidence_total']} for row in tracks],
+                'uncertainties':['tracks_are_session_scoped'],'missing_information':[],
+                'recommendation':'Treat track IDs as temporary session identifiers.','as_of':store.session_summary_counts(sid)['as_of'],'context_update':context}
+        selected=next((row for row in tracks if row['track_id']==context.get('last_track_id')),tracks[0])
+        track=store.track(sid,selected['track_id']);count=track['evidence_total']
+        evidence=store.track_evidence(sid,selected['track_id'],limit=20)['items']
+        return {'answer_type':'track_history','answer':f"Session-scoped track {selected['track_id']} has {count} linked observation records across {len(track['events'])} temporal visits. This association does not establish physical identity.",
+            'facts':[f"track_id={selected['track_id']}",f"observation_records={count}",f"temporal_visits={len(track['events'])}"],
+            'evidence':[{'frame_id':row['frame_id'],'observation_id':row['observation_id'],'event_time':row['event_time']} for row in evidence],
+            'uncertainties':['track_is_session_scoped'],'missing_information':[],
+            'recommendation':'Do not infer physical identity from the temporary track identifier.','as_of':store.session_summary_counts(sid)['as_of'],
+            'context_update':{'last_track_id':selected['track_id'],'object_class':selected['object_class']}}
+    zone=_zone_from_question(lower)
+    wants_events=any(word in lower for word in ('event','visit','history'))
+    wants_observations=any(word in lower for word in ('observation','observed','detected','class','object'))
+    if wants_events and (object_class or zone):
+        found=store.events(sid,limit=100,object_class=object_class,zone=zone)
+        if not found['items']:
+            return {'answer_type':'no_matching_evidence','answer':'No matching temporal events are recorded for this session and filter.',
+                'facts':[],'evidence':[],'uncertainties':[],'missing_information':[], 'recommendation':'None.',
+                'as_of':found['as_of'],'context_update':context}
+        items=found['items'];summary='; '.join(f"{item['object_class']} in {item['zone_id'] or 'an unknown zone'}: {_duration(item['supported_duration_seconds'])} supported, {item['started_at']} to {item['last_supported_at']} UTC" for item in items[:10])
+        return {'answer_type':'event_list','answer':f"Found {found['total']} temporal events in this session: {summary}.",
+            'facts':[f"temporal_events={found['total']}"],'evidence':[ref for item in items[:10] for ref in _evidence(store,sid,item['event_id'])[:3]],
+            'uncertainties':[uncertainty for item in items[:10] for uncertainty in item['uncertainties']],
+            'missing_information':[],'recommendation':'Event records describe supported observations and do not establish intent or authorization.',
+            'as_of':found['as_of'],'context_update':{'last_event_id':items[-1]['event_id'],'last_track_id':items[-1]['track_id'],'object_class':items[-1]['object_class']}}
+    if wants_observations and (object_class or zone or 'object' in lower or 'class' in lower) and not any(phrase in lower for phrase in ('first observed','first seen','when was the first')):
+        tracks,frames,counts,classes,evidence=_observed_objects(store,sid,object_class,zone)
+        if not tracks['total'] and not frames['total']:
+            target=f" for {object_class}" if object_class else ''
+            if zone: target+=f" in zone {zone}"
+            return {'answer_type':'no_matching_evidence','answer':f"No matching object tracks or analyzed frame observations are recorded{target}. This does not prove the object was absent.",
+                'facts':[],'evidence':[],'uncertainties':[],'missing_information':[],'recommendation':'None.',
+                'as_of':frames['as_of'],'context_update':context}
+        class_counts=', '.join(f"{name}: {count} observation records" for name,count in sorted(counts.items())) or 'observation counts unavailable'
+        class_text=', '.join(classes) if classes else 'unknown class'
+        target=f" in zone {zone}" if zone else ''
+        return {'answer_type':'object_observations','answer':f"This session contains {tracks['total']} distinct session-scoped object tracks and {frames['total']} indexed frames with matching observations{target}. Observed classes: {class_text}. {class_counts}.",
+            'facts':[f"distinct_tracks={tracks['total']}",f"frames_with_matching_observations={frames['total']}",*[f"{name}_observation_records={count}" for name,count in sorted(counts.items())],
+                *([f"track_id={row['track_id']}" for row in tracks['items'][:10]])],
+            'evidence':evidence[:20],'uncertainties':['track_ids_are_session_scoped'],'missing_information':[],
+            'recommendation':'Object tracks are temporary session associations, not confirmed physical identities.',
+            'as_of':frames['as_of'],'context_update':{'last_track_id':tracks['items'][-1]['track_id'] if len(tracks['items'])==1 else None,
+                'object_class':object_class or (classes[0] if len(classes)==1 else None)}}
     stats_words=('how many','count','number of','visits')
     if object_class and any(word in lower for word in stats_words):
         stats=store.event_statistics(sid,object_class)
@@ -101,9 +213,9 @@ def answer_question(store,sid,question,context=None,selection=None):
             return {'answer_type':'no_matching_evidence','answer':'No deterministic policy alert is recorded in this session.',
                 'facts':[],'evidence':[],'uncertainties':[],'missing_information':[],'recommendation':'None.',
                 'as_of':alerts['as_of'],'context_update':context}
-        alert=alerts['items'][0];event=store.event(sid,alert['event_id']);evidence=_evidence(store,sid,event['event_id'])
-        return {'answer_type':'alert_explanation','answer':f"{alert['reason']} Policy {alert['policy_id']} version {alert['policy_version']} evaluated {alert['object_class']} presence in {alert['zone_id'] or 'an unknown zone'} for {alert['supported_duration_seconds']:g} supported seconds. This does not infer intent.",
-            'facts':[alert['reason'],f"Policy {alert['policy_id']} v{alert['policy_version']}",f"{alert['supported_duration_seconds']:g} supported seconds"],
+        alert=alerts['items'][0];event=store.event(sid,alert['event_id']);evidence=_evidence(store,sid,event['event_id'],alert['policy'].get('threshold_seconds'))
+        return {'answer_type':'alert_explanation','answer':f"{alert['reason']} Policy {alert['policy_id']} version {alert['policy_version']} evaluated {alert['object_class']} presence in {alert['zone_id'] or 'an unknown zone'} for {_duration(alert['supported_duration_seconds'])} of supported presence. This does not infer intent.",
+            'facts':[alert['reason'],f"Policy {alert['policy_id']} v{alert['policy_version']}",f"supported_duration_seconds={alert['supported_duration_seconds']:g}"],
             'evidence':evidence,'uncertainties':event['uncertainties'],'missing_information':[],'recommendation':'Human review recommended.',
             'as_of':alert['updated_at'],'context_update':{'last_alert_id':alert['alert_id'],'last_event_id':event['event_id'],
                 'last_track_id':event['track_id'],'object_class':event['object_class']}}
@@ -156,13 +268,37 @@ def answer_question(store,sid,question,context=None,selection=None):
             'recommendation':'This is a session-scoped simulated observation, not physical identity or GPS position.',
             'as_of':store.session_summary_counts(sid)['as_of'],'context_update':{'last_track_id':track['track_id'],
                 'last_event_id':(store.events_for_track(sid,track['track_id'],limit=1)['items'] or [{}])[0].get('event_id'),'object_class':object_class}}
+    if object_class and any(phrase in lower for phrase in ('first observed','first seen','when was the first')):
+        tracks=store.tracks_for_class(sid,object_class,limit=20)['items']
+        target=(selection or {}).get('target_id') or context.get('last_track_id')
+        if target: tracks=[item for item in tracks if item['track_id']==target]
+        if len(tracks)!=1:
+            return {'answer_type':'clarification' if tracks else 'no_matching_evidence',
+                'answer':f"{'There are multiple' if tracks else 'No'} session-scoped {object_class} tracks to identify a unique first observation.",
+                'facts':[],'evidence':[],'uncertainties':['ambiguous_track_reference'] if tracks else [],
+                'missing_information':['A specific track reference.'] if tracks else [],'recommendation':'Clarify which track.' if tracks else 'None.',
+                'as_of':store.session_summary_counts(sid)['as_of'],'context_update':context}
+        track=tracks[0];first=store.track_evidence(sid,track['track_id'],limit=1)['items']
+        if not first:
+            return {'answer_type':'no_matching_evidence','answer':'No linked frame evidence is recorded for that track.','facts':[],
+                'evidence':[],'uncertainties':[],'missing_information':['A linked source observation.'],'recommendation':'None.',
+                'as_of':store.session_summary_counts(sid)['as_of'],'context_update':context}
+        item=first[0]
+        return {'answer_type':'first_observation','answer':f"The first linked {object_class} observation for session-scoped track {track['track_id']} was at {item['event_time']} UTC in frame {item['frame_id']}.",
+            'facts':[f"first_seen={item['event_time']}",f"track_id={track['track_id']}"],
+            'evidence':[{'frame_id':item['frame_id'],'observation_id':item['observation_id'],'event_time':item['event_time']}],
+            'uncertainties':['track_is_session_scoped'],'missing_information':[],
+            'recommendation':'This temporary track does not establish a physical identity.','as_of':store.session_summary_counts(sid)['as_of'],
+            'context_update':{'last_track_id':track['track_id'],'object_class':object_class,'last_event_id':context.get('last_event_id')}}
     if object_class and any(word in lower for word in ('how long','duration','long was')):
         page=store.events(sid,limit=200,object_class=object_class)
         zone_match=re.search(r'\b(?:at|near|in)\s+(?:the\s+)?([a-z][a-z0-9_-]*)',lower)
         events=[e for e in page['items'] if not zone_match or e['zone_id']==zone_match.group(1)]
         if len(events)==1:
-            event=events[0];evidence=_evidence(store,sid,event['event_id'])
-            return {'answer_type':'supported_duration','answer':f"The event has {event['supported_duration_seconds']:g} seconds of supported presence through {event['last_supported_at']}; unsupported gaps are not counted.",
+            event=events[0];policy=next((item for item in store.policies(sid)['items']
+                if event['zone_id'] in (item.get('zone_ids') or [item.get('zone_id')]) and object_class in item.get('object_classes',[])),None)
+            evidence=_evidence(store,sid,event['event_id'],policy.get('threshold_seconds') if policy else None)
+            return {'answer_type':'supported_duration','answer':f"The event has {_duration(event['supported_duration_seconds'])} of supported presence through {event['last_supported_at']} UTC; unsupported gaps are not counted.",
                 'facts':[f"supported_duration_seconds={event['supported_duration_seconds']:g}",f"last_supported_at={event['last_supported_at']}"],
                 'evidence':evidence,'uncertainties':event['uncertainties'],'missing_information':[],
                 'recommendation':'Duration reflects only committed supported intervals.','as_of':store.session_summary_counts(sid)['as_of'],

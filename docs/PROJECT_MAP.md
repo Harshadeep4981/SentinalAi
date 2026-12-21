@@ -73,3 +73,12 @@ Phase 7 submission artifacts: docs/FINAL_TECHNICAL_REPORT.md, docs/VIDEO_WALKTHR
 - `frontend/src/EvaluationWorkspace.tsx` renders a public read-only dashboard from `frontend/public/evaluation-summary.json`. It never calls internal Scenario Lab execution for public results; production `/evaluation/scenarios` remains 404. The public file contains aggregate metrics and limitations only, no scenario-level labels or raw evaluation records.
 - `frontend/src/styles.css` defines the shared dashboard tokens, teal action/status components and responsive workspace layouts.
 - Production-mode Edge evidence: `docs/evidence/phase10-public-product-smoke.json`; current screenshots use `docs/evidence/phase10-*.png`. This is local production-preview evidence, not hosted Render verification.
+
+
+## Recovery continuation (21 December 2026)
+
+- `frontend/src/main.tsx`: session-scoped progress polling, Retry-After-aware 429 backoff, reduced background request volume, and active-session guards prevent delayed old-session responses from replacing current replay state.
+- `frontend/src/AgentWorkspace.tsx`: bounded non-overlapping refreshes; no periodic agent polling until an alert or conversation is active; session-keyed remount; user messages display only their role/text while assistant messages carry origin/evidence labels.
+- `backend/app/agent/answers.py`: deterministic fallback routes for object/class, event, zone, repeated track, first observation, duration, alert explanation and contextual evidence questions. Event evidence sampling spans the stored sequence rather than selecting only its beginning.
+- `tests/integration/test_agent.py`: regression covers persisted object, event, zone, repeated-track, first-observation, duration and contextual follow-up records.
+- Local production-preview artifacts: `docs/evidence/polling-production-preview-smoke.json` and `docs/evidence/fallback-ui-production-preview.json`. These do not constitute hosted deployment verification.

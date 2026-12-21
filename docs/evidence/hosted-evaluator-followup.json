@@ -1,0 +1,94 @@
+{
+  "audited_at": "2026-12-21T09:14:47.258Z",
+  "release_commit": "6db45d1",
+  "fatal_error": "TimeoutError: page.waitForFunction: Timeout 30000ms exceeded.",
+  "results": [
+    {
+      "id": "E01",
+      "action": "Load application without credentials.",
+      "expected": "Public page and public summary return successfully.",
+      "observed": "HTTP 200; summary sentinel-synthetic-pilot-2026-12-20-v1",
+      "status": "PASS",
+      "severity": "P0",
+      "evidence": [
+        "https://sentinel-ai-demo-za5i.onrender.com",
+        "/evaluation-summary.json"
+      ]
+    },
+    {
+      "id": "E02",
+      "action": "Create a fresh normal-day session.",
+      "expected": "Unique session begins created with zero indexed frames.",
+      "observed": "id=9722307ffb79494398ffe7654c0b3676; state=created; indexed=0",
+      "status": "PASS",
+      "severity": "P0",
+      "evidence": [
+        "session:9722307ffb79494398ffe7654c0b3676"
+      ]
+    },
+    {
+      "id": "E03",
+      "action": "Complete normal daytime replay and inspect alerts.",
+      "expected": "10 input frames indexed and no gate-loitering alert.",
+      "observed": "10/10; alerts=none",
+      "status": "PASS",
+      "severity": "P0",
+      "evidence": [
+        "session:9722307ffb79494398ffe7654c0b3676"
+      ]
+    },
+    {
+      "id": "E04",
+      "action": "Complete midnight gate replay, select alert and inspect evidence.",
+      "expected": "181/181 frames indexed; gate_loitering alert has linked frame evidence.",
+      "observed": "104/181; alerts=none; UI evidence rows=100",
+      "status": "FAIL",
+      "severity": "P0",
+      "evidence": [
+        "session:64f8474734214519b2c8b73f245fbed2"
+      ]
+    },
+    {
+      "id": "E05",
+      "action": "Run all other Monitor selector scenarios.",
+      "expected": "Every listed scenario completes and indexes each input.",
+      "observed": "[{\"id\":\"repeated_visits\",\"session\":\"90d46fa0070e4f3685a36601724fe487\",\"state\":\"completed\",\"indexed\":6,\"total\":6},{\"id\":\"duplicate_delayed\",\"session\":\"90d46fa0070e4f3685a36601724fe487\",\"state\":\"completed\",\"indexed\":6,\"total\":6},{\"id\":\"missing_telemetry\",\"error\":\"TimeoutError: page.waitForFunction: Timeout 30000ms exceeded.\"},{\"id\":\"ambiguous_observations\",\"error\":\"TimeoutError: page.waitForFunction: Timeout 20000ms exceeded.\"},{\"id\":\"instruction_text\",\"error\":\"TimeoutError: page.waitForFunction: Timeout 30000ms exceeded.\"}]",
+      "status": "FAIL",
+      "severity": "P1",
+      "evidence": [
+        "90d46fa0070e4f3685a36601724fe487",
+        "90d46fa0070e4f3685a36601724fe487",
+        "missing_telemetry",
+        "ambiguous_observations",
+        "instruction_text"
+      ]
+    }
+  ],
+  "errors": [
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()"
+  ],
+  "failures": []
+}

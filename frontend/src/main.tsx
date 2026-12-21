@@ -1,4 +1,4 @@
-import { StrictMode, useCallback, useEffect, useState } from 'react';
+import { StrictMode, useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { fetchHealth, type Health } from './health';
 import { AgentWorkspace } from './AgentWorkspace';
@@ -7,9 +7,10 @@ import './styles.css';
 
 type Row = Record<string, any>;
 type Scenario = {scenario_id:string;name:string;input_frames:number};
+class ApiError extends Error{constructor(message:string,readonly status:number,readonly retryAfterSeconds:number|undefined){super(message)}}
 async function api<T=Row>(path:string,init?:RequestInit):Promise<T>{
   const response=await fetch(`/api${path}`,{...init,headers:{'content-type':'application/json',...init?.headers}});
-  if(!response.ok){const body=await response.json().catch(()=>null);throw new Error(body?.error?.message??`HTTP ${response.status}`)}
+  if(!response.ok){const body=await response.json().catch(()=>null);const value=Number(response.headers.get('retry-after'));throw new ApiError(body?.error?.message??`HTTP ${response.status}`,response.status,Number.isFinite(value)&&value>0?value:undefined)}
   return response.json() as Promise<T>;
 }
 
@@ -18,6 +19,7 @@ function App(){
   const[scenarios,setScenarios]=useState<Scenario[]>([]);const[selected,setSelected]=useState('normal_daytime');
   const[executionMode,setExecutionMode]=useState<'deterministic'|'realtime'|'accelerated'>('deterministic');
   const[session,setSession]=useState<Row|null>(null);const[frames,setFrames]=useState<Row[]>([]);
+  const activeSessionId=useRef<string|undefined>(undefined);
   const[detail,setDetail]=useState<Row|null>(null);const[notice,setNotice]=useState('');const[busy,setBusy]=useState(false);
   const[tracks,setTracks]=useState<Row[]>([]);const[events,setEvents]=useState<Row[]>([]);
   const[trackDetail,setTrackDetail]=useState<Row|null>(null);const[trackEvidence,setTrackEvidence]=useState<Row[]>([]);
@@ -28,34 +30,48 @@ function App(){
   const load=useCallback(async()=>{
     const h=await fetchHealth(undefined,'/api/health');setHealth(h);setConnected(true);
     if(!scenarios.length){const s=await api<{items:Scenario[]}>('/scenarios');setScenarios(s.items)}
-    if(!session?.session_id){const saved=await api<{items:Row[]}>('/sessions');if(saved.items[0]){setSession(saved.items[0]);return saved.items[0].state}}
+    if(!session?.session_id){const saved=await api<{items:Row[]}>('/sessions');if(saved.items[0]&&!activeSessionId.current){activeSessionId.current=saved.items[0].session_id;setSession(saved.items[0]);return saved.items[0].state}return undefined}
     let currentState=session?.state;
-    if(session?.session_id){const p=await api<Row>(`/sessions/${session.session_id}/progress`);setSession(p);
+    if(session?.session_id){const requestedSessionId=session.session_id;
+      if(activeSessionId.current&&activeSessionId.current!==requestedSessionId)return undefined;
+      const p=await api<Row>(`/sessions/${requestedSessionId}/progress`);
+      if(activeSessionId.current&&activeSessionId.current!==requestedSessionId)return undefined;
+      activeSessionId.current=requestedSessionId;setSession(p);
       currentState=p.state;
-      const f=await api<{items:Row[]}>(`/sessions/${session.session_id}/frames?limit=50`);
+      // Progress is the only request needed while replay commits. Loading full
+      // evidence, tracks and events every second needlessly consumes the shared
+      // per-IP request budget during sustained replay.
+      if(p.state==='running')return currentState;
+      const f=await api<{items:Row[]}>(`/sessions/${requestedSessionId}/frames?limit=50`);
+      if(activeSessionId.current!==requestedSessionId)return undefined;
       setFrames(f.items);
       if(view==='Monitor'){
-        const[t,e]=await Promise.all([api<{items:Row[]}>(`/sessions/${session.session_id}/tracks?limit=100`),api<{items:Row[]}>(`/sessions/${session.session_id}/events?limit=100`)]);
+        const[t,e]=await Promise.all([api<{items:Row[]}>(`/sessions/${requestedSessionId}/tracks?limit=100`),api<{items:Row[]}>(`/sessions/${requestedSessionId}/events?limit=100`)]);
+        if(activeSessionId.current!==requestedSessionId)return undefined;
         setTracks(t.items);setEvents(e.items);
       }else if(view==='Incidents'){
         const states=['active','uncertain','stale','resolved'];
-        const pages=await Promise.all(states.map(state=>api<{items:Row[];total:number}>(`/sessions/${session.session_id}/alerts?state=${state}&limit=100`)));
+        const pages=await Promise.all(states.map(state=>api<{items:Row[];total:number}>(`/sessions/${requestedSessionId}/alerts?state=${state}&limit=100`)));
+        if(activeSessionId.current!==requestedSessionId)return undefined;
         setIncidentCounts(Object.fromEntries(states.map((state,i)=>[state,pages[i].total])));
         setIncidentRows(pages.flatMap(page=>page.items).sort((a,b)=>b.triggered_at.localeCompare(a.triggered_at)));
         setIncidentLoaded(true);
       }else if(view==='Memory + Ask'){
-        const e=await api<{items:Row[]}>(`/sessions/${session.session_id}/events?limit=100`);setEvents(e.items);
+        const e=await api<{items:Row[]}>(`/sessions/${requestedSessionId}/events?limit=100`);
+        if(activeSessionId.current!==requestedSessionId)return undefined;
+        setEvents(e.items);
       }}
     return currentState;
   },[session?.session_id,scenarios.length,view]);
   useEffect(()=>{let stopped=false;let timer:ReturnType<typeof setTimeout>;
     const poll=async()=>{
-      let replayState:string|undefined;
-      try{replayState=await load();if(!stopped)setNotice('')}catch(error){if(!stopped){setConnected(false);setHealth(null);setNotice(error instanceof Error?error.message:'Backend unavailable')}}
-      finally{if(!stopped)timer=setTimeout(poll,replayState==='running'?1000:5000)}};
+      let replayState:string|undefined;let retryDelay:number|undefined;
+      try{replayState=await load();if(!stopped)setNotice('')}catch(error){if(!stopped){setConnected(false);setHealth(null);setNotice(error instanceof Error?error.message:'Backend unavailable')}
+        if(error instanceof ApiError&&error.status===429)retryDelay=Math.max(15000,(error.retryAfterSeconds??15)*1000)}
+      finally{if(!stopped)timer=setTimeout(poll,retryDelay??(replayState==='running'?3000:15000))}};
     void poll();return()=>{stopped=true;clearTimeout(timer)};},[load]);
   const command=async(fn:()=>Promise<void>)=>{setBusy(true);setNotice('');try{await fn();await load()}catch(e){setNotice(e instanceof Error?e.message:'Request failed')}finally{setBusy(false)}};
-  const create=()=>command(async()=>{const made=await api<Row>('/sessions',{method:'POST',body:JSON.stringify({scenario_id:selected,replay_speed:60,execution_mode:executionMode})});setSession(made);setDetail(null);setIncidentDetail(null);setIncidentEvidence([]);setIncidentLoaded(false);setFrames([])});
+  const create=()=>command(async()=>{const made=await api<Row>('/sessions',{method:'POST',body:JSON.stringify({scenario_id:selected,replay_speed:60,execution_mode:executionMode})});activeSessionId.current=made.session_id;setSession(made);setDetail(null);setIncidentDetail(null);setIncidentEvidence([]);setIncidentLoaded(false);setFrames([])});
   const replay=(action:string)=>command(async()=>{if(!session)return;await api(`/sessions/${session.session_id}/${action}`,{method:'POST'})});
   const search=()=>command(async()=>{if(!session)return;setQuery({object_class:objectFilter,zone:zoneFilter});
     const params=new URLSearchParams();if(objectFilter)params.set('object_class',objectFilter);if(zoneFilter)params.set('zone',zoneFilter);
@@ -94,7 +110,7 @@ function App(){
       <section className="connection incident-overview"><h2>Persisted incident overview</h2><p>Deterministic policy alerts remain independent of AI provider availability.</p>
         <div className="incident-counts">{['active','uncertain','stale','resolved'].map(s=><div key={s}><strong>{incidentLoaded?(incidentCounts[s]??0):'—'}</strong><span>{s}</span></div>)}</div>
         <div className="incident-grid"><section className="workspace"><h3>Incident timeline</h3><div className="controls"><label>Lifecycle<select value={incidentStateFilter} onChange={e=>setIncidentStateFilter(e.target.value)}><option value="">All states</option>{['active','uncertain','stale','resolved'].map(s=><option key={s}>{s}</option>)}</select></label><label>Severity<select value={incidentSeverityFilter} onChange={e=>setIncidentSeverityFilter(e.target.value)}><option value="">All severities</option>{['info','warning','critical'].map(s=><option key={s}>{s}</option>)}</select></label></div>{!session?<p>Create a replay session to view its persisted incidents.</p>:!connected?<p>Disconnected. Incident data will reload when the backend responds.</p>:!incidentLoaded?<p>Loading persisted incidents…</p>:visibleIncidents.length?<ol>{visibleIncidents.map(a=><li key={a.alert_id}><button className="text-button" onClick={()=>void selectIncident(a.alert_id)}>{a.policy.policy_id} v{a.policy_version} · {a.state} · {a.severity}</button><p>{a.triggered_at} · {a.object_class} · {a.zone_id??'zone unknown'} · {a.supported_duration_seconds}s supported</p></li>)}</ol>:<p>No policy alerts match this session and filter.</p>}</section>
-        <section className="workspace"><h3>Selected incident</h3>{incidentDetail?<><p><strong>{incidentDetail.policy.policy_id} v{incidentDetail.policy_version}</strong> · {incidentDetail.severity} · {incidentDetail.state}</p><p>{incidentDetail.reason}</p><dl><dt>First active</dt><dd>{incidentDetail.triggered_at}</dd><dt>Last supported observation</dt><dd>{incidentDetail.last_supported_at}</dd><dt>Supported duration</dt><dd>{incidentDetail.supported_duration_seconds} seconds</dd><dt>Policy timezone</dt><dd>{incidentDetail.policy.property_timezone}</dd><dt>Zone / class</dt><dd>{incidentDetail.zone_id??'Unknown'} / {incidentDetail.object_class}</dd><dt>Uncertainty</dt><dd>{incidentDetail.uncertainties?.join(', ')||'No recorded temporal uncertainty'}</dd><dt>Resolution reason</dt><dd>{incidentDetail.resolution_reason??'Not resolved'}</dd></dl><h4>Supporting frame evidence</h4>{incidentEvidence.length?<ol className="incident-evidence-list">{incidentEvidence.map(e=><li key={e.observation_id}><button className="text-button" onClick={()=>void selectFrame(e.frame_id)}>{e.frame_id} · {e.event_time} · offset {e.source_offset_seconds}s</button><p>{e.description||'No frame description'}</p></li>)}</ol>:<p>No linked evidence records.</p>}{detail&&<div className="workspace"><h4>Inspected frame {detail.frame_id}</h4><p>{detail.event_time} · {detail.description}</p><p>{detail.observations?.map((o:Row)=>o.object_class).join(', ')}</p></div>}</>:<p>Select a persisted alert to inspect its policy, timeline, uncertainty and frame evidence.</p>}</section><AgentWorkspace sessionId={session?.session_id} alertId={incidentDetail?.alert_id} frameDetail={detail} onInspect={id=>void selectFrame(id)}/></div>
+        <section className="workspace"><h3>Selected incident</h3>{incidentDetail?<><p><strong>{incidentDetail.policy.policy_id} v{incidentDetail.policy_version}</strong> · {incidentDetail.severity} · {incidentDetail.state}</p><p>{incidentDetail.reason}</p><dl><dt>First active</dt><dd>{incidentDetail.triggered_at}</dd><dt>Last supported observation</dt><dd>{incidentDetail.last_supported_at}</dd><dt>Supported duration</dt><dd>{incidentDetail.supported_duration_seconds} seconds</dd><dt>Policy timezone</dt><dd>{incidentDetail.policy.property_timezone}</dd><dt>Zone / class</dt><dd>{incidentDetail.zone_id??'Unknown'} / {incidentDetail.object_class}</dd><dt>Uncertainty</dt><dd>{incidentDetail.uncertainties?.join(', ')||'No recorded temporal uncertainty'}</dd><dt>Resolution reason</dt><dd>{incidentDetail.resolution_reason??'Not resolved'}</dd></dl><h4>Supporting frame evidence</h4>{incidentEvidence.length?<ol className="incident-evidence-list">{incidentEvidence.map(e=><li key={e.observation_id}><button className="text-button" onClick={()=>void selectFrame(e.frame_id)}>{e.frame_id} · {e.event_time} · offset {e.source_offset_seconds}s</button><p>{e.description||'No frame description'}</p></li>)}</ol>:<p>No linked evidence records.</p>}{detail&&<div className="workspace"><h4>Inspected frame {detail.frame_id}</h4><p>{detail.event_time} · {detail.description}</p><p>{detail.observations?.map((o:Row)=>o.object_class).join(', ')}</p></div>}</>:<p>Select a persisted alert to inspect its policy, timeline, uncertainty and frame evidence.</p>}</section><AgentWorkspace key={session?.session_id??'no-session'} sessionId={session?.session_id} alertId={incidentDetail?.alert_id} frameDetail={detail} onInspect={id=>void selectFrame(id)}/></div>
       </section>
     </>:view==='Memory + Ask'?<><section className="connection memory-overview"><h2>Persistent memory search</h2><p>Search uses persisted observations and temporal visits.</p>
       <div className="controls"><label>Object type<select value={objectFilter} onChange={e=>setObjectFilter(e.target.value)}><option value="">Any</option>{['person','car','truck','vehicle','unknown'].map(x=><option key={x}>{x}</option>)}</select></label>
@@ -102,7 +118,7 @@ function App(){
       {query.object_class||query.zone?<p>Filters: {query.object_class||'any object'} · {query.zone||'any zone'}</p>:null}
       <div className="memory-results-grid"><section><h3>Persisted temporal events</h3>{events.length?<ul className="memory-events">{events.map(e=><li key={e.event_id}><strong>{e.object_class} · {e.zone_id??'unknown zone'} · {e.state}</strong><span>{e.supported_duration_seconds}s supported · {e.started_at}</span></li>)}</ul>:<p className="empty-state">{busy?'Searching persisted event history…':query.zone||query.object_class?'No temporal events match these filters.':'No persisted temporal events for this session yet.'}</p>}</section>
       <section><h3>Timestamped frame results</h3>{frames.length?<ul className="memory-frame-list">{frames.map(f=><li key={f.frame_id}><button className="text-button" onClick={()=>selectFrame(f.frame_id)}>{f.frame_id} · {f.event_time}</button><span>{f.observations?.map((o:Row)=>`${o.object_class}${o.zone_id?` @ ${o.zone_id}`:''}`).join(', ')||'No analysed observations'}</span></li>)}</ul>:<p className="empty-state">{busy?'Searching persisted frames…':query.zone||query.object_class?'No frames match these filters.':'No frame results yet. Run a replay or search this session.'}</p>}</section></div>
-      <AgentWorkspace sessionId={session?.session_id} frameDetail={detail} onInspect={id=>void selectFrame(id)}/></section></>:<EvaluationWorkspace/>}
+      <AgentWorkspace key={session?.session_id??'no-session'} sessionId={session?.session_id} frameDetail={detail} onInspect={id=>void selectFrame(id)}/></section></>:<EvaluationWorkspace/>}
     <footer>Stored observations describe simulated text input; they are not computer vision. <span>Deterministic alerts stay operational if the AI provider is unavailable.</span></footer></main></div>;
 }
 createRoot(document.getElementById('root')!).render(<StrictMode><App/></StrictMode>);

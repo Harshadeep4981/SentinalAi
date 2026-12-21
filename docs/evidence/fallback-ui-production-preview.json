@@ -1,0 +1,27 @@
+{
+  "environment": "local production-mode public profile, provider disabled",
+  "session_id": "23b39f8739884264b1aa9723374c93e3",
+  "user_message": "You\n\nWhat objects were observed during this session?",
+  "assistant_message": "Sentinel · degraded\n\nThis session contains 1 distinct session-scoped object tracks and 181 indexed frames with matching observations. Observed classes: person. person: 181 observation records.\n\nEvidence-based fallback · live model disabled.\nInspect evidence f0000 · 2026-12-18T18:28:00.000000+00:00\nInspect evidence f0002 · 2026-12-18T18:28:02.000000+00:00\nInspect evidence f0004 · 2026-12-18T18:28:04.000000+00:00\nInspect evidence f0006 · 2026-12-18T18:28:06.000000+00:00\nInspect evidence f0008 · 2026-12-18T18:28:08.000000+00:00\nInspect evidence f0010 · 2026-12-18T18:28:10.000000+00:00\nInspect evidence f0012 · 2026-12-18T18:28:12.000000+00:00\nInspect evidence f0014 · 2026-12-18T18:28:14.000000+00:00\nInspect evidence f0016 · 2026-12-18T18:28:16.000000+00:00\nInspect evidence f0018 · 2026-12-18T18:28:18.000000+00:00\nInspect evidence f0020 · 2026-12-18T18:28:20.000000+00:00\nInspect evidence f0022 · 2026-12-18T18:28:22.000000+00:00\nInspect evidence f0024 · 2026-12-18T18:28:24.000000+00:00\nInspect evidence f0026 · 2026-12-18T18:28:26.000000+00:00\nInspect evidence f0028 · 2026-12-18T18:28:28.000000+00:00\nInspect evidence f0030 · 2026-12-18T18:28:30.000000+00:00\nInspect evidence f0032 · 2026-12-18T18:28:32.000000+00:00\nInspect evidence f0034 · 2026-12-18T18:28:34.000000+00:00\nInspect evidence f0036 · 2026-12-18T18:28:36.000000+00:00\nInspect evidence f0038 · 2026-12-18T18:28:38.000000+00:00",
+  "assistant_evidence_buttons": 20,
+  "api_request_counts": {
+    "GET /api/health": 8,
+    "GET /api/scenarios": 1,
+    "GET /api/sessions": 3,
+    "POST /api/sessions": 1,
+    "GET /api/sessions/23b39f8739884264b1aa9723374c93e3/progress": 5,
+    "GET /api/sessions/23b39f8739884264b1aa9723374c93e3/frames": 4,
+    "GET /api/sessions/23b39f8739884264b1aa9723374c93e3/tracks": 2,
+    "GET /api/sessions/23b39f8739884264b1aa9723374c93e3/events": 4,
+    "POST /api/sessions/23b39f8739884264b1aa9723374c93e3/replay": 1,
+    "GET /api/agent/status": 5,
+    "GET /api/sessions/23b39f8739884264b1aa9723374c93e3/conversations/latest": 2,
+    "GET /api/sessions/23b39f8739884264b1aa9723374c93e3/summary": 5,
+    "POST /api/sessions/23b39f8739884264b1aa9723374c93e3/conversations": 1,
+    "GET /api/sessions/23b39f8739884264b1aa9723374c93e3/conversations/7585a427543f4d19a2753ccd580a3877": 4,
+    "POST /api/sessions/23b39f8739884264b1aa9723374c93e3/conversations/7585a427543f4d19a2753ccd580a3877/messages": 1
+  },
+  "failed_requests": [],
+  "page_errors": [],
+  "completed_at": "2026-12-21T09:57:48.281Z"
+}
